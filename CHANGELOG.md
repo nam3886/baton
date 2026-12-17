@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/nam3886/baton/compare/v0.3.1...v0.3.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **init:** detect providers the runner can launch, not only PATH ([#10](https://github.com/nam3886/baton/issues/10)) ([984e154](https://github.com/nam3886/baton/commit/984e154d6f4048846567c4b2614be2c70436752c))
+
 ## [0.3.1](https://github.com/nam3886/baton/compare/v0.3.0...v0.3.1) (2026-12-17)
 
 
