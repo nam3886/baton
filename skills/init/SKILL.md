@@ -60,8 +60,10 @@ Read, do not guess. Note each finding for the preview.
   names each costly job, costliest first (macOS, then Windows, then Linux) and the trigger that runs it; (b) flags
   double runs: `push` on all branches (no `branches:` filter) plus `pull_request` runs every commit of a PR branch
   twice, and a macOS/Windows job on every push to the integration branch; propose one trigger or a branch filter;
-  (c) if the API lists an online self-hosted runner, proposes moving the costly jobs to its labels; none online, or
-  no access to the list → say which and propose no runner. Public repo → hosted is free, never propose self-hosted.
+  (c) matches each costly job to the online runners from the API one by one: a job moves only if the runner's OS and
+  labels satisfy that job's `runs-on` (a Windows or macOS job never moves to a Linux runner; matrix OS entries, and
+  jobs with an `if:` condition, are judged separately), and says which jobs stay hosted; no matching online runner,
+  none online, or no access to the list → say which and propose no runner for that job. Public repo → hosted is free, never propose self-hosted.
   Proposals only; init changes no workflow without the user's accept.
 - **Old workflow files**: agent or process docs and scripts that baton replaces: old AGENTS.md/CLAUDE.md sections,
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent

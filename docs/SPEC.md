@@ -155,7 +155,7 @@ Each row of sections 1 to 4 and 9 that has caused a wrong result has a case in `
 facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cases: a scaffolded repo, Write/Edit allowed), and its criteria check the decision, not the
 wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
 `init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
-`init-agy` (only `agy` on PATH is listed), `init-ci-double` (private, runner online, push+pull_request on Windows, macOS on push to main),
+`smoke-init-agy` (a stub `agy` on PATH is listed and GEMINI.md written), `smoke-init-ci-double` (stub `gh`: private, online Linux runner; the case proves the runners API was called by its call log, and the preview warns on Windows/macOS jobs and the push+pull_request double run without moving them to a Linux runner),
 `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
 default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-*` cases run in a scaffolded git repo and are graded on the resulting files: `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove`, `smoke-remove-tracked` (a tracked CLAUDE.md must survive), `work-fork-base` (fork target and explicit base), `work-gate-same-name` (green check run, red status, same name), `work-gate-merge-state` (green head, `BLOCKED` merge state), `work-merge-gate` (head moved after
 approval), `work-plan`, `work-orca`, `remove-confirm`.
