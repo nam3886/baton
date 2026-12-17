@@ -7,8 +7,11 @@ command: the repo owner if it is logged in (`gh auth status` lists them), else t
 `GH_TOKEN=$(gh auth token -u <acct>) gh repo view <owner/repo> --json viewerPermission` shows can push. Then prefix
 every `gh` call (and `git push`, which uses the same token through gh's credential helper) with
 `GH_TOKEN=$(gh auth token -u <acct>)`, or export it for the shell session. PowerShell: `$env:GH_TOKEN = gh auth token -u <acct>`.
-Write the chosen account in the AGENTS.md block (`GitHub account`).
+Write the chosen account in the AGENTS.md block (`GitHub account`). `GH_TOKEN` steers `gh` and HTTPS pushes through gh's
+credential helper only; an SSH remote uses the user's own key. Check the permission on each repo an action touches
+(code repo, issues hub, upstream), not only the code repo; several accounts fit → list them in the preview. Never print the token.
 
+- Issues in a hub repo: every issue command takes `-R <hub>`, and the PR body says `Refs <hub>#N`.
 - Issue: `gh issue create -t "<title>" -b "<body>" [-l risk:high]`; claim: `gh issue edit N --add-assignee @me --add-label in-progress`.
   Issues kept in another repo (AGENTS.md `Issues` says where): add `-R owner/hub` and the label `repo:<name>`; the PR
   body says `Refs owner/hub#N`.
@@ -19,9 +22,9 @@ Write the chosen account in the AGENTS.md block (`GitHub account`).
   "Automatically delete head branches" in repo settings if you own it; else `git push origin --delete <branch>`.
 - Revert: `gh pr revert N`.
 - Fork without write access: push to your fork, `gh pr create --repo upstream/repo --head you:branch`.
-- Evidence files: drag into the PR in the browser, or keep a draft release named `evidence` and
-  `gh release upload evidence pr<N>-<sha7>-<before|after>.<ext>` (unique names; release assets do not count toward
-  the Actions storage quota).
+- Evidence: test output and a text summary go in the PR body; images and video are CI artifacts (link them; they are
+  zips, not inline) or, if the user can drag them into the PR in a browser, inline. Draft-release assets do not render
+  in PR markdown: use a published release only if the user agrees.
 
 Free plan, private repo: branch protection and required checks are not available, so nothing stops a bad merge;
 merging only the exact green sha (`--match-head-commit`) is the guard.
@@ -35,9 +38,12 @@ are free; never run fork PRs on self-hosted runners.
 ```
 since=$(date -d '7 days ago' +%F 2>/dev/null || date -v-7d +%F)    # PowerShell: (Get-Date).AddDays(-7).ToString('yyyy-MM-dd')
 gh pr list --state merged --search "merged:>=$since" --json number,title,createdAt,mergedAt,comments
-gh run list --branch main --created ">=$since" --json workflowName,conclusion
+gh run list --branch <integration-branch> --created ">=$since" --json workflowName,conclusion
 gh pr list --json number,title,isDraft,labels
 gh issue list -l needs-owner ; gh issue list -l next
-git worktree list ; git branch -r --merged origin/main
+git worktree list ; git branch -r --merged origin/<integration-branch>
 ```
 Count reverts by title `Revert "`; median of mergedAt − createdAt; average of `Token:` comment lines.
+
+Online self-hosted runners: `gh api repos/<owner>/<repo>/actions/runners` (and `orgs/<owner>/actions/runners`); keep
+`status: online`. Propose them only for private repos; no list or no access → say so, propose nothing.

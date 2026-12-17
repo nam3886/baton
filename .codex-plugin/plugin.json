@@ -1,7 +1,7 @@
 {
   "name": "baton",
   "version": "0.2.0",
-  "description": "Repo lead for AI coding agents: turn \"do X\" into an issue, a branch, a tested PR with evidence, a merge and a clean tree. Four skills: init, work, update, remove.",
+  "description": "Workflow kit for AI coding agents: turn \"do X\" into an issue, a branch, a tested PR with evidence, a merge and a clean tree. Four skills: init, work, update, remove.",
   "author": {
     "name": "nam3886",
     "url": "https://github.com/nam3886"
@@ -13,13 +13,12 @@
     "workflow",
     "agents",
     "pull-request",
-    "lead",
     "evidence"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Baton",
-    "shortDescription": "Repo lead for coding agents",
+    "shortDescription": "Workflow kit for coding agents",
     "longDescription": "Set a repo up once (init), then say \"do X\": baton files the issue, branches, tests, attaches evidence, opens the PR, merges and cleans up (work). Update and remove keep it tidy.",
     "developerName": "nam3886",
     "category": "Productivity",

@@ -10,4 +10,4 @@ Written by: <claude | codex | gemini>
 - Bug fix: the test that failed before and passes now: <test name>
 
 ## Risk
-Normal | High (labels follow the high-risk paths): how to roll back: <...>
+Normal | High (decided from the diff against the high-risk paths): how to roll back: <...>

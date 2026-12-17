@@ -21,5 +21,10 @@ jobs:
           for f in skills/*/SKILL.md; do
             grep -q '^name: ' "$f" && grep -q '^description: ' "$f" || { echo "::error::$f lacks frontmatter"; exit 1; }
           done
+      - name: Referenced files exist
+        run: |
+          for f in $(grep -rhoE '(references|templates)/[A-Za-z0-9_./-]+\.(md|yml)' skills README.md | sort -u); do
+            ls skills/*/"$f" >/dev/null 2>&1 || ls skills/work/"$f" >/dev/null 2>&1 || { echo "::error::missing $f"; exit 1; }
+          done
       - name: Claude Code plugin validation
         run: npx -y @anthropic-ai/claude-code plugin validate .

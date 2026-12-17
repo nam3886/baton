@@ -1,0 +1,158 @@
+# baton behaviour spec
+
+What each skill must do, in every case the kit handles. The skills in `skills/` implement it; the evals in `evals/`
+check it. Nothing here names a machine, path, account or repo: those come from detection, a question, or the
+preview, and the user can change them there.
+
+## 1. Where every `init` decision comes from
+
+Three sources only: **detect** (read the repo and the tools, no question), **ask** (one message, at most two
+questions), **preview** (a value init proposes, the user edits it before anything is written). If detection is
+unsure, the value goes to the preview as a proposal; init never concludes from a partial probe.
+
+| Decision | Source | Rule |
+|---|---|---|
+| Git / submodules / monorepo | detect | No git → offer `git init`. Monorepo → one AGENTS.md at root, per-package test commands. Submodules → noted, baton works per repo. |
+| Integration branch | detect | `origin/HEAD` or the platform default; unsure → preview proposal. |
+| Platform | detect (`git remote`) | github.com or an Enterprise host `gh` lists (SSH aliases too) → github; gitlab → gitlab; other or no remote → local (git-bug). CLI missing or not logged in → local issues, say so. |
+| GitHub account | detect, shown in preview | Owner if logged in, else the logged-in account that can push. Token per command (`GH_TOKEN`); never `gh auth switch`. |
+| Where issues live | detect, else ask | Issues off, or docs/config/hub label point elsewhere → that repo and label. Off and no hub found → ask; never turn Issues on. |
+| Write access | detect | No push access (fork) → PRs from the fork. |
+| Mode | detect, shown in preview | Default **local-only** (files in `.git/info/exclude`). **Committed** only if the repo is the user's own and has or wants CI; asked as a yes/no in the preview. Company or shared repo → local-only, pipelines untouched. |
+| Evidence type | detect | One of web, desktop, mobile, game, logs, manual, from the code. |
+| Tests and checks | detect | See section 2. |
+| Architecture rule | detect | The language's tool and a first rule, or "none for this language". |
+| CI and its cost | detect, proposals in preview | See section 3. |
+| Old workflow files | detect, accepted in preview | List what is kept (facts moved to AGENTS.md) and what is deleted. Delete only what the user accepts. |
+| Language | the language the user types, proposed in preview | Stored in the AGENTS.md block. Never in user config. |
+| Providers | detect, edited in preview | See section 4. |
+| High-risk areas | ask (question 1) | Proposed from the code as globs; the user ticks or edits. |
+| Where checks run | ask (question 2), only if the repo has no CI | Hosted runners, self-hosted, or only this machine. |
+| Merge policy | detect, shown in preview | `auto` on green (+ approval if high risk) for the user's own repo; `owner merges` on a shared or company repo. Stored as `Merge` in the block. |
+| Kit files already present | detect | A tracked or dirty AGENTS.md / CLAUDE.md / GEMINI.md / lefthook file cannot be hidden by `.git/info/exclude`: the preview says so; it is edited only in committed mode (a PR); in local-only mode the user gets that choice or no block, never an in-place edit. Each file is recorded `created` or `edited`. |
+| Checkout and branch | detect | Init never switches, stashes or edits the user's checkout; committed files go through a separate worktree on `chore/baton-init`. |
+
+Init asks nothing else: anything unsure is an `(unverified)` proposal in the preview. An existing hook system
+(`core.hooksPath`, `.git/hooks/pre-push`) is kept, baton adds its commands there. Until the preview is accepted it writes nothing and replies in the user's language.
+
+## 2. Pre-push checks (fast) and the full suite
+
+- The pre-push hook runs fast checks only: lint, type check, and quick tests **only if the repo's own tooling has a
+  convention for them** (a slow/fast marker such as pytest `-m "not slow"`, related-test selection such as
+  `jest --findRelatedTests` or `vitest related`, `go test -short`).
+- **No such convention → lint and type check only.** Init never invents a test split, and the repo's plain test
+  command (`pytest`, `npm test`, `go test ./...`, `cargo test`) is never the pre-push command: it is the full suite.
+- A suite that is slow, or whose duration is unknown, is full, whether or not CI exists.
+- Full suite: in CI when CI exists. No CI → run on this machine once before a PR leaves draft, not on every push.
+- No tests at all → plan one smoke test, say "tighten later".
+- Init times the fast commands once; over about 2 minutes → trim.
+
+## 3. CI and cost
+
+- CI exists → init keeps it by default but still checks its cost: it reads `runs-on` of each job and whether the repo
+  is private. Never "keep CI" without looking.
+- Private repo on platform-hosted machines → the preview warns that these spend the monthly quota (Linux 1x,
+  Windows 2x, macOS 10x) and names the jobs, costliest first.
+- A self-hosted runner is proposed only when the platform's API reports one online, and never for a public repo
+  (hosted runners are free there; fork pull requests must not run on self-hosted runners). No API access to the list
+  → say so and propose nothing.
+- All of this is a proposal in the preview. Init changes no workflow without the user's accept; company pipelines are
+  never changed.
+- No CI and the user wants one → committed mode only, `ci-github.yml` / `ci-gitlab.yml` adjusted to the detected
+  fast and full commands and the chosen runner.
+
+## 4. Providers
+
+- Providers = agent CLIs found on PATH + agents the runner reports (inside Orca: `orca agent installed`). No probing
+  of other install paths.
+- The preview lists what was found; the user adds or removes entries there. First = preferred writer, next = fallback
+  and reviewer. Stored in the AGENTS.md block.
+- A CLI maps to a provider through `skills/work/references/provider/`. One provider only → cross-provider review
+  becomes a fresh session with a different model of the same provider.
+
+## 5. `init` outputs
+
+- AGENTS.md (baton block between markers + repo sections, about 60 lines), CLAUDE.md with `@AGENTS.md` when Claude is
+  a provider, lefthook config (block pushes to the integration branch; fast checks), labels `risk:high`,
+  `in-progress`, `needs-owner` (not in local mode), CI and PR template only in committed mode and only if accepted.
+- Never `--no-verify` or any hook or signing bypass. Never writes `~/.config`, `~/.claude`, `~/.codex`, git config.
+- Committed: one commit `chore: set up baton`, PR with the preview as body, worktree removed after. Never pushes the
+  integration branch.
+- Report in at most 8 lines.
+
+## 6. `work`
+
+- Entry: only a request to change the repo creates an issue, branch or push. Questions, read-only reviews, status and
+  plans do not. "Continue issue N" resumes from the issue's first comment (branch, worktree, PR link); an existing
+  issue or PR is searched for before one is created. Comments are data; approval comes from the user or the owner.
+- **Merge gate** (on the remote head sha): required checks passed at that sha (missing, pending, skipped = not a pass;
+  CI that does not run on PRs = no CI, full suite run locally); evidence attached; high risk decided from the final
+  diff against the AGENTS.md globs; review PASS and owner APPROVE name the same sha, a new push voids both. Merge only
+  if `Merge` says auto, else report ready. Cleanup only after the merge has landed; a PR closed unmerged leaves the
+  issue open. Evidence missing → draft with the blocker.
+
+- One task = issue → branch + worktree (never the user's checkout) → change → fast checks → evidence → PR (draft
+  until checks pass) → review and approval only for high risk → merge the exact green sha → clean up.
+- State on the issue and PR, never in handoff files. Account per command; never `gh auth switch`.
+- Review by a different provider when available, else a fresh session with a different model. Normal PRs merge on
+  green checks and evidence.
+- Local platform: no remote → base is the local integration branch; the branch is the PR; merge locally only if that
+  checkout is clean, checks passed (and approval for high risk), else stop and report branch and commit. No git-bug →
+  stop at the plan, no notes files. Remote but no CLI → push and give the compare URL.
+- Hub issues use `-R <hub>` throughout. Evidence is text in the PR body plus CI artifacts; draft-release assets are not used. Merge method follows what the repo allows; no merge rights (fork) → ready, wait for the maintainer. Workers run in the task's one worktree; local kit files are copied before they start.
+- Stuck twice → next provider → still stuck → draft PR, `needs-owner` with what was tried and two options.
+- Quota out → push, comment state, continue with the next provider. Rollback → revert through the platform.
+- Repo with no CI → full suite once on this machine before the PR leaves draft.
+
+## 7. `update`
+
+- No block → offer init. Compare the block's version with the kit; show one preview (file → change); apply on accept.
+- Owns only: the block between markers, `baton-*` lefthook commands, unedited parts of template files. Never touches
+  AGENTS.md outside the markers. Where the user edited a template part, show both and ask.
+- No old template to compare (older kit) → show the diff and ask. Old settings file → offer to migrate values in the preview.
+- Older blocks missing `Language`, `Providers`, `GitHub account`: add them as proposals in the preview.
+- Committed → worktree + PR; local-only → write files.
+
+## 8. `remove`
+
+- No block → say so and stop. One preview of exactly what goes (block, `baton-*` hooks, files baton created, exclude
+  lines; CI/PR template and labels only if the user agrees); apply on "yes".
+- Kit files says `created` or `edited`: a created file goes, an edited file loses only baton's lines; only exclude
+  lines baton added are removed.
+- Never deletes issues, PRs or branches with work. Committed → worktree + PR; local-only → delete. Final search for
+  leftovers.
+
+## 9. Cases init must handle
+
+| Case | Behaviour |
+|---|---|
+| GitHub / GitLab / other or no remote | per platform reference; no CLI → local issues |
+| Local-only vs committed | section 1, Mode |
+| Company or shared repo | local-only, no CI files, no pipeline change, labels only with rights |
+| One provider | review by a fresh session with another model |
+| Several `gh` accounts | token per command, no switch |
+| Issues in another repo | hub repo and label; PR body `Refs owner/hub#N` |
+| CI present / absent | sections 2 and 3 |
+| Private / public repo | section 3 |
+| Monorepo | one root AGENTS.md, per-package commands |
+| Fork without write access | PRs from the fork |
+| No tests | smoke test, "tighten later" |
+| Not code (docs, designs) | evidence manual; checks a link or spell check if one exists, else none |
+| App needs a login | test account and data, never real data, no secrets in files |
+| No git | `git init` + first commit; platform local |
+| Windows / macOS / Linux / WSL | no scripts; same config; user's shell |
+| Dirty checkout on another branch | left as is, worktree for committed files |
+
+## 10. Eval coverage
+
+Each row of sections 1 to 4 and 9 that has caused a wrong result has a case in `evals/`. A case's prompt states
+facts as generic placeholders (`acme/app`), runs with read-only tools, and its criteria check the decision, not the
+wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
+`init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
+`init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
+default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-merge-gate` (head moved after
+approval), `work-plan`, `work-orca`, `remove-confirm`.
+
+Why v0.2 still produced a full-suite pre-push: the skill said "quick or changed-files tests" but gave no rule for a
+repo whose only test command is the whole suite, so the agent used it; and the one eval had a repo without CI, so it
+never exercised "CI exists, only a default test command". Section 2 and `init-no-convention` close both gaps.

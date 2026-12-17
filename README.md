@@ -1,10 +1,10 @@
 # baton
 
-A repo lead for AI coding agents. Set a repo up once, then say "do X": the agent files the issue, branches, makes
+A workflow kit for AI coding agents. Set a repo up once, then say "do X": the agent files the issue, branches, makes
 the change, runs the checks, attaches evidence, opens the PR, merges the green commit and cleans up. State lives on
 the issue and the PR, so any session or any provider can pick the work up.
 
-Works with **Claude Code** and **Codex** (plugin marketplaces), and with **Gemini CLI** by reading the skill files.
+Works with **Claude Code** and **Codex** (plugin marketplaces). **Gemini CLI** and Antigravity are supported through `GEMINI.md` and by reading the skill files; they have no plugin install, so they are the least tested.
 No scripts: baton is instructions plus standard tools (`gh`/`glab`/`git-bug`, lefthook, Playwright, ccusage).
 
 ## Install
@@ -38,16 +38,16 @@ codex plugin add baton@baton
 | Skill | Claude | Codex | What it does |
 |---|---|---|---|
 | init | `/baton:init` | `$baton:init` | First run: detect platform, app type, tests, CI and old workflow files; ask at most two questions; one preview to accept or edit; write AGENTS.md, CLAUDE.md, lefthook (and CI/PR template if you want them committed). Never touches your open branch: committed files go through a separate worktree. |
-| work | `/baton:work <task>` | `$baton:work <task>` | The lead: issue → branch → change → checks → evidence → PR → (high risk: cross-provider review + your approval) → merge → cleanup. Also status and the daily report. |
+| work | `/baton:work <task>` | `$baton:work <task>` | Runs the task: issue → branch → change → checks → evidence → PR → (high risk: cross-provider review + your approval) → merge → cleanup. Also status and the daily report. |
 | update | `/baton:update` | `$baton:update` | Bring the repo's baton files to the installed version, keeping your edits. |
 | remove | `/baton:remove` | `$baton:remove` | Remove everything baton added, after one confirmation. |
 
-After init, AGENTS.md tells the agent to use `work` for every task, so plain "add a bulk-disable button to the Proxies
-tab" is enough.
+After init, AGENTS.md tells the agent to use `work` for every task, so plain "add a bulk-disable button to the settings
+page" is enough.
 
 ## Principles
 
-- **Machines check, people decide.** Lint, types, architecture rules, tests and risk labels run in hooks and CI. Only
+- **Machines check, people decide.** Lint, types, architecture rules, tests run in hooks and CI; risk is decided from the diff. Only
   high-risk changes (you name the paths at init) get a review by a different provider and your approval.
 - **Evidence fits the change.** Still UI: before/after screenshots. Flows: a short video. Logic, API, CLI: test
   output. Write the test once so CI re-captures it; the agent looks only when it fails.
@@ -63,7 +63,7 @@ writes nothing under `~/.config`, `~/.claude` or `~/.codex`.
 
 - **Language**: `init` proposes the language you are typing in; change it in the preview, or edit the `Language:` line
   later. Every skill replies in it.
-- **Providers**: `Providers: claude, codex` (first = preferred writer, next = fallback and reviewer). Out of a plan?
+- **Providers**: init lists the agents it found (on PATH, plus those your runner reports); add or remove entries in the preview. `Providers: claude, codex` (first = preferred writer, next = fallback and reviewer). Out of a plan?
   Remove it from that line.
 - **Several `gh` accounts**: baton never runs `gh auth switch`. It picks the account that fits the repo owner and sets
   `GH_TOKEN=$(gh auth token -u <owner>)` per command, so your active account stays as it is. The account is recorded
@@ -86,4 +86,4 @@ skills/update/    skills/remove/
 evals/            claude plugin eval cases
 ```
 
-See [examples/](examples/) and [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed.
+Behaviour spec: [docs/SPEC.md](docs/SPEC.md). See [examples/](examples/) and [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed.

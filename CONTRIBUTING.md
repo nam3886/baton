@@ -13,5 +13,5 @@
   ```
 
   CI validates the manifests; evals need an agent login, so run them locally and paste the summary in the PR.
-- Test an install from your branch: `claude plugin marketplace add ./` then `/plugin install baton@baton`;
+- Test an install from your branch (the Codex manifest pins `ref: main`, so a Codex install test of a candidate needs that ref edited locally): `claude plugin marketplace add ./` then `/plugin install baton@baton`;
   `codex plugin marketplace add ./` then `codex plugin add baton@baton`.

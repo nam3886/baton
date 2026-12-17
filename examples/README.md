@@ -27,7 +27,7 @@ Preview: local-only (AGENTS.md, CLAUDE.md, lefthook-local.yml in .git/info/exclu
 ## Doing work
 
 ```
-> Add a bulk "disable" button to the Proxies tab
+> Add a bulk "disable" button to the settings page
 Issue #42 created and claimed · branch feat/42-bulk-disable · worktree ../app.wt/42-bulk-disable
 Checks green (ruff, pytest 2 new tests) · before/after screenshots attached · PR #57 (normal risk) merged at a1b2c3d
 Cleaned up: branch, worktree. Token: 41k/9k/1.2M.

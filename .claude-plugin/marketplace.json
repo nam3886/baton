@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "baton",
-  "description": "Repo lead kit for AI coding agents.",
+  "description": "Workflow kit for AI coding agents: from \"do X\" to a merged PR.",
   "owner": { "name": "nam3886", "url": "https://github.com/nam3886" },
   "plugins": [
     {
