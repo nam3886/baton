@@ -9,3 +9,4 @@ test:
     - <install>
     - <lint>
     - <tests>
+  # Evidence type web/desktop/mobile: artifacts: { when: always, expire_in: 1 week, paths: [<evidence folder>] }

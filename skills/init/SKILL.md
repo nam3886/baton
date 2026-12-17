@@ -113,8 +113,8 @@ Baton for <repo>
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
 
-**Mode rule.** Default is **local-only**: AGENTS.md, CLAUDE.md and the lefthook file go into `.git/info/exclude`
-(shared by every worktree of the clone), and hooks go in `lefthook-local.yml` when the repo already tracks a
+**Mode rule.** Default is **local-only**: AGENTS.md, CLAUDE.md, GEMINI.md and the lefthook file go into `.git/info/exclude`
+(shared by every worktree of the clone), and hooks go in `lefthook-local.yml` only when the repo already tracks a
 `lefthook.yml`. Propose **committed** only when the repo is the user's own and has (or wants) CI: CI files only work
 when committed, so ask that as a separate yes/no inside the preview. Never change a company pipeline. A kit file that
 is already tracked cannot be hidden by `.git/info/exclude`: say so in the preview and offer only two ways: committed
@@ -126,8 +126,8 @@ local-only mode, dirty or not.
 Templates are in this skill's `templates/` folder. Fill them; do not invent extra files.
 
 **Where to write.** Local-only: the files are untracked and excluded, so write them in the user's checkout; do not
-change its branch. Committed: make a worktree for branch `chore/baton-init` from `origin/<integration branch>` as
-`work/references/runner/<orca|terminal>.md` says (Orca when `orca worktree current` works, else git), write and
+change its branch. Committed: make a worktree for branch `chore/baton-init` from `<base ref>` (`origin/<integration branch>`, or the local branch when there is no remote) as
+`../work/references/runner/<orca|terminal>.md` says (Orca when `orca worktree current` works, else git), write and
 commit there, and leave the user's checkout on its branch, dirty files and all. Never `git checkout`/`switch`/`stash`
 in the user's checkout.
 
@@ -135,11 +135,12 @@ in the user's checkout.
    sections below it (owned by the user). An existing AGENTS.md: insert the block at the top and merge the sections;
    never drop the user's rules. Keep it under about 60 lines: anything a check can enforce belongs in a check.
 2. **CLAUDE.md** containing `@AGENTS.md` if Claude is a provider and the file is missing; an existing CLAUDE.md gets
-   that line added. Same for **GEMINI.md** when Gemini is a provider.
+   that line added. Same for **GEMINI.md** when Gemini is a provider. Both follow the tracked-file rule above: in local-only mode a tracked
+   CLAUDE.md or GEMINI.md is not edited.
 3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run only the fast checks on
    pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install` (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
    lefthook`, `go install` or the release binary if missing). An existing hook system stays: if `git config core.hooksPath` is set (Husky and the like) or a
-   `.git/hooks/pre-push` exists, do not run `lefthook install` over it; say so in the preview and add the baton commands there. If `lefthook install` creates an empty `lefthook.yml`
+   `.git/hooks/pre-push` exists, do not run `lefthook install` over it; say so in the preview and add the baton commands there between `# baton:start` and `# baton:end` lines, so update and remove find them; a tracked hook file is not edited in local-only mode. If `lefthook install` creates an empty `lefthook.yml`
    in local-only mode, exclude it too.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
    `templates/ci-gitlab.yml`, adjusted to the detected commands and runner; `templates/pull_request_template.md`.
@@ -167,7 +168,7 @@ match what you detected.
 - Repo is not code (docs, designs): evidence = manual; checks = a link or spell check if one exists, else none.
 - Company repo, cannot add files or touch pipelines: local-only, no CI files, no labels if the user has no rights.
 - Only one AI provider: cross-provider review becomes a fresh session with a different model of the same provider.
-- Windows, macOS, Linux, WSL: baton ships no shell scripts; lefthook runs the same config everywhere. Use the user's
+- Windows, macOS, Linux, WSL: baton ships no script files; the one-line push block needs `sh` (Git for Windows has it), and the same lefthook config runs everywhere. Use the user's
   shell for commands you run.
 - App needs a login: evidence uses a test account and test data; never real user data. Ask for test credentials
   location if none is documented; do not write secrets into files.

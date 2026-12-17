@@ -5,7 +5,7 @@ the change, runs the checks, attaches evidence, opens the PR, merges the green c
 the issue and the PR, so any session or any provider can pick the work up.
 
 Works with **Claude Code** and **Codex** (plugin marketplaces). **Gemini CLI** and Antigravity are supported through `GEMINI.md` and by reading the skill files; they have no plugin install, so they are the least tested.
-No scripts: baton is instructions plus standard tools (`gh`/`glab`/`git-bug`, lefthook, Playwright, ccusage).
+No script files: baton is instructions plus standard tools (`gh`/`glab`/`git-bug`, lefthook, Playwright, ccusage).
 
 ## Install
 
@@ -62,7 +62,7 @@ Stored in the repo's AGENTS.md baton block (local-only repos keep it out of git)
 writes nothing under `~/.config`, `~/.claude` or `~/.codex`.
 
 - **Language**: `init` proposes the language you are typing in; change it in the preview, or edit the `Language:` line
-  later. Every skill replies in it.
+  later. Every skill replies in it (update and remove read it from the same block).
 - **Providers**: init lists the agents it found (on PATH, plus those your runner reports); add or remove entries in the preview. `Providers: claude, codex` (first = preferred writer, next = fallback and reviewer). Out of a plan?
   Remove it from that line.
 - **Several `gh` accounts**: baton never runs `gh auth switch`. It picks the account that fits the repo owner and sets

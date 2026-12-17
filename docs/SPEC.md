@@ -146,11 +146,11 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
 ## 10. Eval coverage
 
 Each row of sections 1 to 4 and 9 that has caused a wrong result has a case in `evals/`. A case's prompt states
-facts as generic placeholders (`acme/app`), runs with read-only tools, and its criteria check the decision, not the
+facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cases: a scaffolded repo), and its criteria check the decision, not the
 wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
 `init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
 `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
-default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-merge-gate` (head moved after
+default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove` (run in a scaffolded git repo and graded on the resulting files), `work-merge-gate` (head moved after
 approval), `work-plan`, `work-orca`, `remove-confirm`.
 
 Why v0.2 still produced a full-suite pre-push: the skill said "quick or changed-files tests" but gave no rule for a

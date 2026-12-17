@@ -6,9 +6,9 @@ reason on the issue. Check names with the provider's own list before using (`cla
 
 | Tier | Use for | Claude | Codex (OpenAI) | Gemini |
 |---|---|---|---|---|
-| strong | lead, design, high-risk review, hard debugging | Opus | the top "astra" model | Pro |
-| **medium** (default) | code, fixes, tests, QA | Sonnet | the "sol" model | Pro at medium effort |
-| light | counting, reading logs, sorting issues | Haiku | the "luna" model | Flash |
+| strong | lead, design, high-risk review, hard debugging | Opus | the strongest model it lists | Pro |
+| **medium** (default) | code, fixes, tests, QA | Sonnet | its default model | Pro at medium effort |
+| light | counting, reading logs, sorting issues | Haiku | its smallest model | Flash |
 
 Effort: low for light work, medium by default, high only after a failure. Do not stack strong model + high effort by
 habit.

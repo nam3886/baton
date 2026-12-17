@@ -11,7 +11,7 @@ description: Upgrade baton's files in a repo to the installed kit version while 
    plugin manifest (two folders up from this skill). List what changed between the repo's version and the kit's.
 3. Update only what baton owns:
    - the block between the markers (keep the repo's values: mode, branch, issues, evidence, high-risk globs, files);
-   - lines in the lefthook file whose command name starts with `baton-`;
+   - lines in the lefthook file whose command name starts with `baton-`, and the lines between `# baton:start` and `# baton:end` in any existing hook file baton added them to;
    - template-derived files (CI, PR template): compare the repo's file with the new template; baton's own lines
      update, anything else that differs is the user's: show both and ask.
    An older block has no `Language`, `Providers` or `GitHub account` lines: add them (language = what the
@@ -20,7 +20,7 @@ description: Upgrade baton's files in a repo to the installed kit version while 
    Never touch AGENTS.md sections outside the markers.
 4. Show the plan as one preview (file → change), wait for "accept", apply, run the checks once, and bump the version in
    the start marker.
-5. Committed mode: in a separate worktree (`work/references/runner/`), branch `chore/baton-update-<version>`, one
+5. Committed mode: in a separate worktree (`../work/references/runner/`), branch `chore/baton-update-<version>`, one
    commit `chore: update baton to <version>` (no `--no-verify`), a PR; the user's checkout keeps its branch.
-   Local-only: just write the files. Remove the worktree after the PR is open.
+   Local-only: just write the files (a file the team edited since baton created it is shown as a diff, never overwritten). Remove the worktree after the PR is open.
 6. Report in at most 5 lines.

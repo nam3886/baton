@@ -5,8 +5,8 @@ Check once: `gh auth status`. Not installed or not logged in → use `local.md` 
 **Several accounts.** The active one may not own the repo, and baton never runs `gh auth switch`. Pick the account per
 command: the repo owner if it is logged in (`gh auth status` lists them), else the logged-in account that
 `GH_TOKEN=$(gh auth token -u <acct>) gh repo view <owner/repo> --json viewerPermission` shows can push. Then prefix
-every `gh` call (and `git push`, which uses the same token through gh's credential helper) with
-`GH_TOKEN=$(gh auth token -u <acct>)`, or export it for the shell session. PowerShell: `$env:GH_TOKEN = gh auth token -u <acct>`.
+every `gh` call (and `git push` over HTTPS, which uses the same token only after `gh auth setup-git`) with
+`GH_TOKEN=$(gh auth token -u <acct>)` (Enterprise host: `-h <host>`, and `GH_ENTERPRISE_TOKEN` instead), or export it for the shell session. PowerShell: `$env:GH_TOKEN = gh auth token -u <acct>`.
 Write the chosen account in the AGENTS.md block (`GitHub account`). `GH_TOKEN` steers `gh` and HTTPS pushes through gh's
 credential helper only; an SSH remote uses the user's own key. Check the permission on each repo an action touches
 (code repo, issues hub, upstream), not only the code repo; several accounts fit → list them in the preview. Never print the token.
@@ -17,8 +17,8 @@ credential helper only; an SSH remote uses the user's own key. Check the permiss
   body says `Refs owner/hub#N`.
 - State comment: `gh issue comment N -b "..."`, `gh pr comment N -b "..."`.
 - PR: `gh pr create --draft -t "<type>: ..." -F body.md`; ready: `gh pr ready N`.
-- Checks at a sha: `gh pr checks N` (all must pass at the head you merge).
-- Merge: `gh pr merge N --merge --match-head-commit <sha>` (use `--squash` if the repo squashes). Turn on
+- Checks at a sha: required checks come from the branch ruleset/protection (`gh api repos/<o>/<r>/rules/branches/<branch>`), else the workflow's job names. Read them at the head sha (`gh api repos/<o>/<r>/commits/<sha>/check-runs`): each required name must be `success`; absent, pending or skipped is not a pass.
+- Merge: `gh pr merge N --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: use `gh pr merge N --auto` (no method) and confirm it landed. Turn on
   "Automatically delete head branches" in repo settings if you own it; else `git push origin --delete <branch>`.
 - Revert: `gh pr revert N`.
 - Fork without write access: push to your fork, `gh pr create --repo upstream/repo --head you:branch`.
@@ -40,7 +40,7 @@ since=$(date -d '7 days ago' +%F 2>/dev/null || date -v-7d +%F)    # PowerShell:
 gh pr list --state merged --search "merged:>=$since" --json number,title,createdAt,mergedAt,comments
 gh run list --branch <integration-branch> --created ">=$since" --json workflowName,conclusion
 gh pr list --json number,title,isDraft,labels
-gh issue list -l needs-owner ; gh issue list -l next
+gh issue list -l needs-owner
 git worktree list ; git branch -r --merged origin/<integration-branch>
 ```
 Count reverts by title `Revert "`; median of mergedAt − createdAt; average of `Token:` comment lines.

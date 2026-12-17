@@ -7,9 +7,10 @@ on:
   push:
     branches: [<integration-branch>]
   pull_request:
+  merge_group:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -22,3 +23,7 @@ jobs:
       - run: <install>
       - run: <lint>
       - run: <tests>
+      # Evidence type web/desktop/mobile: keep the screenshots or video the test writes:
+      # - uses: actions/upload-artifact@v4
+      #   if: always()
+      #   with: { name: evidence, path: <evidence folder>, retention-days: 7 }

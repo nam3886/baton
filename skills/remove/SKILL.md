@@ -11,12 +11,12 @@ description: Remove baton from a repo cleanly - its AGENTS.md block, its lefthoo
      the user's; if AGENTS.md would then be empty and baton created it, delete the file);
    - `CLAUDE.md` / `GEMINI.md`: delete if baton created it (Kit files says `created`) and it only holds
      `@AGENTS.md`; if it was `edited`, remove only the `@AGENTS.md` line baton added;
-   - lefthook commands named `baton-*`; the whole lefthook file if baton created it and nothing else is left, then
-     `lefthook uninstall` if no config remains;
+   - lefthook commands named `baton-*`, and the `# baton:start`..`# baton:end` lines in an existing hook file; the whole lefthook file if baton created it and nothing else is left, then
+     `lefthook uninstall` only if no config remains and the hooks are not shared with other tools;
    - CI and PR template files baton created (committed mode), only if the user agrees: they may want to keep CI;
    - the lines baton added to `.git/info/exclude` (Kit files lists them); lines that were there before stay;
    - labels `risk:high`, `in-progress`, `needs-owner` only if the user wants (they may be used elsewhere).
    Never delete issues, PRs or branches with work. Never use `--no-verify`.
-3. Apply. Committed mode: in a separate worktree (`work/references/runner/`), branch `chore/baton-remove`, commit
+3. Apply, removing the baton block (with its metadata) last. Committed mode: in a separate worktree (`../work/references/runner/`), branch `chore/baton-remove`, commit
    `chore: remove baton`, a PR; the user's checkout keeps its branch. Local-only: just delete. Remove the worktree after the PR is open.
 4. Check nothing is left: search the repo for `baton` (ignore history) and report in at most 5 lines.

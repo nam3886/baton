@@ -9,10 +9,12 @@ Check once: `glab auth status`. Missing → `local.md` for issues.
 - Merge the green sha: `glab mr merge N --sha <sha>` (auto-merges when the running pipeline passes) (GitLab Free can require "Pipelines
   must succeed" in project settings: turn it on if you own the project).
 - Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.
-- Evidence: attach files in the MR description (`glab mr note` with an uploaded link) or a project upload.
+- Evidence: a project upload linked in the MR description or note, or CI job artifacts.
 
-Quota: gitlab.com shared runners spend monthly compute minutes; a project runner avoids it.
+Quota: gitlab.com shared runners spend monthly compute minutes; a project runner avoids it. Online project runners:
+`glab api projects/<id>/runners?status=online` (and the group's); self-managed hosts: pass `--hostname`. Propose one only for a
+private project whose tags fit the job.
 
 ## Report
 
-`glab mr list --merged`, `glab ci list --ref main`, `glab issue list -l needs-owner`; same numbers as GitHub.
+`glab mr list --merged`, `glab ci list --ref <integration-branch>`, `glab issue list -l needs-owner`; same numbers as GitHub.
