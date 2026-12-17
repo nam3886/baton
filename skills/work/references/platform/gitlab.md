@@ -2,12 +2,12 @@
 
 Check once: `glab auth status`. Missing → `local.md` for issues.
 
-- Issue: `glab issue create -t "<title>" -d "<body>" [-l risk:high]`; claim: `glab issue update N --assignee @me --label in-progress`.
-- Comment: `glab issue note N -m "..."`, `glab mr note N -m "..."`.
-- MR: `glab mr create --draft --target-branch <integration-branch> -t "<type>: ..." -d "<body>" --remove-source-branch`; ready: `glab mr update N --ready` (or remove "Draft:" from the title).
-- Checks: read the MR's own pipeline, not the branch's: `glab api projects/<id>/merge_requests/N` → `head_pipeline` must have
+- Issue: `glab issue create -t "<title>" -d "<body>" -y [-l risk:high]`; claim: `glab issue update N --assignee <your-username> --label in-progress` (`@me` is not documented in glab 1.131).
+- Comment: `glab issue note N -m "..."`, `glab mr note create N -m "..."` (plain `glab mr note -m` is deprecated). Add `-R <target-project>` to every call after create.
+- MR: `glab mr create -y --draft --repo <target-project> --head <fork-project> --source-branch <branch> --target-branch <integration-branch> -t "<type>: ..." -d "<body>" --remove-source-branch` (`--head` only for a fork; same project: omit it); ready: `glab mr update N --ready` (or remove "Draft:" from the title).
+- Checks: read the MR's own pipeline, not the branch's: `glab api projects/<id>/merge_requests/N` (`<id>` = the target project) → `target_project_id` and `target_branch` must be the recorded target; `head_pipeline` must have
   `sha` equal to the sha you merge and `status: success` (pending, running or a different sha → stop).
-- Merge only after that: `glab mr merge N --sha <sha> --auto-merge=false` (glab defaults to merge-when-pipeline-succeeds
+- Merge only after that: `glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false` (glab defaults to merge-when-pipeline-succeeds
   while a pipeline runs; the explicit flag plus the check above replaces it). Re-read the MR's target branch first.
   GitLab Free can require "Pipelines must succeed" in project settings: turn it on if you own the project.
 - Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.

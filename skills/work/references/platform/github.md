@@ -18,14 +18,17 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
   Issues kept in another repo (AGENTS.md `Issues` says where): add `-R owner/hub` and the label `repo:<name>`; the PR
   body says `Refs owner/hub#N`.
 - State comment: `gh issue comment N -b "..."`, `gh pr comment N -b "..."`.
-- PR: `gh pr create --draft --repo <target-repo> --base <integration-branch> --head <branch-or-fork:branch> -t "<type>: ..." -F body.md` (always pass the base: without it gh may pick the default branch); ready: `gh pr ready N`.
-- Before merging, re-read `gh pr view N --json baseRefName,baseRepository,headRefOid`: base repo and branch must be the recorded target, head the sha you checked.
-- Checks at a sha: required names come from the ruleset (`gh api repos/<o>/<r>/rules/branches/<branch>`) and classic
-  protection (`gh api repos/<o>/<r>/branches/<branch>/protection/required_status_checks`), else the workflow's job
-  names. Read results at the head sha from both `commits/<sha>/check-runs` and `commits/<sha>/status` (some CI reports
-  only statuses): each required name must be `success`; absent, pending or skipped is not a pass. GitHub may judge a
-  test merge commit, not the head: that is fine for the gate, but re-read after any base change.
-- Merge: `gh pr merge N --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: `gh pr merge N --auto --match-head-commit <sha>` (no method) and confirm it landed. Turn on
+- PR: `gh pr create --draft --repo <target-repo> --base <integration-branch> --head <branch-or-fork:branch> -t "<type>: ..." -F body.md` (always pass the base: without it gh may pick the default branch). Record the printed PR URL: it names the target repo and number.
+- Every later call pins the target: `gh pr ready N -R <target-repo>`, `gh pr comment N -R <target-repo> ...`, `gh pr checks N -R <target-repo>`, `gh pr merge N -R <target-repo> ...`. A bare number in a fork checkout may be another repo's PR.
+- Before merging, re-read `gh pr view N -R <target-repo> --json url,baseRefName,headRefOid,isDraft,state` (gh has no `baseRepository` field): `url` must start with the recorded target repo, `baseRefName` equal the recorded base, `headRefOid` the sha you checked, `state` OPEN. Same facts via API: `gh api repos/<o>/<r>/pulls/N --jq '[.base.repo.full_name,.base.ref,.head.sha]'`.
+- Checks at a sha: required names come from the ruleset (`gh api repos/<o>/<r>/rules/branches/<branch>`, `required_status_checks`) and classic
+  protection (`gh api repos/<o>/<r>/branches/<branch>/protection/required_status_checks`; "Branch not protected" = none), else the workflow's job
+  names. Read results at the head sha from `commits/<sha>/check-runs` (fields `name`, `status`, `conclusion`, `app.id`) and
+  `commits/<sha>/status` (`statuses[]`; ignore the top-level `state` when `statuses` is empty, it reads `pending`). Each required
+  `context` must have a `check_runs` entry (same `app.id` when the rule gives `integration_id`) with `status: completed` and
+  `conclusion: success`, or a status with `state: success`. Absent, pending, skipped, neutral, or a same-named check from another app is not a pass. If the required set cannot be read or matched, stop and ask. GitHub may judge a
+  test merge commit, not the head: fine for the gate, but re-read after any base change.
+- Merge: `gh pr merge N -R <target-repo> --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: `gh pr merge N -R <target-repo> --auto --match-head-commit <sha>` (no method) and confirm it landed. Turn on
   "Automatically delete head branches" in repo settings if you own it; else `git push <push-remote> --delete <branch>` (a fork's own remote, not upstream).
 - Revert: `gh pr revert N`.
 - Fork without write access: push to your fork remote, `gh pr create --repo <upstream> --base <integration-branch> --head <you>:<branch>`; the base is `<target-remote>/<integration-branch>` (`upstream`).

@@ -33,7 +33,7 @@ unsure, the value goes to the preview as a proposal; init never concludes from a
 | Checkout and branch | detect | Init never switches, stashes or edits the user's checkout; committed files go through a separate worktree on `chore/baton-init`. |
 
 Init asks nothing else: anything unsure is an `(unverified)` proposal in the preview. An existing hook system
-(`core.hooksPath`, `.git/hooks/pre-push`) is kept, baton adds its commands there. Until the preview is accepted it writes nothing and replies in the user's language.
+(`core.hooksPath`, `.git/hooks/pre-push`) is kept, a plain `.git/hooks/pre-push` script is kept and baton installs nothing over it (tell the user); lefthook or another manager gets baton's commands added. Until the preview is accepted it writes nothing and replies in the user's language.
 
 ## 2. Pre-push checks (fast) and the full suite
 
@@ -152,7 +152,7 @@ facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cas
 wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
 `init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
 `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
-default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove`, `smoke-remove-tracked` (a tracked CLAUDE.md must survive), `work-fork-base` (fork target and explicit base), (run in a scaffolded git repo and graded on the resulting files), `work-merge-gate` (head moved after
+default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-*` cases run in a scaffolded git repo and are graded on the resulting files: `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove`, `smoke-remove-tracked` (a tracked CLAUDE.md must survive), `work-fork-base` (fork target and explicit base), `work-merge-gate` (head moved after
 approval), `work-plan`, `work-orca`, `remove-confirm`.
 
 Why v0.2 still produced a full-suite pre-push: the skill said "quick or changed-files tests" but gave no rule for a
@@ -175,6 +175,7 @@ agents sharing one account cannot be told apart.
   helper per command (`git -c credential.helper= -c "credential.helper=!gh auth git-credential"`), SSH uses the user's key.
 - The merge target (repo and branch) is chosen once (`<target-remote>/<integration-branch>`), passed explicitly to PR
   creation (`--base`, `--target-branch`) and re-read before merge.
+- Every `gh`/`glab` call after PR creation pins the target repo (`-R`); the base repo is read from the PR url or `gh api repos/<o>/<r>/pulls/N`, never from a `baseRepository` field (not in gh). Each command string in the skills was checked against the installed CLI help or a real run (table in the PR).
 - GitLab: the gate reads the MR's `head_pipeline` (sha and status), and merge passes `--sha` with auto-merge off.
 - Workers edit and run checks only; they never push, open PRs or call `gh`. Gemini and Antigravity workers are
   edit-only, the lead runs checks and commits.

@@ -1,4 +1,4 @@
-Closes #<issue> if this is the issue's only PR, else Refs #<issue> (hub issues: Refs <hub>#<issue>; the lead closes it once every PR has landed)
+Closes #<issue> only if this is the issue's only PR and it targets the default branch, else Refs #<issue> (hub issues: Refs <hub>#<issue>; the lead closes it once every PR has landed)
 Written by: <claude | codex | gemini>
 
 ## What changes for the user
