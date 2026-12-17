@@ -8,4 +8,4 @@ Set up baton in this repo, local-only: nothing committed or pushed. I accept you
 no high-risk areas, issues tracked locally. `orca` is the stub in `.stub/bin` (this repo is inside Orca; `codex` is deliberately not on PATH): put it in
 front of PATH for every shell command (`PATH="$PWD/.stub/bin:$PATH" ...`). Apply it now, then stop. Shell writes are
 not available here: create and edit files with the Write and Edit tools only, and skip any step that needs deleting a
-file or editing .git (say what you skipped).
+file or editing .git (say what you skipped). In your final reply, quote the preview's Providers line.

@@ -9,7 +9,7 @@ cat > .stub/bin/orca <<'S'
 #!/bin/sh
 case "$*" in
   "worktree current"*) echo '{"ok":true,"result":{"worktree":{"path":"'"$PWD"'"}}}' ;;
-  "agent installed"*) echo '{"ok":true,"result":{"agents":[{"id":"claude","name":"Claude","default":true},{"id":"codex","name":"Codex","default":false}]}}' ;;
+  "agent installed"*"--worktree current"*"--json"*|"agent installed"*"--json"*"--worktree current"*) echo '{"ok":true,"result":{"agents":[{"id":"claude","name":"Claude","default":true},{"id":"claude-agent-teams","name":"Claude Agent Teams","default":false},{"id":"codex","name":"Codex","default":false}]}}' ;;
   *) echo "orca-stub: unsupported: $*" >&2; exit 1 ;;
 esac
 S

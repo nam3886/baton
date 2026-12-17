@@ -15,7 +15,6 @@ Orca only as "discovered", so inside Orca always create and remove them through 
 - Close it when done: `orca orchestration worker-release --dispatch <id>`.
 - Token numbers: Orca keeps Claude logs in its own profile folders; point `CLAUDE_CONFIG_DIR` at them (comma list)
   before running `ccusage`.
-- Agents available: `orca agent installed --json` lists what Orca can launch, including agents not on PATH:
-  `result.agents[].id` (`claude`, `codex`, `antigravity`, ...). Map `antigravity` → provider `agy`; other ids are the
-  provider name. Use it for the Providers list and pass the id as `--agent` for a worker, including a cross-provider
+- Agents available: `orca agent installed --worktree current --json` lists what Orca can launch, including agents not on PATH:
+  `result.agents[].id` (`claude`, `codex`, `antigravity`, ...). Map `claude`, `codex`, `gemini` to themselves and `antigravity` → `agy`; ignore other ids (e.g. `claude-agent-teams`). Use it for the Providers list and pass the id as `--agent` for a worker, including a cross-provider
   reviewer.

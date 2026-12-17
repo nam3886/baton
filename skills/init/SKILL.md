@@ -73,8 +73,8 @@ Read, do not guess. Note each finding for the preview.
   typing, proposed in the preview (no separate question). `Providers` = the agents the chosen runner can launch, first =
   preferred writer, next = fallback and reviewer. A provider counts when the runner can start it, not only when its CLI
   is on this shell's PATH (a host app such as Orca keeps its agents off PATH). Record where each was found:
-  - Runner Orca (`orca worktree current` succeeds): run `orca agent installed --json`; every `result.agents[].id` is
-    a provider found "via Orca" (ids and mapping: `runner/orca.md`). Cross-review with it runs as an Orca worker.
+  - Runner Orca (`orca worktree current` succeeds): run `orca agent installed --worktree current --json` (the host that runs
+    this workspace's agents); each `result.agents[].id` that `runner/orca.md` maps to a provider is found "via Orca". Cross-review with it runs as an Orca worker.
   - Any other runner: `command -v <cli>` (PowerShell: `Get-Command`) for each CLI below, one by one; found = "PATH".
     A missing `gemini` says nothing about `agy`.
 
