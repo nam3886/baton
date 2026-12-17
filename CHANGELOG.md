@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/nam3886/baton/compare/v0.1.1...v0.2.0) (2026-12-17)
+
+
+### Features
+
+* fix eight init findings (language, gh accounts, hub issues, worktrees) ([07a8935](https://github.com/nam3886/baton/commit/07a89359df9d2f3315c41dfdc3f38b33e64b7104))
+* per-project language, per-repo gh account, Orca worktrees, fast pre-push, worktree init ([425aa49](https://github.com/nam3886/baton/commit/425aa49f0061aae269a8d60510c74d43e65236b1))
+
 ## [0.1.1](https://github.com/nam3886/baton/compare/v0.1.0...v0.1.1) (2026-12-17)
 
 
