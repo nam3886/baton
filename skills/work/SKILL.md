@@ -44,7 +44,7 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
 4. **Do it.** Small and certain: do it yourself or with a subagent. Long, needs another provider or another machine:
    a worker (see `runner/`). Brief = issue link, done-when, risk, evidence to deliver, "edit in the worktree; do not push, open
    or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the checks; Gemini and
-   Antigravity workers only edit and you run them. You read the whole diff, commit, push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
+   Antigravity workers only edit and you run them. You read the whole diff, commit (message per AGENTS.md `Commits`; no such line: `<type>: <one line in English>`, type as in the branch name; a squash merge makes the PR title the commit), push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
 5. **Checks.** Run the fast commands in AGENTS.md "Checks"; lefthook runs them again on push. The full suite is CI's
    job (`gh pr checks`). CI that skips draft PRs: run the full suite here, then mark ready so CI runs. CI that only runs on
    some paths: report the local result as evidence, but a required check that never appears still blocks the merge
@@ -54,7 +54,7 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
 6. **Evidence.** Per `evidence/<type>.md`: still UI → before/after screenshots; multi-step flow or animation → a short
    video; logic/API/CLI → test output only. Prefer writing the test once so CI re-runs it and captures the image;
    look at it yourself only when it fails. Upload as the platform reference says; never real user data.
-7. **PR.** Title `<type>: <one line in English>`, body from the PR template: `Closes #<issue>` when this PR is the issue's only one and targets the default branch (closing keywords do nothing
+7. **PR.** Title per the `PR title` part of AGENTS.md `Commits` (`same` = the commit format; `free form` or no `Commits` line: one clear line in English, `<type>: ...` by default); body from the PR template: `Closes #<issue>` when this PR is the issue's only one and targets the default branch (closing keywords do nothing
    elsewhere), else `Refs #<issue>`
    (hub issues: `Refs <hub>#<issue>`), `Written by: <provider>`, evidence, risk. Draft until the local checks pass.
 8. **Review and approval, only for high risk**: decided from the final diff against the globs in AGENTS.md, not from a

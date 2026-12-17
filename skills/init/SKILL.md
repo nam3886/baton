@@ -54,6 +54,15 @@ Read, do not guess. Note each finding for the preview.
   checks run for the packages a change touches (and their dependents); CI and evidence per package where they differ.
 - **Integration branch**: `git symbolic-ref refs/remotes/origin/HEAD` or the platform's default branch; unsure → a
   proposal in the preview. Fork: PRs target `upstream`, issues follow its settings.
+- **Commit convention**: from the repo, never assumed. Precedence: commit-message config (commitlint, commitizen) > release/changelog config (release-please, semantic-release,
+  git-cliff) > history > a doc's prose; a PR-title check sets the PR title rule only. Config first: commitlint (`commitlint.config.*`, `.commitlintrc*`,
+  a `commitlint` key in `package.json`), release-please (`release-please-config.json`), semantic-release (`.releaserc*`),
+  commitizen (`.czrc`, `cz.toml`), git-cliff (`cliff.toml`), a PR-title check in CI (`action-semantic-pull-request`),
+  and any commit rule in CONTRIBUTING or the old AGENTS.md/CLAUDE.md. Then history: `git log -n 50 --no-merges
+  --format=%s`; if most subjects share one form (`type(scope): subject`, `[TICKET-1] ...`), that is the convention.
+  Mixed history → the config or documented rule if there is one; no source gives a rule → `free form`, never invented. Record it as one line, always with a PR title part (also when commits are free form): the format,
+  allowed types if configured, language of the subject, and the PR title format: `same` unless a title check or the
+  merge method gives it its own (then name it, e.g. `PR title: Conventional Commits` over ticket-prefixed commits). A rule found in an old file you will delete is moved here, not lost.
 - **Platform**: `git remote -v`. github.com (or a host `gh auth status` lists, such as Enterprise; SSH aliases count) → `references/platform/github.md` (from the `work` skill folder, see paths
   below); gitlab → `gitlab.md`; anything else or no remote → `local.md` (git-bug). Check the CLI is installed and
   logged in (`gh auth status`, `glab auth status`); missing → local mode for issues, say so. Several `gh` accounts:
@@ -89,14 +98,16 @@ Read, do not guess. Note each finding for the preview.
   double runs: `push` on all branches (no `branches:` filter) plus `pull_request` runs every commit of a PR branch
   twice, and a macOS/Windows job on every push to the integration branch; propose one trigger or a branch filter;
   (c) matches each costly job to the online runners from the API one by one: a job moves only if the runner's OS and
-  labels satisfy that job's `runs-on` (a Windows or macOS job never moves to a Linux runner; matrix OS entries, and
-  jobs with an `if:` condition, are judged separately), and says which jobs stay hosted; no matching online runner,
-  none online, or no access to the list → say which and propose no runner for that job. Public repo → hosted is free, never propose self-hosted.
+  labels satisfy that job's `runs-on` (a hosted label such as `ubuntu-latest` needs only a matching OS; a Windows or
+  macOS job never moves to a Linux runner; matrix OS entries, and jobs with an `if:` condition, are judged
+  separately), and says which jobs stay hosted. An online runner whose OS or labels the API or the facts do not report
+  is proposed for the jobs it could take, marked `(unverified: OS)`. A runner that does not match, none online, or no
+  access to the list → say which and propose no runner for that job. Public repo → hosted is free, never propose self-hosted.
   Proposals only; init changes no workflow without the user's accept.
 - **Old workflow files**: agent or process docs and scripts that baton replaces: old AGENTS.md/CLAUDE.md sections,
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent
   definitions in `.claude/agents/`, notes in another repo that only describe this one. List each with what you will
-  keep (move its repo-specific facts: test commands, risky areas, machines, release, rules) and what you will delete.
+  keep (move its repo-specific facts: test commands, risky areas, machines, release, commit convention, rules) and what you will delete.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
   typing, proposed in the preview (no separate question). `Providers` = the list from step 0.
 - **Kit files already there**: for each file init would write (AGENTS.md, CLAUDE.md, GEMINI.md, lefthook), is it
@@ -134,6 +145,7 @@ Baton for <repo>
   Account        gh account <owner or the one with access> (token per command, active account untouched)
   Language       <reply language>  ← what you are typing; change it here
   Providers      <each provider found, by its own name, with source: (PATH) or (via Orca)> ← add or remove here
+  Commits        <format, types, subject language; PR title: same | its own format | free form> ← from <config file | git log | CONTRIBUTING | none detected>
   Evidence       <type>: <how, from references/evidence/...>
   Checks         pre-push (fast): <commands> · full: <commands> in CI <where> | on this machine (no CI)
   CI cost        <private repo: costly jobs (macOS/Windows) + double-run triggers → quota warning; runners API result; proposal: self-hosted <label>, online | none online>
@@ -145,6 +157,15 @@ Baton for <repo>
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
+
+**After an edit, redo what it invalidates before writing.** Show the preview again with the recomputed lines; do not
+write from the first computation. In particular, an edit that changes the CI jobs, their OS or runner, the triggers
+or the visibility (such as "move everything to ubuntu-latest") re-runs the CI cost matching of step 1 (a)-(c) on the
+edited jobs against the online runners from the API (call it again if you did not hold the result); a hosted label such
+as `ubuntu-latest` is matched by OS, so on a private repo an online self-hosted Linux runner is proposed for it (public
+repo: never). Then wait for a fresh accept of the recomputed preview; an accept given before the edit does not cover
+it. An edit to `Commits`
+changes nothing else; an edit to Providers, Mode or Files updates the lines that cite them.
 
 **Mode rule.** Default is **local-only**: AGENTS.md, CLAUDE.md, GEMINI.md and the lefthook file go into `.git/info/exclude`
 (shared by every worktree of the clone), and hooks go in `lefthook-local.yml` only when the repo already tracks a
@@ -187,7 +208,7 @@ in the user's checkout.
    block with `git push --dry-run origin HEAD:refs/heads/<integration branch>` (the hook must refuse it); if that is
    not safe here, say it was not tested. Lefthook skips every pre-push command in a repo with no tracked files: say so,
    and prefer a platform branch protection for the integration branch where the plan allows it. `lefthook run pre-push` runs only the checks, not the push block. Report what passed.
-8. **Commit** (committed mode): in that worktree, one commit `chore: set up baton` (hooks run, no `--no-verify`), push
+8. **Commit** (committed mode): in that worktree, one commit `set up baton` in the `Commits` format (default `chore: set up baton`; hooks run, no `--no-verify`), push
    `chore/baton-init`, a PR with the preview as its body. Check the staged diff first: only baton's files. Never push the integration branch. Then remove the worktree
    (the branch lives on the PR).
 

@@ -22,5 +22,5 @@ Reply in the `Language` of the baton block.
    - labels `risk:high`, `in-progress`, `needs-owner` only if the user wants (they may be used elsewhere).
    Never delete issues, PRs or branches with work. Never use `--no-verify`.
 3. Apply, removing the baton block (with its metadata) last. Committed mode: in a separate worktree (`../work/references/runner/`), branch `chore/baton-remove`, commit
-   `chore: remove baton`, a PR; the user's checkout keeps its branch. Local-only: just delete. Remove the worktree after the PR is open.
+   `remove baton` in the repo's `Commits` format (default `chore: remove baton`), a PR; the user's checkout keeps its branch. Local-only: just delete. Remove the worktree after the PR is open.
 4. Check nothing is left: search the repo for `baton` (ignore history) and report in at most 5 lines.

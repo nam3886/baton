@@ -17,13 +17,13 @@ Reply in the `Language` of the baton block.
    - template-derived files (CI, PR template): compare the repo's file with the new template; baton's own lines
      update, anything else that differs is the user's: show both and ask.
    Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
-   update is complete. An older block has no `Owner` or `Language`, `Providers` or `GitHub account` lines: add them (language = what the
-   user types; providers as `baton:init` step 0 finds them). Settings used to live in `~/.config/baton/config.toml`; baton no
+   update is complete. An older block has no `Owner`, `Language`, `Providers`, `GitHub account` or `Commits` lines: add them (language = what the
+   user types; providers as `baton:init` step 0 finds them; commits as `baton:init` detects the commit convention). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Never touch AGENTS.md sections outside the markers.
 4. Show the plan as one preview (file → change), wait for "accept", apply, run the checks once, and bump the version in
    the start marker.
 5. Committed mode: in a separate worktree (`../work/references/runner/`), branch `chore/baton-update-<version>`, one
-   commit `chore: update baton to <version>` (no `--no-verify`), a PR; the user's checkout keeps its branch.
+   commit `update baton to <version>` in the repo's `Commits` format (default `chore: update baton to <version>`) (no `--no-verify`), a PR; the user's checkout keeps its branch.
    Local-only: just write the files (a file the team edited since baton created it is shown as a diff, never overwritten). Remove the worktree after the PR is open.
 6. Report in at most 5 lines.
