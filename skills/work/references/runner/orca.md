@@ -1,6 +1,6 @@
 # Runner: Orca (multi-agent IDE)
 
-Use when `orca worktree current` works (you are inside Orca; `<base-ref>` is `<target-remote>/<integration-branch>`: `upstream` for a fork, else `origin`; the local branch with no remote). Worktrees made with `git worktree add` show up in
+Use when `orca worktree current` works or `orca agent installed --worktree current --json` succeeds (you are inside Orca; `<base-ref>` is `<target-remote>/<integration-branch>`: `upstream` for a fork, else `origin`; the local branch with no remote). Worktrees made with `git worktree add` show up in
 Orca only as "discovered", so inside Orca always create and remove them through Orca; outside it use `terminal.md`.
 
 - Create: `orca worktree create --repo path:<main checkout> --name <issue>-<slug> --branch <type/issue-slug> --base-branch <base-ref> --json`;
