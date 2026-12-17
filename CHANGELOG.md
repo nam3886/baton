@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.4](https://github.com/nam3886/baton/compare/v0.3.3...v0.3.4) (2026-12-17)
+
+
+### Bug Fixes
+
+* **init:** record the repo's commit convention and recompute CI runners after preview edits ([#14](https://github.com/nam3886/baton/issues/14)) ([159584c](https://github.com/nam3886/baton/commit/159584cd9a38d80cc61a1e525867b20ba4c571e3))
+
 ## [0.3.3](https://github.com/nam3886/baton/compare/v0.3.2...v0.3.3) (2026-12-17)
 
 
