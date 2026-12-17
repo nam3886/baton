@@ -14,7 +14,7 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
 (code repo, issues hub, upstream), not only the code repo; several accounts fit → list them in the preview. Never print the token.
 
 - Issues in a hub repo: every issue command takes `-R <hub>`, and the PR body says `Refs <hub>#N`.
-- Issue: `gh issue create -t "<title>" -b "<body>" [-l risk:high]`; claim: `gh issue edit N --add-assignee @me --add-label in-progress`.
+- Issue (add `-R <repo holding the issues>` in a fork checkout; examples below omit it): `gh issue create -t "<title>" -b "<body>" [-l risk:high]`; claim: `gh issue edit N --add-assignee @me --add-label in-progress`.
   Issues kept in another repo (AGENTS.md `Issues` says where): add `-R owner/hub` and the label `repo:<name>`; the PR
   body says `Refs owner/hub#N`.
 - State comment: `gh issue comment N -b "..."`, `gh pr comment N -R <target-repo> -b "..."`.
@@ -23,13 +23,12 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
 - Before merging, re-read `gh pr view N -R <target-repo> --json url,baseRefName,headRefOid,isDraft,state` (gh has no `baseRepository` field): `url` must start with the recorded target repo, `baseRefName` equal the recorded base, `headRefOid` the sha you checked, `state` OPEN. Same facts via API: `gh api repos/<o>/<r>/pulls/N --jq '[.base.repo.full_name,.base.ref,.head.sha]'`.
 - Checks at a sha: required names come from the ruleset (`gh api repos/<o>/<r>/rules/branches/<branch>`, `required_status_checks`, field `integration_id`) and classic
   protection (`gh api repos/<o>/<r>/branches/<branch>/protection/required_status_checks`, `checks[].app_id`; "Branch not protected" = none), else the workflow's job
-  names. GitHub passes a required name only when **every** result with that name on the head sha passes, whatever its
+  names. baton passes a required name only when **every** result with that name on the head sha passes, whatever its
   source: collect all `commits/<sha>/check-runs` entries (`name`, `status`, `conclusion`, `app.id`; paginate) and all
   `commits/<sha>/status` `statuses[]` entries (`context`, `state`; the top-level `state` reads `pending` when there are none, ignore it). For each
   required name: at least one result, and every result with that name is `completed/success` (check run) or `success`
   (status). One red, pending, skipped or neutral result of either kind fails the name, even beside a green one; a green
-  result from an app other than the rule's `integration_id`/`app_id` does not count. Also read `gh pr view N -R <target-repo> --json mergeStateStatus`: anything but `CLEAN` (`BLOCKED`, `UNSTABLE`,
-  `BEHIND`, `DIRTY`, `UNKNOWN`) is not ready; this is GitHub's own verdict, including the test merge commit, which results on the head sha do not show. Required set, source or verdict cannot be determined → stop and ask.
+  result from an app other than the rule's `integration_id`/`app_id` does not count. Also read `gh pr view N -R <target-repo> --json mergeStateStatus`: anything but `CLEAN` is not ready (`BLOCKED`, `BEHIND`, `DIRTY`, `UNKNOWN`), except `HAS_HOOKS` (ready) and `UNSTABLE` (a non-required result is red: ready only when the required set was read and passes above, else ask); this is GitHub's own verdict, including the test merge commit, which results on the head sha do not show. Required set, source or verdict cannot be determined → stop and ask.
 - Merge: `gh pr merge N -R <target-repo> --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: `gh pr merge N -R <target-repo> --auto --match-head-commit <sha>` (no method) and confirm it landed. Turn on
   "Automatically delete head branches" in repo settings if you own it; else `git push <push-remote> --delete <branch>` (a fork's own remote, not upstream).
 - Revert: `gh pr revert N -R <target-repo>`.

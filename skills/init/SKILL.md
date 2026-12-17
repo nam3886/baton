@@ -80,8 +80,8 @@ Ask only what code cannot tell you, in one message. Anything else unsure goes to
 
 1. **High-risk areas.** Propose a list from the code (money, auth, user data and migrations, secrets, paid APIs,
    dependencies, packaging and release, CI itself) as paths or globs; the user ticks or edits. High risk means: a
-   review by a different provider and the user's approval before merge. Everything else merges on green checks and
-   evidence.
+   review by a different provider and the user's approval before merge. Everything else is ready on green checks and
+   evidence; the `Merge` line says who merges.
 2. Only what is still open, if anything: **where checks run** (only if the repo has no CI): the platform's hosted
    runners (warn that private repos spend a monthly quota), a self-hosted runner, or only this machine (lefthook);
    and, only when Issues are off and no hub was found, which repo holds the issues and its label. Both are asked even
@@ -107,7 +107,7 @@ Baton for <repo>
   CI cost        <only if found: private repo, hosted <os> jobs → quota warning; proposal: self-hosted <label>, online>
   Architecture   <tool + first rule> | none for this language
   High risk      <globs>  → cross-provider review + your approval
-  Approval       only high risk; others merge on green + evidence
+  Approval       only high risk; others are ready on green + evidence (`Merge` says who merges)
   Files          AGENTS.md (+ CLAUDE.md, + GEMINI.md), lefthook.yml|lefthook-local.yml[, CI, PR template], each created|edited
                  (a tracked or dirty file cannot be hidden: committed mode, or leave that file out)
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
@@ -116,11 +116,11 @@ Baton for <repo>
 
 **Mode rule.** Default is **local-only**: AGENTS.md, CLAUDE.md, GEMINI.md and the lefthook file go into `.git/info/exclude`
 (shared by every worktree of the clone), and hooks go in `lefthook-local.yml` only when the repo already tracks a
-`lefthook.yml`. Propose **committed** only when the repo is the user's own and has (or wants) CI: CI files only work
-when committed, so ask that as a separate yes/no inside the preview. Never change a company pipeline. A kit file that
-is already tracked cannot be hidden by `.git/info/exclude`: say so in the preview and offer only two ways: committed
-mode (a PR from a worktree; the owner decides) or no baton block here. Never offer to edit a tracked file in place in
-local-only mode, dirty or not.
+`lefthook.yml`. Propose **committed** for CI files only when the repo is the user's own and has (or wants) CI: CI files only work
+when committed, so ask that as a separate yes/no inside the preview. Never change a company pipeline. Exception that
+overrides the default: a kit file that is already tracked cannot be hidden by `.git/info/exclude`. Say so in the
+preview and offer exactly two ways: committed mode (a PR from a worktree; the owner decides) or no baton block in
+that file. Never offer to edit a tracked file in place in local-only mode, dirty or not.
 
 ## 4. Write, try, report
 
@@ -143,7 +143,7 @@ in the user's checkout.
    lefthook`, `go install` or the release binary if missing). An existing hook system stays and is extended through its own config:
    lefthook already installed → add the `baton-*` commands to its config (or `lefthook-local.yml`); another manager
    (`core.hooksPath` such as Husky, pre-commit) → say so in the preview and add the baton commands through that
-   manager in committed mode only, each tagged with a `# baton` comment or `baton-` name so update and remove find them (a tracked hook file is not edited in local-only mode); a plain `.git/hooks/pre-push`
+   manager in committed mode only, wrapped in `# baton:start`..`# baton:end` comment lines (a `baton-` command name where the manager names tasks) so update and remove find them (a tracked hook file is not edited in local-only mode); a plain `.git/hooks/pre-push`
    → leave it and tell the user, no hook is installed. Never insert text into a hook script that may `exit` or read stdin. If `lefthook install` creates an empty `lefthook.yml`
    in local-only mode, exclude it too.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or

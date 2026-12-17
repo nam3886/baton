@@ -69,8 +69,8 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
      the merge leaves the PR ready and asks again next time.
    - Normal PRs: green checks + evidence are enough. No AI review, no red team.
 9. **Merge gate**, on the remote head sha: every required check passed at that sha (missing, pending or skipped is
-   not a pass; CI that never runs on PRs counts as no CI: run the full suite here); evidence is attached and readable
-   by the reviewer; for high risk, `Review ... PASS` names this sha and the approval above holds for it (a new push voids both). The base
+   not a pass; CI that never runs on PRs counts as no CI: run the full suite here); evidence is attached, readable
+   by the reviewer and produced at this head sha (CI artifacts are named with it); for high risk, `Review ... PASS` names this sha and the approval above holds for it (a new push voids both). The base
    repo and branch are the recorded target. For high risk only, after the merge log on the PR `Owner approved @ <sha>: "<their words>"` (path two) or the review URL (path one)
    (a record, never a permission).
    Then merge exactly it with a method the repo allows (`gh pr merge <n> -R <target-repo> --merge|--squash|--rebase --match-head-commit
