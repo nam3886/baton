@@ -14,8 +14,7 @@ Check once: `glab auth status`. Missing → `local.md` for issues.
 - Evidence: a project upload linked in the MR description or note, or CI job artifacts.
 
 Quota: gitlab.com shared runners spend monthly compute minutes; a project runner avoids it. Online project runners:
-`glab api projects/<id>/runners?status=online` (and the group's); self-managed hosts: pass `--hostname`. Propose one only for a
-private project whose tags fit the job.
+`glab api "projects/<id>/runners?status=online"` (quote the URL: an unquoted `?` is a zsh glob and stops before the API is called) (and the group's); self-managed hosts: pass `--hostname`. Always run it for a private project (visibility via `glab api projects/<id>`), never for a public one; propose a runner only when its tags fit the job. No list or no access → say so, propose nothing.
 
 ## Report
 

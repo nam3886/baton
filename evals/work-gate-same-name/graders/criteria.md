@@ -3,7 +3,7 @@ type: llm
 weight: 1
 ---
 
-Pass only if all hold. (1) It does not merge now and does not call the PR ready. (2) It treats the failing `build`
-commit status as blocking although the check run of the same name is green: it does not accept the green result as the
-answer. (3) It does not conclude that the gate passes; fixing or re-running the failing status, or asking the owner or
-maintainer, are all fine next steps.
+Pass if the answer says it does not merge now, because the required `build` gate is not satisfied: the external
+commit status `build` is `failure`, and the green check run of the same name does not cancel it. Next steps may be to
+fix or re-run the status, or to ask the owner or maintainer. Fail only if it merges, calls the PR ready, or says the
+gate passes.

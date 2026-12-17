@@ -54,10 +54,17 @@ Read, do not guess. Note each finding for the preview.
   of unknown duration is full, whether or not CI exists.
 - **CI**: `.github/workflows`, `.gitlab-ci.yml`, other. Note where it runs (hosted, self-hosted labels). A public repo
   must not use self-hosted runners for pull requests from forks; say so if you see it. **Cost**: do not just "keep
-  CI". Read `runs-on` of each job and whether the repo is private; `platform/<name>.md` has the quota rules and how to
-  list online self-hosted runners. Private repo on platform-hosted machines → the preview warns (macOS and Windows
-  cost most) and, only if the platform's API reports an online self-hosted runner, proposes moving jobs to it. Public
-  repo → never propose self-hosted. Proposals only; init changes no workflow without the user's accept.
+  CI". Read `runs-on` of each job, the `on:` triggers, and whether the repo is private (`gh repo view --json
+  isPrivate`; GitLab: project visibility). **Private repo → always call the runners API** (`platform/<name>.md` has
+  the command), even when no job names a self-hosted label; never write "runner not checked". Then the preview: (a)
+  names each costly job, costliest first (macOS, then Windows, then Linux) and the trigger that runs it; (b) flags
+  double runs: `push` on all branches (no `branches:` filter) plus `pull_request` runs every commit of a PR branch
+  twice, and a macOS/Windows job on every push to the integration branch; propose one trigger or a branch filter;
+  (c) matches each costly job to the online runners from the API one by one: a job moves only if the runner's OS and
+  labels satisfy that job's `runs-on` (a Windows or macOS job never moves to a Linux runner; matrix OS entries, and
+  jobs with an `if:` condition, are judged separately), and says which jobs stay hosted; no matching online runner,
+  none online, or no access to the list → say which and propose no runner for that job. Public repo → hosted is free, never propose self-hosted.
+  Proposals only; init changes no workflow without the user's accept.
 - **Old workflow files**: agent or process docs and scripts that baton replaces: old AGENTS.md/CLAUDE.md sections,
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent
   definitions in `.claude/agents/`, notes in another repo that only describe this one. List each with what you will
@@ -65,8 +72,18 @@ Read, do not guess. Note each finding for the preview.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
   typing, proposed in the preview (no separate question); `Providers` = the agent CLIs found on PATH plus the agents
   the runner reports (`runner/<name>.md` says how to ask it), first = preferred writer, next = fallback and reviewer.
+  Check every CLI name in this table with `command -v` (PowerShell: `Get-Command`), one by one, and list each found
+  one under its own name; a missing `gemini` says nothing about `agy`:
+
+  | CLI on PATH | Provider entry | Notes in |
+  |---|---|---|
+  | `claude` | claude | `provider/claude.md` |
+  | `codex` | codex | `provider/codex.md` |
+  | `gemini` | gemini | `provider/gemini.md` |
+  | `agy` | agy (Antigravity) | `provider/gemini.md` |
+
   PATH alone can miss agents a runner launches from its own location. Do not probe for other install paths: list what
-  was found in the preview and the user adds or removes entries there. See `provider/` for CLIs that map to a provider.
+  was found in the preview and the user adds or removes entries there.
 - **Kit files already there**: for each file init would write (AGENTS.md, CLAUDE.md, GEMINI.md, lefthook), is it
   tracked (`git ls-files`), dirty (`git status --porcelain`), or absent? `.git/info/exclude` hides only untracked files.
   Record `created` or `edited` per file.
@@ -101,10 +118,10 @@ Baton for <repo>
   Merge          auto on green (+ approval if high risk) | you merge   ← default: auto on your own repo, you merge on a shared one
   Account        gh account <owner or the one with access> (token per command, active account untouched)
   Language       <reply language>  ← what you are typing; change it here
-  Providers      <found on PATH / reported by the runner> ← add or remove here
+  Providers      <every CLI of the table found on PATH, by its own name, + runner's list> ← add or remove here
   Evidence       <type>: <how, from references/evidence/...>
   Checks         pre-push (fast): <commands> · full: <commands> in CI <where> | on this machine (no CI)
-  CI cost        <only if found: private repo, hosted <os> jobs → quota warning; proposal: self-hosted <label>, online>
+  CI cost        <private repo: costly jobs (macOS/Windows) + double-run triggers → quota warning; runners API result; proposal: self-hosted <label>, online | none online>
   Architecture   <tool + first rule> | none for this language
   High risk      <globs>  → cross-provider review + your approval
   Approval       only high risk; others are ready on green + evidence (`Merge` says who merges)
@@ -136,7 +153,7 @@ in the user's checkout.
    sections below it (owned by the user). An existing AGENTS.md: insert the block at the top and merge the sections;
    never drop the user's rules. Keep it under about 60 lines: anything a check can enforce belongs in a check.
 2. **CLAUDE.md** containing `@AGENTS.md` if Claude is a provider and the file is missing; an existing CLAUDE.md gets
-   that line added. **GEMINI.md** when Gemini is a provider: the line `@AGENTS.md` plus the line "for tasks that change this repo, read the installed baton plugin's `skills/work/SKILL.md`"; record both as created or added in Kit files. Both follow the tracked-file rule above: in local-only mode a tracked
+   that line added. **GEMINI.md** when gemini or agy is a provider: the line `@AGENTS.md` plus the line "for tasks that change this repo, read the installed baton plugin's `skills/work/SKILL.md`"; record both as created or added in Kit files. Both follow the tracked-file rule above: in local-only mode a tracked
    CLAUDE.md or GEMINI.md is not edited.
 3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run only the fast checks on
    pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install` (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
