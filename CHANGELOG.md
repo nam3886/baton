@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/nam3886/baton/compare/v0.3.2...v0.3.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **init:** detect providers in its own first step keyed on orca agent installed ([#12](https://github.com/nam3886/baton/issues/12)) ([03426aa](https://github.com/nam3886/baton/commit/03426aa8b11333ab2c0d91d981026994f3fe2311))
+
 ## [0.3.2](https://github.com/nam3886/baton/compare/v0.3.1...v0.3.2) (2026-12-17)
 
 
