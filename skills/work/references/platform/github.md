@@ -2,8 +2,16 @@
 
 Check once: `gh auth status`. Not installed or not logged in → use `local.md` for issues and tell the user.
 
+**Several accounts.** The active one may not own the repo, and baton never runs `gh auth switch`. Pick the account per
+command: the repo owner if it is logged in (`gh auth status` lists them), else the logged-in account that
+`GH_TOKEN=$(gh auth token -u <acct>) gh repo view <owner/repo> --json viewerPermission` shows can push. Then prefix
+every `gh` call (and `git push`, which uses the same token through gh's credential helper) with
+`GH_TOKEN=$(gh auth token -u <acct>)`, or export it for the shell session. PowerShell: `$env:GH_TOKEN = gh auth token -u <acct>`.
+Write the chosen account in the AGENTS.md block (`GitHub account`).
+
 - Issue: `gh issue create -t "<title>" -b "<body>" [-l risk:high]`; claim: `gh issue edit N --add-assignee @me --add-label in-progress`.
-  Issues kept in another repo (AGENTS.md says where): add `-R owner/repo` and the label AGENTS.md names.
+  Issues kept in another repo (AGENTS.md `Issues` says where): add `-R owner/hub` and the label `repo:<name>`; the PR
+  body says `Refs owner/hub#N`.
 - State comment: `gh issue comment N -b "..."`, `gh pr comment N -b "..."`.
 - PR: `gh pr create --draft -t "<type>: ..." -F body.md`; ready: `gh pr ready N`.
 - Checks at a sha: `gh pr checks N` (all must pass at the head you merge).

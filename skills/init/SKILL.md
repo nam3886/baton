@@ -8,7 +8,11 @@ description: Set up baton in a repo for the first time. Detects platform, app ty
 Goal: after this, the user can say "do X" in this repo and `baton:work` takes it to a merged PR. Keep it short: detect,
 ask at most two questions, show one preview, write, try, report.
 
-Reply in the language from the user config (below), or the user's language if there is none.
+Until the preview is accepted, reply in the language the user is typing. Settings are per project, in the AGENTS.md
+baton block; baton never writes to the user's own config (`~/.config`, `~/.claude`, `~/.codex`, git config).
+
+**Never** bypass hooks or signing (`--no-verify`, `--no-gpg-sign`, `-c core.hooksPath=/dev/null`): if a hook fails, fix
+the cause or tell the user. **Never** switch the branch of the user's checkout or touch its working tree (step 4).
 
 ## 1. Detect (no questions)
 
@@ -18,7 +22,12 @@ Read, do not guess. Note each finding for the preview.
   note them. Monorepo (several packages, workspaces): one AGENTS.md at the root, per-package test commands.
 - **Platform**: `git remote -v`. github.com → `references/platform/github.md` (from the `work` skill folder, see paths
   below); gitlab → `gitlab.md`; anything else or no remote → `local.md` (git-bug). Check the CLI is installed and
-  logged in (`gh auth status`, `glab auth status`); missing → local mode for issues, say so.
+  logged in (`gh auth status`, `glab auth status`); missing → local mode for issues, say so. Several `gh` accounts:
+  use the one that fits the repo owner as `github.md` says; never `gh auth switch`.
+- **Where issues live**: `gh repo view --json hasIssuesEnabled`. Disabled, or the docs / `.github/ISSUE_TEMPLATE/config.yml`
+  / old AGENTS.md point to another repo, or a hub repo of the owner has a `repo:<this repo>` label → issues are
+  kept in that hub (note `owner/hub` and the label). Issues off and no hub found → ask in question 2, do not turn
+  Issues on.
 - **Write access**: can the user push branches here? (`gh repo view --json viewerPermission`.) A fork without write
   access → PRs go from the fork. Note it.
 - **Ownership**: the user's own repo, or a company/shared repo? Signals: owner is an org the user does not own,
@@ -28,22 +37,21 @@ Read, do not guess. Note each finding for the preview.
   extensions, Electron) · desktop · mobile · game · logs (CLI, API, library) · manual (hardware, non-code repos).
 - **Tests and checks**: the commands that exist (package scripts, Makefile, pyproject, go test, cargo test...),
   linters, type checkers, an architecture-rule tool for the language (import-linter, dependency-cruiser,
-  ArchUnit, go-arch-lint...). No tests at all → plan one smoke test and say "tighten later".
+  ArchUnit, go-arch-lint...). No tests at all → plan one smoke test and say "tighten later". Split them: **fast**
+  (lint, types, quick or changed-files tests; about 2 minutes at most, this is what runs on the machine) and
+  **full** (the whole suite, slow or needing services; this is for CI). A repo with no CI runs the full suite on the
+  machine too, before a PR is marked ready, not on every push.
 - **CI**: `.github/workflows`, `.gitlab-ci.yml`, other. Note where it runs (hosted, self-hosted labels). A public repo
   must not use self-hosted runners for pull requests from forks; say so if you see it.
 - **Old workflow files**: agent or process docs and scripts that baton replaces: old AGENTS.md/CLAUDE.md sections,
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent
   definitions in `.claude/agents/`, notes in another repo that only describe this one. List each with what you will
   keep (move its repo-specific facts: test commands, risky areas, machines, release, rules) and what you will delete.
-- **User config**: `~/.config/baton/config.toml` (Windows: `%USERPROFILE%\.config\baton\config.toml`). Missing →
-  you will create it: `providers` = the agent CLIs found on PATH (`claude`, `codex`, `gemini`) in that order,
-  `language` = the language the user writes in. It is user-level, never in the repo.
-
-```toml
-# ~/.config/baton/config.toml: which AI plans you have now (first = preferred writer) and the reply language.
-providers = ["claude", "codex"]
-language = "English"
-```
+- **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
+  typing, proposed in the preview (no separate question); `Providers` = the agent CLIs found on PATH (`claude`,
+  `codex`, `gemini`) in that order, first = preferred writer, next = fallback and reviewer.
+- **Environment**: inside Orca (`orca worktree current` succeeds) worktrees are made through Orca; otherwise git.
+  Note the user's current branch and whether the tree is dirty: init leaves both as they are.
 
 ## 2. Ask at most two questions
 
@@ -55,6 +63,7 @@ Ask only what code cannot tell you, in one message:
    evidence.
 2. **Where checks run** (only if the repo has no CI): the platform's hosted runners (warn that private repos spend a
    monthly quota), a self-hosted runner, or only on this machine (lefthook). Skip this question when CI exists.
+   Also here, only when Issues are off and no hub was found: which repo holds the issues, and its label.
 
 ## 3. One preview: Accept / Edit
 
@@ -64,15 +73,18 @@ changed:
 ```
 Baton for <repo>
   Mode           committed | local-only (files in .git/info/exclude)   ← why
-  Platform       github <owner/repo> issues | gitlab | local (git-bug)
+  Platform       github <owner/repo> issues | github, issues in <owner/hub> label repo:<name> | gitlab | local (git-bug)
+  Account        gh account <owner or the one with access> (token per command, active account untouched)
+  Language       <reply language>  ← what you are typing; change it here
+  Providers      <claude, codex, ...>
   Evidence       <type>: <how, from references/evidence/...>
-  Checks         <commands>  (pre-push via lefthook; CI: <where>)
+  Checks         pre-push (fast): <commands> · full: <commands> in CI <where> | on this machine (no CI)
   Architecture   <tool + first rule> | none for this language
   High risk      <globs>  → cross-provider review + your approval
   Approval       only high risk; others merge on green + evidence
   Files          AGENTS.md (+ CLAUDE.md), lefthook.yml|lefthook-local.yml[, CI, PR template]
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
-  User config    ~/.config/baton/config.toml: providers=[...], language=...
+  Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
 
 **Mode rule.** Default is **local-only**: AGENTS.md, CLAUDE.md and the lefthook file go into `.git/info/exclude`
@@ -84,13 +96,19 @@ when committed, so ask that as a separate yes/no inside the preview. Never chang
 
 Templates are in this skill's `templates/` folder. Fill them; do not invent extra files.
 
+**Where to write.** Local-only: the files are untracked and excluded, so write them in the user's checkout; do not
+change its branch. Committed: make a worktree for branch `chore/baton-init` from `origin/<integration branch>` as
+`work/references/runner/<orca|terminal>.md` says (Orca when `orca worktree current` works, else git), write and
+commit there, and leave the user's checkout on its branch, dirty files and all. Never `git checkout`/`switch`/`stash`
+in the user's checkout.
+
 1. **AGENTS.md** from `templates/AGENTS.md`: the baton block between the markers (managed by baton) and the repo
    sections below it (owned by the user). An existing AGENTS.md: insert the block at the top and merge the sections;
    never drop the user's rules. Keep it under about 60 lines: anything a check can enforce belongs in a check.
 2. **CLAUDE.md** containing `@AGENTS.md` if Claude is a provider and the file is missing; an existing CLAUDE.md gets
    that line added. Gemini: see `references/provider/gemini.md`.
-3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run the fast checks on
-   pre-push. Install with `lefthook install` (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
+3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run only the fast checks on
+   pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install` (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
    lefthook`, `go install` or the release binary if missing). If `lefthook install` creates an empty `lefthook.yml`
    in local-only mode, exclude it too.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
@@ -98,10 +116,11 @@ Templates are in this skill's `templates/` folder. Fill them; do not invent extr
 5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode).
 6. **Old files**: delete only what the user accepted in the preview, after their facts are in AGENTS.md. Files in
    another repo: open a PR there (or list them for the user if you cannot).
-7. **Try it**: run the check commands once; run `git push --dry-run origin <integration branch>` from a throwaway
+7. **Try it**: run the fast check commands once and time them (over about 2 minutes → trim them); run `git push --dry-run origin <integration branch>` from a throwaway
    branch name only if safe; otherwise `lefthook run pre-push`. Report what passed.
-8. **Commit** (committed mode): a branch `chore/baton-init`, one commit `chore: set up baton`, a PR with the preview as
-   its body. Never push the integration branch.
+8. **Commit** (committed mode): in that worktree, one commit `chore: set up baton` (hooks run, no `--no-verify`), push
+   `chore/baton-init`, a PR with the preview as its body. Never push the integration branch. Then remove the worktree
+   (the branch lives on the PR).
 
 Report in at most 8 lines: mode, files written, files removed, checks result, PR link (if any), and what the user
 must still do (install a tool, enable CI, approve the PR).

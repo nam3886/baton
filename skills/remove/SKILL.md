@@ -15,7 +15,7 @@ description: Remove baton from a repo cleanly - its AGENTS.md block, its lefthoo
    - CI and PR template files baton created (committed mode), only if the user agrees: they may want to keep CI;
    - the matching lines in `.git/info/exclude` (local-only mode);
    - labels `in-progress`, `needs-owner` only if the user wants (they may be used elsewhere).
-   Never delete issues, PRs, branches with work, or the user config `~/.config/baton/config.toml` (other repos use
-   it).
-3. Apply. Committed mode: branch `chore/baton-remove`, commit `chore: remove baton`, a PR. Local-only: just delete.
+   Never delete issues, PRs or branches with work. Never use `--no-verify`.
+3. Apply. Committed mode: in a separate worktree (`work/references/runner/`), branch `chore/baton-remove`, commit
+   `chore: remove baton`, a PR; the user's checkout keeps its branch. Local-only: just delete.
 4. Check nothing is left: search the repo for `baton` (ignore history) and report in at most 5 lines.

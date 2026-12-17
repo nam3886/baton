@@ -7,10 +7,14 @@ handoff files.
 
 - Mode: <committed | local-only>
 - Integration branch: <main>
-- Issues: <github owner/repo | gitlab group/project | git-bug>, label <optional>
+- Issues: <github owner/repo | gitlab group/project | git-bug>; in another repo: `owner/hub`, label `repo:<name>`
+- GitHub account: <owner login or the account with access; token per command, never `gh auth switch`>
+- Language: <reply language for this project>
+- Providers: <claude, codex: first = writer, next = fallback and reviewer>
 - Evidence: <web | desktop | mobile | game | logs | manual>: <one line on how, for this repo>
 - High risk (cross-provider review + owner approval): <globs>
 - Kit files: <AGENTS.md, CLAUDE.md, lefthook.yml, ...>
+- Never: `--no-verify` or any hook bypass; pushing the integration branch; switching the user's checkout (use a worktree).
 <!-- baton:end -->
 
 # <repo name>
@@ -18,7 +22,8 @@ handoff files.
 <one line: what it is, stack>
 
 ## Checks
-- <install>; <lint>; <type check>; <tests>
+- Fast (pre-push, on this machine): <lint>; <type check>; <quick or changed-files tests>
+- Full (CI; on this machine only if there is no CI): <whole test suite>
 - CI: <where it runs, what runs only on tags>
 
 ## Risk
