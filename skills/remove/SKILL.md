@@ -5,6 +5,8 @@ description: Remove baton from a repo cleanly - its AGENTS.md block, its lefthoo
 
 # baton:remove
 
+Reply in the `Language` of the baton block.
+
 1. Read the baton block in AGENTS.md: mode and kit files. No block → say baton is not set up here and stop.
 2. List exactly what will go, as one preview, and wait for "yes":
    - the block between `<!-- baton:start` and `<!-- baton:end -->` in AGENTS.md (the rest of AGENTS.md stays, it is

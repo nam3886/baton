@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Manifests are valid JSON
         run: for f in .claude-plugin/*.json .codex-plugin/plugin.json .agents/plugins/marketplace.json release-please-config.json; do jq empty "$f"; done
+      - name: Codex marketplace points at this tree
+        run: jq -e '.plugins[0].source.source == "local" and .plugins[0].source.path == "./"' .agents/plugins/marketplace.json
       - name: Versions agree
         run: |
           a=$(jq -r .version .claude-plugin/plugin.json); b=$(jq -r .version .codex-plugin/plugin.json)

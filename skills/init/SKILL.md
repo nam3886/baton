@@ -97,6 +97,7 @@ Baton for <repo>
   Mode           committed | local-only (files in .git/info/exclude)   ← why
   Platform       github <owner/repo> issues | github, issues in <owner/hub> label repo:<name> | gitlab | local (git-bug)
   Integration    <branch>, push remote <name>; side effects: <labels in repo X, issues in repo Y>
+  Owner          <login whose official PR review approves high-risk changes; default the repo owner, an org needs a person>
   Merge          auto on green (+ approval if high risk) | you merge   ← default: auto on your own repo, you merge on a shared one
   Account        gh account <owner or the one with access> (token per command, active account untouched)
   Language       <reply language>  ← what you are typing; change it here
@@ -126,7 +127,7 @@ local-only mode, dirty or not.
 Templates are in this skill's `templates/` folder. Fill them; do not invent extra files.
 
 **Where to write.** Local-only: the files are untracked and excluded, so write them in the user's checkout; do not
-change its branch. Committed: make a worktree for branch `chore/baton-init` from `<base ref>` (`origin/<integration branch>`, or the local branch when there is no remote) as
+change its branch. Committed: make a worktree for branch `chore/baton-init` from `<base ref>` (`<target-remote>/<integration branch>`: `upstream` for a fork, else `origin`; the local branch when there is no remote) as
 `../work/references/runner/<orca|terminal>.md` says (Orca when `orca worktree current` works, else git), write and
 commit there, and leave the user's checkout on its branch, dirty files and all. Never `git checkout`/`switch`/`stash`
 in the user's checkout.
@@ -139,8 +140,11 @@ in the user's checkout.
    CLAUDE.md or GEMINI.md is not edited.
 3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run only the fast checks on
    pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install` (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
-   lefthook`, `go install` or the release binary if missing). An existing hook system stays: if `git config core.hooksPath` is set (Husky and the like) or a
-   `.git/hooks/pre-push` exists, do not run `lefthook install` over it; say so in the preview and add the baton commands there between `# baton:start` and `# baton:end` lines, so update and remove find them; a tracked hook file is not edited in local-only mode. If `lefthook install` creates an empty `lefthook.yml`
+   lefthook`, `go install` or the release binary if missing). An existing hook system stays and is extended through its own config:
+   lefthook already installed → add the `baton-*` commands to its config (or `lefthook-local.yml`); another manager
+   (`core.hooksPath` such as Husky, pre-commit) → say so in the preview and add the baton commands through that
+   manager in committed mode only (a tracked hook file is not edited in local-only mode); a plain `.git/hooks/pre-push`
+   → leave it and tell the user, no hook is installed. Never insert text into a hook script that may `exit` or read stdin. If `lefthook install` creates an empty `lefthook.yml`
    in local-only mode, exclude it too.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
    `templates/ci-gitlab.yml`, adjusted to the detected commands and runner; `templates/pull_request_template.md`.
@@ -149,7 +153,8 @@ in the user's checkout.
    another repo: open a PR there (or list them for the user if you cannot).
 7. **Try it**: run the fast check commands once and time them (over about 2 minutes → trim them). Test the push
    block with `git push --dry-run origin HEAD:refs/heads/<integration branch>` (the hook must refuse it); if that is
-   not safe here, say it was not tested. `lefthook run pre-push` runs only the checks, not the push block. Report what passed.
+   not safe here, say it was not tested. Lefthook skips every pre-push command in a repo with no tracked files: say so,
+   and prefer a platform branch protection for the integration branch where the plan allows it. `lefthook run pre-push` runs only the checks, not the push block. Report what passed.
 8. **Commit** (committed mode): in that worktree, one commit `chore: set up baton` (hooks run, no `--no-verify`), push
    `chore/baton-init`, a PR with the preview as its body. Check the staged diff first: only baton's files. Never push the integration branch. Then remove the worktree
    (the branch lives on the PR).

@@ -5,7 +5,7 @@ the change, runs the checks, attaches evidence, opens the PR, merges the green c
 the issue and the PR, so any session or any provider can pick the work up.
 
 Works with **Claude Code** and **Codex** (plugin marketplaces). **Gemini CLI** and Antigravity are supported through `GEMINI.md` and by reading the skill files; they have no plugin install, so they are the least tested.
-No script files: baton is instructions plus standard tools (`gh`/`glab`/`git-bug`, lefthook, Playwright, ccusage).
+No script files in the kit (the evals' `scaffold.sh` build throwaway fixture repos): baton is instructions plus standard tools (`gh`/`glab`/`git-bug`, lefthook, Playwright, ccusage).
 
 ## Install
 

@@ -46,6 +46,8 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
 - Full suite: in CI when CI exists. No CI → run on this machine once before a PR leaves draft, not on every push.
 - No tests at all → plan one smoke test, say "tighten later".
 - Init times the fast commands once; over about 2 minutes → trim.
+- Lefthook skips every pre-push command in a repo with no tracked files (verified on 2.3.2), so the push block is a
+  convenience; platform branch protection is the guard where the plan allows it.
 
 ## 3. CI and cost
 
@@ -146,7 +148,7 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
 ## 10. Eval coverage
 
 Each row of sections 1 to 4 and 9 that has caused a wrong result has a case in `evals/`. A case's prompt states
-facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cases: a scaffolded repo), and its criteria check the decision, not the
+facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cases: a scaffolded repo, Write/Edit allowed), and its criteria check the decision, not the
 wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
 `init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
 `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,

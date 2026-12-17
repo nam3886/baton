@@ -6,7 +6,7 @@ Check once: `glab auth status`. Missing → `local.md` for issues.
 - Comment: `glab issue note N -m "..."`, `glab mr note N -m "..."`.
 - MR: `glab mr create --draft -t "<type>: ..." -d "<body>" --remove-source-branch`; ready: `glab mr update N --ready` (or remove "Draft:" from the title).
 - Checks: `glab ci status` on the branch; `glab mr view N` shows the pipeline.
-- Merge the green sha: `glab mr merge N --sha <sha>` (auto-merges when the running pipeline passes) (GitLab Free can require "Pipelines
+- Read the pipeline of that sha first (`glab mr view N`, `glab ci status`); merge only when it is `success`: `glab mr merge N --sha <sha>`. Never use auto-merge-when-pipeline-succeeds (GitLab Free can require "Pipelines
   must succeed" in project settings: turn it on if you own the project).
 - Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.
 - Evidence: a project upload linked in the MR description or note, or CI job artifacts.

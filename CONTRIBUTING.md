@@ -16,8 +16,8 @@
   check the resulting files with `regex` graders. The harness allows no shell writes and no writes to `.git/` or
   hook configs, so exclude lines and `lefthook.yml` are covered by the LLM cases instead. CI validates manifests;
   evals need an agent login, so run them locally and paste the summary in the PR.
-- Codex install of the candidate: copy the tree to a scratch folder, set the plugin `source` in its
-  `.agents/plugins/marketplace.json` to `{ "source": "local", "path": "./" }`, then with an empty `CODEX_HOME`:
-  `codex plugin marketplace add <folder>`, `codex plugin add baton@baton`, `codex plugin list`, and check the four
-  skills under `$CODEX_HOME/plugins/cache/baton/` match `skills/`. (The committed manifest pins `ref: main`.)
+- Codex install of the candidate: the manifest's source is local (`./`), so the marketplace is the revision you add.
+  With an empty `CODEX_HOME`: `codex plugin marketplace add <this folder or the branch's git URL>`,
+  `codex plugin add baton@baton`, `codex plugin list`, and check the four skills under
+  `$CODEX_HOME/plugins/cache/baton/` match `skills/`. Then run `codex exec` there against a scratch git repo.
 - Claude install from your branch: `claude plugin marketplace add ./` then `/plugin install baton@baton`.

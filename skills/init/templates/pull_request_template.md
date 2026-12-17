@@ -1,4 +1,4 @@
-Refs #<issue>
+Closes #<issue> (issues in a hub repo: `Refs <hub>#<issue>`; the lead closes it after the merge)
 Written by: <claude | codex | gemini>
 
 ## What changes for the user

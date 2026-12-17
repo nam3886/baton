@@ -1,7 +1,7 @@
 <!-- baton:start v<version in baton's own plugin manifest, not this repo's> (managed by baton; edit outside these markers) -->
 ## Baton
 
-For any task that changes this repo ("do X", "fix Y"), use the baton `work` skill (Claude: `/baton:work`, Codex: `$baton:work`; other agents: read `<kit folder>/skills/work/SKILL.md`, path recorded in the preview):
+For any task that changes this repo ("do X", "fix Y"), use the baton `work` skill (Claude: `/baton:work`, Codex: `$baton:work`; other agents: `GEMINI.md` tells them to read the installed baton plugin's `work` skill):
 issue → branch → change → checks → evidence → PR → merge → clean up. State lives on the issue and PR, never in
 handoff files.
 

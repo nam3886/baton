@@ -5,6 +5,8 @@ description: Upgrade baton's files in a repo to the installed kit version while 
 
 # baton:update
 
+Reply in the `Language` of the baton block.
+
 1. Read the baton block in AGENTS.md (between `<!-- baton:start vX -->` and `<!-- baton:end -->`): mode, kit files,
    choices. No block → this repo was never set up; offer `baton:init` instead.
 2. Compare with the installed kit, not the repo's own files: `../init/templates/` and the kit's `CHANGELOG.md` and
@@ -14,7 +16,8 @@ description: Upgrade baton's files in a repo to the installed kit version while 
    - lines in the lefthook file whose command name starts with `baton-`, and the lines between `# baton:start` and `# baton:end` in any existing hook file baton added them to;
    - template-derived files (CI, PR template): compare the repo's file with the new template; baton's own lines
      update, anything else that differs is the user's: show both and ask.
-   An older block has no `Language`, `Providers` or `GitHub account` lines: add them (language = what the
+   Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
+   update is complete. An older block has no `Owner` or `Language`, `Providers` or `GitHub account` lines: add them (language = what the
    user types; providers from the CLIs on PATH). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Never touch AGENTS.md sections outside the markers.

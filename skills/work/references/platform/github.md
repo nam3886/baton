@@ -17,9 +17,13 @@ credential helper only; an SSH remote uses the user's own key. Check the permiss
   body says `Refs owner/hub#N`.
 - State comment: `gh issue comment N -b "..."`, `gh pr comment N -b "..."`.
 - PR: `gh pr create --draft -t "<type>: ..." -F body.md`; ready: `gh pr ready N`.
-- Checks at a sha: required checks come from the branch ruleset/protection (`gh api repos/<o>/<r>/rules/branches/<branch>`), else the workflow's job names. Read them at the head sha (`gh api repos/<o>/<r>/commits/<sha>/check-runs`): each required name must be `success`; absent, pending or skipped is not a pass.
-- Merge: `gh pr merge N --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: use `gh pr merge N --auto` (no method) and confirm it landed. Turn on
-  "Automatically delete head branches" in repo settings if you own it; else `git push origin --delete <branch>`.
+- Checks at a sha: required names come from the ruleset (`gh api repos/<o>/<r>/rules/branches/<branch>`) and classic
+  protection (`gh api repos/<o>/<r>/branches/<branch>/protection/required_status_checks`), else the workflow's job
+  names. Read results at the head sha from both `commits/<sha>/check-runs` and `commits/<sha>/status` (some CI reports
+  only statuses): each required name must be `success`; absent, pending or skipped is not a pass. GitHub may judge a
+  test merge commit, not the head: that is fine for the gate, but re-read after any base change.
+- Merge: `gh pr merge N --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: `gh pr merge N --auto --match-head-commit <sha>` (no method) and confirm it landed. Turn on
+  "Automatically delete head branches" in repo settings if you own it; else `git push <push-remote> --delete <branch>` (a fork's own remote, not upstream).
 - Revert: `gh pr revert N`.
 - Fork without write access: push to your fork, `gh pr create --repo upstream/repo --head you:branch`.
 - Evidence: test output and a text summary go in the PR body; images and video are CI artifacts (link them; they are
