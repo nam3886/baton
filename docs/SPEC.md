@@ -67,12 +67,12 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
 
 ## 4. Providers
 
-- Providers = agent CLIs found on PATH + agents the runner reports (inside Orca: `orca agent installed`). No probing
+- Providers = what the chosen runner can launch: inside Orca `orca agent installed --worktree current --json` (marked "via Orca"), else CLIs on PATH (marked "PATH"). No probing
   of other install paths.
 - The preview lists what was found; the user adds or removes entries there. First = preferred writer, next = fallback
   and reviewer. Stored in the AGENTS.md block.
-- init checks each of `claude`, `codex`, `gemini`, `agy` (Antigravity) on PATH separately and lists each under its own
-  name; a missing `gemini` never hides `agy`.
+- Outside Orca, init checks each of `claude`, `codex`, `gemini`, `agy` (Antigravity) on PATH separately and lists each
+  under its own name; a missing `gemini` never hides `agy`. Inside Orca only the Orca list counts.
 - A CLI maps to a provider through `skills/work/references/provider/`. One provider only → cross-provider review
   becomes a fresh session with a different model of the same provider.
 
@@ -155,7 +155,7 @@ Each row of sections 1 to 4 and 9 that has caused a wrong result has a case in `
 facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cases: a scaffolded repo, Write/Edit allowed), and its criteria check the decision, not the
 wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
 `init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
-`smoke-init-agy` (a stub `agy` on PATH is listed and GEMINI.md written), `smoke-init-ci-double` (stub `gh`: private, online Linux runner; the case proves the runners API was called by its call log, and the preview warns on Windows/macOS jobs and the push+pull_request double run without moving them to a Linux runner),
+`smoke-init-agy` (a stub `agy` on PATH is listed and GEMINI.md written), `smoke-init-runner` (stub `orca` lists `codex` that is not on PATH; it must be a provider, marked via Orca), `smoke-init-ci-double` (stub `gh`: private, online Linux runner; the case proves the runners API was called by its call log, and the preview warns on Windows/macOS jobs and the push+pull_request double run without moving them to a Linux runner),
 `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
 default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-*` cases run in a scaffolded git repo and are graded on the resulting files: `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove`, `smoke-remove-tracked` (a tracked CLAUDE.md must survive), `work-fork-base` (fork target and explicit base), `work-gate-same-name` (green check run, red status, same name), `work-gate-merge-state` (green head, `BLOCKED` merge state), `work-merge-gate` (head moved after
 approval), `work-plan`, `work-orca`, `remove-confirm`.
