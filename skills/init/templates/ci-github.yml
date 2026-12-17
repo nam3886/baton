@@ -26,4 +26,4 @@ jobs:
       # Evidence type web/desktop/mobile: keep the screenshots or video the test writes:
       # - uses: actions/upload-artifact@v4
       #   if: always()
-      #   with: { name: evidence, path: <evidence folder>, retention-days: 7 }
+      #   with: { name: evidence-${{ github.sha }}, path: <evidence folder>, retention-days: 7 }

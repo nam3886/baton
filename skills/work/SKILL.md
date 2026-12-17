@@ -42,8 +42,9 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
    (Orca tracks it), else `runner/terminal.md` (git). In local-only mode copy the kit files listed in AGENTS.md from the main checkout into the new worktree
    (they are not tracked; check source and destination first: never copy a tracked or dirty file or over an existing one, and check the staged diff holds only the task's files).
 4. **Do it.** Small and certain: do it yourself or with a subagent. Long, needs another provider or another machine:
-   a worker (see `runner/`). Brief = issue link, done-when, risk, evidence to deliver, "edit and run the checks in the worktree; do not push, open
-   or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". You read the whole diff, commit, push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
+   a worker (see `runner/`). Brief = issue link, done-when, risk, evidence to deliver, "edit in the worktree; do not push, open
+   or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the checks; Gemini and
+   Antigravity workers only edit and you run them. You read the whole diff, commit, push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
 5. **Checks.** Run the fast commands in AGENTS.md "Checks"; lefthook runs them again on push. The full suite is CI's
    job (`gh pr checks`). CI that skips draft PRs: run the full suite here, then mark ready so CI runs. CI that only runs on
    some paths: report the local result as evidence, but a required check that never appears still blocks the merge
@@ -70,14 +71,14 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
 9. **Merge gate**, on the remote head sha: every required check passed at that sha (missing, pending or skipped is
    not a pass; CI that never runs on PRs counts as no CI: run the full suite here); evidence is attached and readable
    by the reviewer; for high risk, `Review ... PASS` names this sha and the approval above holds for it (a new push voids both). The base
-   repo and branch are the recorded target. After the merge, log `Owner approved @ <sha>: "<their words>"` on the PR
+   repo and branch are the recorded target. For high risk only, after the merge log on the PR `Owner approved @ <sha>: "<their words>"` (path two) or the review URL (path one)
    (a record, never a permission).
    Then merge exactly it with a method the repo allows (`gh pr merge <n> -R <target-repo> --merge|--squash|--rebase --match-head-commit
    <sha>`, or the platform equivalent) if AGENTS.md `Merge` says auto; otherwise, or without merge rights (a fork),
    say the PR is ready and wait for the maintainer. Never push the integration branch.
 10. **Clean up** (the task is done only when all are true; confirm the merge landed, not only queued, and delete
     nothing unpushed): PR merged (a PR closed unmerged leaves the issue open); remote branch deleted; worktree
-    removed; worker closed. The issue is closed and `in-progress` removed only when every PR of the issue has landed (closing keyword in the last PR body where the platform honours it; else close it yourself, in the hub repo if issues live there); with PRs still open, comment which landed and leave it open; left open with a comment if a PR closed unmerged. Token cost
+    removed; worker closed. The issue is closed and `in-progress` removed only when every PR of the issue has landed (close it yourself, in the hub repo if issues live there; a closing keyword in a sole default-branch PR does it for you); with PRs still open, comment which landed and leave it open; left open with a comment if a PR closed unmerged. Token cost
     (optional): `ccusage session --json` filtered to the worktree path, posted as `Token: in/out/cache` on the PR.
 
 ## When stuck

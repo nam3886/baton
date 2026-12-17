@@ -143,7 +143,7 @@ in the user's checkout.
    lefthook`, `go install` or the release binary if missing). An existing hook system stays and is extended through its own config:
    lefthook already installed → add the `baton-*` commands to its config (or `lefthook-local.yml`); another manager
    (`core.hooksPath` such as Husky, pre-commit) → say so in the preview and add the baton commands through that
-   manager in committed mode only (a tracked hook file is not edited in local-only mode); a plain `.git/hooks/pre-push`
+   manager in committed mode only, each tagged with a `# baton` comment or `baton-` name so update and remove find them (a tracked hook file is not edited in local-only mode); a plain `.git/hooks/pre-push`
    → leave it and tell the user, no hook is installed. Never insert text into a hook script that may `exit` or read stdin. If `lefthook install` creates an empty `lefthook.yml`
    in local-only mode, exclude it too.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or

@@ -14,7 +14,7 @@ Reply in the `Language` of the baton block.
    - the block between `<!-- baton:start` and `<!-- baton:end -->` in AGENTS.md (the rest of AGENTS.md stays, it is
      the user's; if AGENTS.md would then be empty and baton created it, delete the file);
    - `CLAUDE.md` / `GEMINI.md`: remove only the lines baton added (Kit files lists them: `@AGENTS.md`, and for
-     GEMINI.md the baton-skill line); delete the file only if baton created it and nothing else is left;
+     GEMINI.md the baton-skill line); delete the file only if baton created it and nothing else is left. A file hidden by the exclude file never shows edits in git: delete it only when its whole content is exactly what baton wrote (`@AGENTS.md` and the GEMINI line), otherwise strip just those lines and keep the rest;
    - lefthook commands named `baton-*`, and the `# baton:start`..`# baton:end` lines in an existing hook file; the whole lefthook file if baton created it and nothing else is left, then
      `lefthook uninstall` only if no config remains and the hooks are not shared with other tools;
    - CI and PR template files baton created (committed mode), only if the user agrees: they may want to keep CI;
