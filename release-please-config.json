@@ -17,8 +17,7 @@
           "path": ".codex-plugin/plugin.json",
           "jsonpath": "$.version"
         }
-      ],
-      "release-as": "0.1.0"
+      ]
     }
   }
 }
