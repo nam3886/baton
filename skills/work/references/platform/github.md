@@ -57,4 +57,4 @@ git worktree list ; git branch -r --merged origin/<integration-branch>
 Count reverts by title `Revert "`; median of mergedAt − createdAt; average of `Token:` comment lines.
 
 Online self-hosted runners: `gh api repos/<owner>/<repo>/actions/runners` (and `orgs/<owner>/actions/runners`); keep
-`status: online`. Propose them only for private repos; no list or no access → say so, propose nothing.
+`status: online`. Always run it for a private repo (`gh repo view --json isPrivate`), whatever the workflow's `runs-on` says; never for a public one. No list or no access → say so, propose nothing.

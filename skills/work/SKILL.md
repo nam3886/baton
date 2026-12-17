@@ -12,7 +12,7 @@ fix the cause or tell the user. Never `gh auth switch`: pick the account per com
 
 Read a reference only when you need it, from `references/` next to this file:
 `platform/<github|gitlab|local>.md` (from the AGENTS.md baton block), `evidence/<type>.md`,
-`runner/<subagent|orca|terminal>.md`, `provider/<claude|codex|gemini>.md` (agy counts as gemini) and `provider/tiers.md`.
+`runner/<subagent|orca|terminal>.md`, `provider/<claude|codex|gemini>.md` (`agy` uses `gemini.md`) and `provider/tiers.md`.
 
 Questions, read-only reviews, status and plans do not create issues, branches or pushes; only a request to change the
 repo does; that request lets you open the issue, push the task branch and open a PR on the platform in AGENTS.md (local

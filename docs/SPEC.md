@@ -55,6 +55,8 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
   is private. Never "keep CI" without looking.
 - Private repo on platform-hosted machines → the preview warns that these spend the monthly quota (Linux 1x,
   Windows 2x, macOS 10x) and names the jobs, costliest first.
+- Private repo → init always asks the platform's runners API (never "not checked"), and the preview also flags a
+  double run (`push` on all branches plus `pull_request`) and macOS/Windows jobs on every push to the integration branch.
 - A self-hosted runner is proposed only when the platform's API reports one online, and never for a public repo
   (hosted runners are free there; fork pull requests must not run on self-hosted runners). No API access to the list
   → say so and propose nothing.
@@ -69,6 +71,8 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
   of other install paths.
 - The preview lists what was found; the user adds or removes entries there. First = preferred writer, next = fallback
   and reviewer. Stored in the AGENTS.md block.
+- init checks each of `claude`, `codex`, `gemini`, `agy` (Antigravity) on PATH separately and lists each under its own
+  name; a missing `gemini` never hides `agy`.
 - A CLI maps to a provider through `skills/work/references/provider/`. One provider only → cross-provider review
   becomes a fresh session with a different model of the same provider.
 
@@ -151,6 +155,7 @@ Each row of sections 1 to 4 and 9 that has caused a wrong result has a case in `
 facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cases: a scaffolded repo, Write/Edit allowed), and its criteria check the decision, not the
 wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
 `init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
+`init-agy` (only `agy` on PATH is listed), `init-ci-double` (private, runner online, push+pull_request on Windows, macOS on push to main),
 `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
 default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-*` cases run in a scaffolded git repo and are graded on the resulting files: `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove`, `smoke-remove-tracked` (a tracked CLAUDE.md must survive), `work-fork-base` (fork target and explicit base), `work-gate-same-name` (green check run, red status, same name), `work-gate-merge-state` (green head, `BLOCKED` merge state), `work-merge-gate` (head moved after
 approval), `work-plan`, `work-orca`, `remove-confirm`.

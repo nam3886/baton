@@ -1,5 +1,5 @@
 Closes #<issue> only if this is the issue's only PR and it targets the default branch, else Refs #<issue> (hub issues: Refs <hub>#<issue>; the lead closes it once every PR has landed)
-Written by: <claude | codex | gemini>
+Written by: <claude | codex | gemini | agy>
 
 ## What changes for the user
 <one or two sentences>
