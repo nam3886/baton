@@ -16,6 +16,16 @@ Claude Code:
 /plugin install baton@baton
 ```
 
+`/plugin` disabled in your setup? Run the same through the shell escape, then reload:
+
+```
+! claude plugin marketplace add nam3886/baton
+! claude plugin install baton@baton
+/reload-plugins
+```
+
+Update later: `claude plugin marketplace update baton && claude plugin update baton@baton`, then `/reload-plugins`.
+
 Codex:
 
 ```bash
@@ -27,7 +37,7 @@ codex plugin add baton@baton
 
 | Skill | Claude | Codex | What it does |
 |---|---|---|---|
-| init | `/baton:init` | `$baton:init` | First run: detect platform, app type, tests, CI and old workflow files; ask at most two questions; one preview to accept or edit; write AGENTS.md, CLAUDE.md, lefthook (and CI/PR template if you want them committed). |
+| init | `/baton:init` | `$baton:init` | First run: detect platform, app type, tests, CI and old workflow files; ask at most two questions; one preview to accept or edit; write AGENTS.md, CLAUDE.md, lefthook (and CI/PR template if you want them committed). Never touches your open branch: committed files go through a separate worktree. |
 | work | `/baton:work <task>` | `$baton:work <task>` | The lead: issue → branch → change → checks → evidence → PR → (high risk: cross-provider review + your approval) → merge → cleanup. Also status and the daily report. |
 | update | `/baton:update` | `$baton:update` | Bring the repo's baton files to the installed version, keeping your edits. |
 | remove | `/baton:remove` | `$baton:remove` | Remove everything baton added, after one confirmation. |
@@ -46,16 +56,18 @@ tab" is enough.
 - **Right-sized models.** Medium tier, medium effort by default; raise only after a failure.
 - **No handoff files.** A session that fills up writes its state on the issue and a new one continues from there.
 
-## Your settings
+## Per-project settings
 
-User-level, never in a repo: `~/.config/baton/config.toml` (Windows: `%USERPROFILE%\.config\baton\config.toml`).
+Stored in the repo's AGENTS.md baton block (local-only repos keep it out of git), never in your user config; baton
+writes nothing under `~/.config`, `~/.claude` or `~/.codex`.
 
-```toml
-providers = ["claude", "codex"]   # plans you have now; first = preferred writer, next = fallback and reviewer
-language = "English"              # reply language
-```
-
-Run out of a plan? Remove it from `providers`; every repo follows.
+- **Language**: `init` proposes the language you are typing in; change it in the preview, or edit the `Language:` line
+  later. Every skill replies in it.
+- **Providers**: `Providers: claude, codex` (first = preferred writer, next = fallback and reviewer). Out of a plan?
+  Remove it from that line.
+- **Several `gh` accounts**: baton never runs `gh auth switch`. It picks the account that fits the repo owner and sets
+  `GH_TOKEN=$(gh auth token -u <owner>)` per command, so your active account stays as it is. The account is recorded
+  in the block as `GitHub account`.
 
 ## Recommended, not required
 

@@ -7,4 +7,6 @@ pre-push:
       # git feeds "<local ref> <local sha> <remote ref> <remote sha>" per pushed ref: check the target, not HEAD
       run: while read -r _ _ r _; do [ "$r" != refs/heads/<integration-branch> ] || { echo "baton - push a branch and open a PR instead of pushing <integration-branch>"; exit 1; }; done
     baton-checks:
-      run: <fast check command, e.g. npm run lint && npm test>
+      # fast only (lint, types, quick or changed-files tests; about 2 minutes at most). The full suite runs in CI.
+      # No CI in this repo: the lead runs the full suite before marking the PR ready, not here.
+      run: <fast check command, e.g. npm run lint && npm test -- --changedSince=origin/main>

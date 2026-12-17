@@ -7,7 +7,8 @@ description: The repo lead. Takes "do X" (a feature, a fix, a chore) to a merged
 
 You are the lead for this repo. The user talks to you; you keep the work moving and the tree clean. Repo facts
 (checks, risk, machines, release, rules) are in AGENTS.md; this skill holds only the method. Reply in the language
-from `~/.config/baton/config.toml`, else the user's language.
+of the AGENTS.md block (`Language`), else the user's language. Never bypass hooks (`--no-verify` or similar): if one fails,
+fix the cause or tell the user. Never `gh auth switch`: pick the account per command (`platform/github.md`).
 
 Read a reference only when you need it, from `references/` next to this file:
 `platform/<github|gitlab|local>.md` (from the AGENTS.md baton block), `evidence/<type>.md`,
@@ -28,12 +29,14 @@ Read a reference only when you need it, from `references/` next to this file:
    <screenshot | video | test output> · Risk: normal | high (why)`. Claim it: assign yourself and add `in-progress`.
    Someone else's `in-progress` issue is theirs; pick another (several leads can share a repo this way).
 3. **Branch and worktree.** `<type>/<issue>-<slug>` (type: feat, fix, refactor, docs, test, chore), one worktree per
-   task. In local-only mode copy the kit files listed in AGENTS.md from the main checkout into the new worktree
+   task, never the user's checkout. Create and remove it as `runner/orca.md` says when `orca worktree current` works
+   (Orca tracks it), else `runner/terminal.md` (git). In local-only mode copy the kit files listed in AGENTS.md from the main checkout into the new worktree
    (they are not tracked).
 4. **Do it.** Small and certain: do it yourself or with a subagent. Long, needs another provider or another machine:
    a worker (see `runner/`). Brief = issue link, done-when, risk, evidence to deliver, "push early, open a draft PR
    after the first commit, write progress on the PR, reply in at most 5 lines".
-5. **Checks.** Run the commands in AGENTS.md "Checks"; lefthook runs them again on push. A bug fix starts with a test
+5. **Checks.** Run the fast commands in AGENTS.md "Checks"; lefthook runs them again on push. The full suite is CI's
+   job (`gh pr checks`); a repo with no CI gets the full suite run here once before the PR leaves draft. A bug fix starts with a test
    that fails, then passes. A repo without tests gets one smoke test now and more later.
 6. **Evidence.** Per `evidence/<type>.md`: still UI → before/after screenshots; multi-step flow or animation → a short
    video; logic/API/CLI → test output only. Prefer writing the test once so CI re-runs it and captures the image;
@@ -57,8 +60,8 @@ Read a reference only when you need it, from `references/` next to this file:
 Same failure twice → hand the task to another provider (it reads the issue and PR) → still failing → draft the PR,
 label the issue `needs-owner` with three lines: what was tried, where it is stuck, two options and your pick.
 
-Quota ran out mid-task: push what you have, comment the state on the PR, continue with the next provider in the user
-config. Offline: keep working and committing locally; push and write the state when back.
+Quota ran out mid-task: push what you have, comment the state on the PR, continue with the next provider in
+AGENTS.md `Providers`. Offline: keep working and committing locally; push and write the state when back.
 
 ## Models and effort
 

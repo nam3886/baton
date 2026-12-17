@@ -1,5 +1,7 @@
 # Runner: plain terminal (any OS)
 
+Outside Orca only; inside Orca use `orca.md`.
+
 1. `git worktree add ../<repo>.wt/<issue>-<slug> -b <branch> origin/<integration-branch>`; copy local-only kit files.
 2. In that folder, run the provider non-interactively in the background (see `../provider/<name>.md` for flags):
    - Claude: `claude -p "<brief>" --model <model> --effort <effort>`
