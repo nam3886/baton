@@ -5,10 +5,11 @@ Check once: `gh auth status`. Not installed or not logged in → use `local.md` 
 **Several accounts.** The active one may not own the repo, and baton never runs `gh auth switch`. Pick the account per
 command: the repo owner if it is logged in (`gh auth status` lists them), else the logged-in account that
 `GH_TOKEN=$(gh auth token -u <acct>) gh repo view <owner/repo> --json viewerPermission` shows can push. Then prefix
-every `gh` call (and `git push` over HTTPS, which uses the same token only after `gh auth setup-git`) with
+every `gh` call and every `git push`/`fetch`/`push --delete` with
 `GH_TOKEN=$(gh auth token -u <acct>)` (Enterprise host: `-h <host>`, and `GH_ENTERPRISE_TOKEN` instead), or export it for the shell session. PowerShell: `$env:GH_TOKEN = gh auth token -u <acct>`.
-Write the chosen account in the AGENTS.md block (`GitHub account`). `GH_TOKEN` steers `gh` and HTTPS pushes through gh's
-credential helper only; an SSH remote uses the user's own key. Check the permission on each repo an action touches
+Write the chosen account in the AGENTS.md block (`GitHub account`). Init checks that git's credential helper
+for the host is `gh` (`gh auth setup-git`, shown in the preview) so the prefixed push really uses that account; an SSH
+remote ignores `GH_TOKEN` and uses the user's own key (say so in the preview). Check the permission on each repo an action touches
 (code repo, issues hub, upstream), not only the code repo; several accounts fit → list them in the preview. Never print the token.
 
 - Issues in a hub repo: every issue command takes `-R <hub>`, and the PR body says `Refs <hub>#N`.
