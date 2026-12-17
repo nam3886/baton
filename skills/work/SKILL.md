@@ -54,7 +54,8 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
 6. **Evidence.** Per `evidence/<type>.md`: still UI → before/after screenshots; multi-step flow or animation → a short
    video; logic/API/CLI → test output only. Prefer writing the test once so CI re-runs it and captures the image;
    look at it yourself only when it fails. Upload as the platform reference says; never real user data.
-7. **PR.** Title `<type>: <one line in English>`, body from the PR template: `Closes #<issue>` when this PR is the issue's only one, else `Refs #<issue>`
+7. **PR.** Title `<type>: <one line in English>`, body from the PR template: `Closes #<issue>` when this PR is the issue's only one and targets the default branch (closing keywords do nothing
+   elsewhere), else `Refs #<issue>`
    (hub issues: `Refs <hub>#<issue>`), `Written by: <provider>`, evidence, risk. Draft until the local checks pass.
 8. **Review and approval, only for high risk**: decided from the final diff against the globs in AGENTS.md, not from a
    label set earlier:

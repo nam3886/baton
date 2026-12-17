@@ -9,8 +9,8 @@ Reply in the `Language` of the baton block.
 
 1. Read the baton block in AGENTS.md: mode and kit files. No block → say baton is not set up here and stop.
 2. Right before each deletion or edit, run `git ls-files` and `git status --porcelain` on that path: a file that is
-   tracked or dirty now (the team may have committed it since init) is never deleted in local-only mode; strip only baton's
-   lines, or leave it and say so. List exactly what will go, as one preview, and wait for "yes":
+   tracked or dirty now (the team may have committed it since init) is left completely untouched in local-only mode, baton's
+   lines in it included (the team can drop them with a PR); say so, and note any dangling `@AGENTS.md` reference. List exactly what will go, as one preview, and wait for "yes":
    - the block between `<!-- baton:start` and `<!-- baton:end -->` in AGENTS.md (the rest of AGENTS.md stays, it is
      the user's; if AGENTS.md would then be empty and baton created it, delete the file);
    - `CLAUDE.md` / `GEMINI.md`: remove only the lines baton added (Kit files lists them: `@AGENTS.md`, and for

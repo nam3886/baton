@@ -178,6 +178,6 @@ agents sharing one account cannot be told apart.
 - GitLab: the gate reads the MR's `head_pipeline` (sha and status), and merge passes `--sha` with auto-merge off.
 - Workers edit and run checks only; they never push, open PRs or call `gh`. Gemini and Antigravity workers are
   edit-only, the lead runs checks and commits.
-- `remove` re-checks tracked and dirty state of each file at the moment of deletion; a tracked file is never deleted in
-  local-only mode.
+- `remove` re-checks tracked and dirty state of each file at the moment of deletion; a tracked or dirty file is left untouched in
+  local-only mode, its baton lines included (verified with Codex: it had emptied a tracked CLAUDE.md before this rule).
 - One issue, several PRs: only `Refs`; the lead closes the issue after the last one lands.
