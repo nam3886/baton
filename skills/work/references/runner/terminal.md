@@ -15,4 +15,4 @@ Outside Orca only; inside Orca use `orca.md`.
 3. The result is the exit code and the last lines; the worker leaves edits in the worktree for you to read. No way to run a worker → do the task in
    this session.
 4. Done: `git worktree remove <path>` and `git worktree prune`.
-- Agents available: only what is on PATH. Use `orca.md` only when `orca worktree current` succeeds.
+- Agents available: only what `command -v` finds on PATH. Use `orca.md` only when `orca worktree current` succeeds.

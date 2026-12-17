@@ -70,20 +70,22 @@ Read, do not guess. Note each finding for the preview.
   definitions in `.claude/agents/`, notes in another repo that only describe this one. List each with what you will
   keep (move its repo-specific facts: test commands, risky areas, machines, release, rules) and what you will delete.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
-  typing, proposed in the preview (no separate question); `Providers` = the agent CLIs found on PATH plus the agents
-  the runner reports (`runner/<name>.md` says how to ask it), first = preferred writer, next = fallback and reviewer.
-  Check every CLI name in this table with `command -v` (PowerShell: `Get-Command`), one by one, and list each found
-  one under its own name; a missing `gemini` says nothing about `agy`:
+  typing, proposed in the preview (no separate question). `Providers` = the agents the chosen runner can launch, first =
+  preferred writer, next = fallback and reviewer. A provider counts when the runner can start it, not only when its CLI
+  is on this shell's PATH (a host app such as Orca keeps its agents off PATH). Record where each was found:
+  - Runner Orca (`orca worktree current` succeeds): run `orca agent installed --json`; every `result.agents[].id` is
+    a provider found "via Orca" (ids and mapping: `runner/orca.md`). Cross-review with it runs as an Orca worker.
+  - Any other runner: `command -v <cli>` (PowerShell: `Get-Command`) for each CLI below, one by one; found = "PATH".
+    A missing `gemini` says nothing about `agy`.
 
-  | CLI on PATH | Provider entry | Notes in |
+  | CLI | Provider entry | Notes in |
   |---|---|---|
   | `claude` | claude | `provider/claude.md` |
   | `codex` | codex | `provider/codex.md` |
   | `gemini` | gemini | `provider/gemini.md` |
   | `agy` | agy (Antigravity) | `provider/gemini.md` |
 
-  PATH alone can miss agents a runner launches from its own location. Do not probe for other install paths: list what
-  was found in the preview and the user adds or removes entries there.
+  Do not probe other install paths: the preview shows each provider with its source and the user adds or removes entries there.
 - **Kit files already there**: for each file init would write (AGENTS.md, CLAUDE.md, GEMINI.md, lefthook), is it
   tracked (`git ls-files`), dirty (`git status --porcelain`), or absent? `.git/info/exclude` hides only untracked files.
   Record `created` or `edited` per file.
@@ -118,7 +120,7 @@ Baton for <repo>
   Merge          auto on green (+ approval if high risk) | you merge   ← default: auto on your own repo, you merge on a shared one
   Account        gh account <owner or the one with access> (token per command, active account untouched)
   Language       <reply language>  ← what you are typing; change it here
-  Providers      <every CLI of the table found on PATH, by its own name, + runner's list> ← add or remove here
+  Providers      <each provider found, by its own name, with source: (PATH) or (via Orca)> ← add or remove here
   Evidence       <type>: <how, from references/evidence/...>
   Checks         pre-push (fast): <commands> · full: <commands> in CI <where> | on this machine (no CI)
   CI cost        <private repo: costly jobs (macOS/Windows) + double-run triggers → quota warning; runners API result; proposal: self-hosted <label>, online | none online>

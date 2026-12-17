@@ -67,7 +67,7 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
 
 ## 4. Providers
 
-- Providers = agent CLIs found on PATH + agents the runner reports (inside Orca: `orca agent installed`). No probing
+- Providers = what the chosen runner can launch: inside Orca `orca agent installed --json` (marked "via Orca"), else CLIs on PATH (marked "PATH"). No probing
   of other install paths.
 - The preview lists what was found; the user adds or removes entries there. First = preferred writer, next = fallback
   and reviewer. Stored in the AGENTS.md block.
