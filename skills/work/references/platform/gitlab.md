@@ -1,0 +1,18 @@
+# Platform: GitLab (`glab`)
+
+Check once: `glab auth status`. Missing → `local.md` for issues.
+
+- Issue: `glab issue create -t "<title>" -d "<body>" [-l risk:high]`; claim: `glab issue update N --assignee @me --label in-progress`.
+- Comment: `glab issue note N -m "..."`, `glab mr note N -m "..."`.
+- MR: `glab mr create --draft -t "<type>: ..." -d "<body>" --remove-source-branch`; ready: `glab mr update N --ready` (or remove "Draft:" from the title).
+- Checks: `glab ci status` on the branch; `glab mr view N` shows the pipeline.
+- Merge the green sha: `glab mr merge N --sha <sha>` (auto-merges when the running pipeline passes) (GitLab Free can require "Pipelines
+  must succeed" in project settings: turn it on if you own the project).
+- Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.
+- Evidence: attach files in the MR description (`glab mr note` with an uploaded link) or a project upload.
+
+Quota: gitlab.com shared runners spend monthly compute minutes; a project runner avoids it.
+
+## Report
+
+`glab mr list --merged`, `glab ci list --ref main`, `glab issue list -l needs-owner`; same numbers as GitHub.

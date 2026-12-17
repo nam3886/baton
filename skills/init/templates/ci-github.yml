@@ -1,0 +1,24 @@
+# baton CI template for GitHub Actions. init replaces the <...> parts with the repo's real commands.
+# runs-on: ubuntu-latest (hosted; private repos spend the monthly minutes quota) or a self-hosted label.
+# Public repos: do not run pull requests from forks on self-hosted runners.
+name: ci
+
+on:
+  push:
+    branches: [<integration-branch>]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: <ubuntu-latest | [self-hosted, <label>]>
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      # <setup step for the language, e.g. actions/setup-node, astral-sh/setup-uv, actions/setup-go>
+      - run: <install>
+      - run: <lint>
+      - run: <tests>

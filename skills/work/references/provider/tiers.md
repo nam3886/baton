@@ -1,0 +1,14 @@
+# Model tiers (equivalents across providers)
+
+Pick the tier, not the biggest model. Default **medium** + effort medium. Raise only after one failure, with the
+reason on the issue. Check names with the provider's own list before using (`claude --help` / `/model`,
+`codex debug models`, `gemini` `/model`); names change, this table may lag.
+
+| Tier | Use for | Claude | Codex (OpenAI) | Gemini |
+|---|---|---|---|---|
+| strong | lead, design, high-risk review, hard debugging | Opus | the top "astra" model | Pro |
+| **medium** (default) | code, fixes, tests, QA | Sonnet | the "sol" model | Pro at medium effort |
+| light | counting, reading logs, sorting issues | Haiku | the "luna" model | Flash |
+
+Effort: low for light work, medium by default, high only after a failure. Do not stack strong model + high effort by
+habit.

@@ -1,0 +1,21 @@
+---
+name: remove
+description: Remove baton from a repo cleanly - its AGENTS.md block, its lefthook commands, the files it created and their .git/info/exclude lines - after one confirmation. Use when the user says "remove baton", "uninstall baton from this repo", or runs /baton:remove.
+---
+
+# baton:remove
+
+1. Read the baton block in AGENTS.md: mode and kit files. No block → say baton is not set up here and stop.
+2. List exactly what will go, as one preview, and wait for "yes":
+   - the block between `<!-- baton:start` and `<!-- baton:end -->` in AGENTS.md (the rest of AGENTS.md stays, it is
+     the user's; if AGENTS.md would then be empty and baton created it, delete the file);
+   - `CLAUDE.md` if baton created it and it only contains `@AGENTS.md`;
+   - lefthook commands named `baton-*`; the whole lefthook file if baton created it and nothing else is left, then
+     `lefthook uninstall` if no config remains;
+   - CI and PR template files baton created (committed mode), only if the user agrees: they may want to keep CI;
+   - the matching lines in `.git/info/exclude` (local-only mode);
+   - labels `in-progress`, `needs-owner` only if the user wants (they may be used elsewhere).
+   Never delete issues, PRs, branches with work, or the user config `~/.config/baton/config.toml` (other repos use
+   it).
+3. Apply. Committed mode: branch `chore/baton-remove`, commit `chore: remove baton`, a PR. Local-only: just delete.
+4. Check nothing is left: search the repo for `baton` (ignore history) and report in at most 5 lines.

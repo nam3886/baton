@@ -1,0 +1,8 @@
+# baton: block direct pushes to the integration branch and run fast checks before every push.
+# Local-only mode: this file is lefthook-local.yml (or lefthook.yml) listed in .git/info/exclude.
+pre-push:
+  commands:
+    baton-no-push-main:
+      run: git rev-parse --abbrev-ref HEAD | grep -qvx <integration-branch> || { echo "baton - push a branch and open a PR instead of pushing <integration-branch>"; exit 1; }
+    baton-checks:
+      run: <fast check command, e.g. npm run lint && npm test>

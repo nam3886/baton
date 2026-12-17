@@ -1,0 +1,11 @@
+# baton CI template for GitLab. init replaces the <...> parts with the repo's real commands.
+# Shared runners on gitlab.com spend the monthly compute quota; tag a project runner to avoid it.
+test:
+  image: <image with the toolchain>
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "<integration-branch>"
+  script:
+    - <install>
+    - <lint>
+    - <tests>

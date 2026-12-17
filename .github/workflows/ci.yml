@@ -1,0 +1,25 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Manifests are valid JSON
+        run: for f in .claude-plugin/*.json .codex-plugin/plugin.json .agents/plugins/marketplace.json release-please-config.json; do jq empty "$f"; done
+      - name: Versions agree
+        run: |
+          a=$(jq -r .version .claude-plugin/plugin.json); b=$(jq -r .version .codex-plugin/plugin.json)
+          [ "$a" = "$b" ] || { echo "::error::plugin versions differ: $a vs $b"; exit 1; }
+      - name: Every skill has name and description
+        run: |
+          for f in skills/*/SKILL.md; do
+            grep -q '^name: ' "$f" && grep -q '^description: ' "$f" || { echo "::error::$f lacks frontmatter"; exit 1; }
+          done
+      - name: Claude Code plugin validation
+        run: npx -y @anthropic-ai/claude-code plugin validate .

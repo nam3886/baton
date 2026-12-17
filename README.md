@@ -1,0 +1,77 @@
+# baton
+
+A repo lead for AI coding agents. Set a repo up once, then say "do X": the agent files the issue, branches, makes
+the change, runs the checks, attaches evidence, opens the PR, merges the green commit and cleans up. State lives on
+the issue and the PR, so any session or any provider can pick the work up.
+
+Works with **Claude Code** and **Codex** (plugin marketplaces), and with **Gemini CLI** by reading the skill files.
+No scripts: baton is instructions plus standard tools (`gh`/`glab`/`git-bug`, lefthook, Playwright, ccusage).
+
+## Install
+
+Claude Code:
+
+```
+/plugin marketplace add nam3886/baton
+/plugin install baton@baton
+```
+
+Codex:
+
+```bash
+codex plugin marketplace add nam3886/baton
+codex plugin add baton@baton
+```
+
+## Use
+
+| Skill | Claude | Codex | What it does |
+|---|---|---|---|
+| init | `/baton:init` | `$baton:init` | First run: detect platform, app type, tests, CI and old workflow files; ask at most two questions; one preview to accept or edit; write AGENTS.md, CLAUDE.md, lefthook (and CI/PR template if you want them committed). |
+| work | `/baton:work <task>` | `$baton:work <task>` | The lead: issue → branch → change → checks → evidence → PR → (high risk: cross-provider review + your approval) → merge → cleanup. Also status and the daily report. |
+| update | `/baton:update` | `$baton:update` | Bring the repo's baton files to the installed version, keeping your edits. |
+| remove | `/baton:remove` | `$baton:remove` | Remove everything baton added, after one confirmation. |
+
+After init, AGENTS.md tells the agent to use `work` for every task, so plain "add a bulk-disable button to the Proxies
+tab" is enough.
+
+## Principles
+
+- **Machines check, people decide.** Lint, types, architecture rules, tests and risk labels run in hooks and CI. Only
+  high-risk changes (you name the paths at init) get a review by a different provider and your approval.
+- **Evidence fits the change.** Still UI: before/after screenshots. Flows: a short video. Logic, API, CLI: test
+  output. Write the test once so CI re-captures it; the agent looks only when it fails.
+- **Local by default.** baton's files stay on your machine (`.git/info/exclude`) unless the repo is yours and you
+  choose to commit them, which CI needs. Company repos and shared pipelines are left alone.
+- **Right-sized models.** Medium tier, medium effort by default; raise only after a failure.
+- **No handoff files.** A session that fills up writes its state on the issue and a new one continues from there.
+
+## Your settings
+
+User-level, never in a repo: `~/.config/baton/config.toml` (Windows: `%USERPROFILE%\.config\baton\config.toml`).
+
+```toml
+providers = ["claude", "codex"]   # plans you have now; first = preferred writer, next = fallback and reviewer
+language = "English"              # reply language
+```
+
+Run out of a plan? Remove it from `providers`; every repo follows.
+
+## Recommended, not required
+
+[CodeGraph](https://github.com/colbymchenry/codegraph) (code map), [context-mode](https://github.com/mksglu/context-mode)
+(keeps long command output out of context) and [Ponytail](https://github.com/DietrichGebert/ponytail) (smallest
+correct change). Install them globally and turn them on per repo (Claude: `enabledPlugins` in `.claude/settings.json`;
+Codex: `.codex/config.toml`; CodeGraph: a `.codegraph/` index).
+
+## Layout
+
+```
+.claude-plugin/   .codex-plugin/   .agents/plugins/   marketplace and plugin manifests
+skills/init/      SKILL.md + templates/ (AGENTS.md, lefthook, CI, PR template)
+skills/work/      SKILL.md + references/ (platform, evidence, runner, provider) loaded only when needed
+skills/update/    skills/remove/
+evals/            claude plugin eval cases
+```
+
+See [examples/](examples/) and [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed.
