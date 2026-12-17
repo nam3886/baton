@@ -18,7 +18,7 @@ Reply in the `Language` of the baton block.
      update, anything else that differs is the user's: show both and ask.
    Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
    update is complete. An older block has no `Owner` or `Language`, `Providers` or `GitHub account` lines: add them (language = what the
-   user types; providers from the CLIs on PATH). Settings used to live in `~/.config/baton/config.toml`; baton no
+   user types; providers as `baton:init` step 0 finds them). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Never touch AGENTS.md sections outside the markers.
 4. Show the plan as one preview (file → change), wait for "accept", apply, run the checks once, and bump the version in
