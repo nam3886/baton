@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/nam3886/baton/compare/v0.2.0...v0.3.0) (2026-12-17)
+
+
+### Features
+
+* behaviour spec, init fixes (providers, fast pre-push, CI cost), merge gate, lifecycle smoke evals ([#6](https://github.com/nam3886/baton/issues/6)) ([14380bf](https://github.com/nam3886/baton/commit/14380bff0030ba0ccd7c57af322113478c0d1861))
+
 ## [0.2.0](https://github.com/nam3886/baton/compare/v0.1.1...v0.2.0) (2026-12-17)
 
 
