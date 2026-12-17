@@ -1,19 +1,21 @@
-<!-- baton:start v<kit version from .claude-plugin/plugin.json> (managed by baton; edit outside these markers) -->
+<!-- baton:start v<version in baton's own plugin manifest, not this repo's> (managed by baton; edit outside these markers) -->
 ## Baton
 
-For any task in this repo ("do X", "fix Y"), use the baton `work` skill (Claude: `/baton:work`, Codex: `$baton:work`):
+For any task that changes this repo ("do X", "fix Y"), use the baton `work` skill (Claude: `/baton:work`, Codex: `$baton:work`; other agents: `GEMINI.md` tells them to read the installed baton plugin's `work` skill):
 issue → branch → change → checks → evidence → PR → merge → clean up. State lives on the issue and PR, never in
 handoff files.
 
 - Mode: <committed | local-only>
 - Integration branch: <main>
 - Issues: <github owner/repo | gitlab group/project | git-bug>; in another repo: `owner/hub`, label `repo:<name>`
+- Owner: <login whose approval counts on PRs, when not the same as the account below>
 - GitHub account: <owner login or the account with access; token per command, never `gh auth switch`>
 - Language: <reply language for this project>
+- Merge: <auto on green (+ approval if high risk) | the owner merges>
 - Providers: <claude, codex: first = writer, next = fallback and reviewer>
 - Evidence: <web | desktop | mobile | game | logs | manual>: <one line on how, for this repo>
 - High risk (cross-provider review + owner approval): <globs>
-- Kit files: <AGENTS.md, CLAUDE.md, lefthook.yml, ...>
+- Kit files: <path (created | edited), ...; exclude lines added by baton>
 - Never: `--no-verify` or any hook bypass; pushing the integration branch; switching the user's checkout (use a worktree).
 <!-- baton:end -->
 

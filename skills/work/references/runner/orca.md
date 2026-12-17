@@ -1,14 +1,18 @@
 # Runner: Orca (multi-agent IDE)
 
-Use when `orca worktree current` works (you are inside Orca). Worktrees made with `git worktree add` show up in
+Use when `orca worktree current` works (you are inside Orca; `<base-ref>` is `<target-remote>/<integration-branch>`: `upstream` for a fork, else `origin`; the local branch with no remote). Worktrees made with `git worktree add` show up in
 Orca only as "discovered", so inside Orca always create and remove them through Orca; outside it use `terminal.md`.
 
-- Create: `orca worktree create --repo path:<main checkout> --name <issue>-<slug> --branch <type/issue-slug> --base-branch origin/<integration-branch> --json`;
+- Create: `orca worktree create --repo path:<main checkout> --name <issue>-<slug> --branch <type/issue-slug> --base-branch <base-ref> --json`;
   work in the path it prints.
-- Remove (after merge): `orca worktree rm --worktree <selector> --delete-branch` (no `--force` unless the user says).
-- Start a worker in its own worktree: `orca orchestration worker-start --worktree new-child --agent <claude|codex|gemini> --spec "<brief>"`.
-  It reports back with a `worker_done` message; wait for it, do not poll.
+- Remove (after the merge landed): `orca worktree rm --worktree path:<path> --delete-branch` (selectors: `path:` or
+  `branch:`, not `current`; no `--force` unless the user says). Squash or rebase merges leave the local branch
+  unmerged in git's eyes: delete it with `git branch -D` only after the PR shows merged.
+- Start a worker in that same worktree, after copying the local-only kit files into it:
+  `orca orchestration worker-start --worktree path:<path> --agent <id> --spec "<brief>"`; `<id>` is one of the ids
+  `orca agent installed` prints (a CLI's id may differ from its name; Gemini models run as `antigravity`).
+  The brief says: edit (Claude and Codex also run the checks; Gemini/Antigravity edit only, you run them), no push, no PR or `gh`, reply in 5 lines. It reports back with a `worker_done` message; wait for it, do not poll, then read its whole diff yourself.
 - Close it when done: `orca orchestration worker-release --dispatch <id>`.
-- Local-only kit files: copy them into the new worktree before the worker starts (or tell the worker to).
 - Token numbers: Orca keeps Claude logs in its own profile folders; point `CLAUDE_CONFIG_DIR` at them (comma list)
   before running `ccusage`.
+- Agents available: `orca agent installed` lists the agent CLIs Orca can launch, including ones not on PATH. Use it for the Providers list.

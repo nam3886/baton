@@ -8,6 +8,9 @@ description: Set up baton in a repo for the first time. Detects platform, app ty
 Goal: after this, the user can say "do X" in this repo and `baton:work` takes it to a merged PR. Keep it short: detect,
 ask at most two questions, show one preview, write, try, report.
 
+Run on a repo that already has a baton block → offer `baton:update` instead; a half-finished earlier run is fine to
+re-run: check each file before writing.
+
 Until the preview is accepted, reply in the language the user is typing. Settings are per project, in the AGENTS.md
 baton block; baton never writes to the user's own config (`~/.config`, `~/.claude`, `~/.codex`, git config).
 
@@ -19,15 +22,18 @@ the cause or tell the user. **Never** switch the branch of the user's checkout o
 Read, do not guess. Note each finding for the preview.
 
 - **Git**: is this a git repo? No → offer `git init` in the preview. Submodules (`.gitmodules`): baton works per repo;
-  note them. Monorepo (several packages, workspaces): one AGENTS.md at the root, per-package test commands.
-- **Platform**: `git remote -v`. github.com → `references/platform/github.md` (from the `work` skill folder, see paths
+  note them. Monorepo (several packages, workspaces): one AGENTS.md at the root; per-package commands, and the
+  checks run for the packages a change touches (and their dependents); CI and evidence per package where they differ.
+- **Integration branch**: `git symbolic-ref refs/remotes/origin/HEAD` or the platform's default branch; unsure → a
+  proposal in the preview. Fork: PRs target `upstream`, issues follow its settings.
+- **Platform**: `git remote -v`. github.com (or a host `gh auth status` lists, such as Enterprise; SSH aliases count) → `references/platform/github.md` (from the `work` skill folder, see paths
   below); gitlab → `gitlab.md`; anything else or no remote → `local.md` (git-bug). Check the CLI is installed and
   logged in (`gh auth status`, `glab auth status`); missing → local mode for issues, say so. Several `gh` accounts:
-  use the one that fits the repo owner as `github.md` says; never `gh auth switch`.
+  pick the account first (as `github.md` says), then run `gh repo view`; never `gh auth switch`.
 - **Where issues live**: `gh repo view --json hasIssuesEnabled`. Disabled, or the docs / `.github/ISSUE_TEMPLATE/config.yml`
   / old AGENTS.md point to another repo, or a hub repo of the owner has a `repo:<this repo>` label → issues are
   kept in that hub (note `owner/hub` and the label). Issues off and no hub found → ask in question 2, do not turn
-  Issues on.
+  Issues on. A same-named label in a repo is a hint, not proof it is the hub: show it in the preview.
 - **Write access**: can the user push branches here? (`gh repo view --json viewerPermission`.) A fork without write
   access → PRs go from the fork. Note it.
 - **Ownership**: the user's own repo, or a company/shared repo? Signals: owner is an org the user does not own,
@@ -41,29 +47,45 @@ Read, do not guess. Note each finding for the preview.
   (lint, types, quick or changed-files tests; about 2 minutes at most, this is what runs on the machine) and
   **full** (the whole suite, slow or needing services; this is for CI). A repo with no CI runs the full suite on the
   machine too, before a PR is marked ready, not on every push.
+  **The pre-push command is never the repo's default test command** (`pytest`, `npm test`, `go test ./...`,
+  `cargo test`): that is the full suite. Pick quick tests only from a convention the repo's tooling already has: a
+  marker (`pytest -m "not slow"`), related-test selection (`jest --findRelatedTests`, `vitest related`), `go test
+  -short`. No such convention → pre-push is lint and type check only; do not invent a test split. Anything slow or
+  of unknown duration is full, whether or not CI exists.
 - **CI**: `.github/workflows`, `.gitlab-ci.yml`, other. Note where it runs (hosted, self-hosted labels). A public repo
-  must not use self-hosted runners for pull requests from forks; say so if you see it.
+  must not use self-hosted runners for pull requests from forks; say so if you see it. **Cost**: do not just "keep
+  CI". Read `runs-on` of each job and whether the repo is private; `platform/<name>.md` has the quota rules and how to
+  list online self-hosted runners. Private repo on platform-hosted machines → the preview warns (macOS and Windows
+  cost most) and, only if the platform's API reports an online self-hosted runner, proposes moving jobs to it. Public
+  repo → never propose self-hosted. Proposals only; init changes no workflow without the user's accept.
 - **Old workflow files**: agent or process docs and scripts that baton replaces: old AGENTS.md/CLAUDE.md sections,
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent
   definitions in `.claude/agents/`, notes in another repo that only describe this one. List each with what you will
   keep (move its repo-specific facts: test commands, risky areas, machines, release, rules) and what you will delete.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
-  typing, proposed in the preview (no separate question); `Providers` = the agent CLIs found on PATH (`claude`,
-  `codex`, `gemini`) in that order, first = preferred writer, next = fallback and reviewer.
+  typing, proposed in the preview (no separate question); `Providers` = the agent CLIs found on PATH plus the agents
+  the runner reports (`runner/<name>.md` says how to ask it), first = preferred writer, next = fallback and reviewer.
+  PATH alone can miss agents a runner launches from its own location. Do not probe for other install paths: list what
+  was found in the preview and the user adds or removes entries there. See `provider/` for CLIs that map to a provider.
+- **Kit files already there**: for each file init would write (AGENTS.md, CLAUDE.md, GEMINI.md, lefthook), is it
+  tracked (`git ls-files`), dirty (`git status --porcelain`), or absent? `.git/info/exclude` hides only untracked files.
+  Record `created` or `edited` per file.
 - **Environment**: inside Orca (`orca worktree current` succeeds) worktrees are made through Orca; otherwise git.
   Note the user's current branch and whether the tree is dirty: init leaves both as they are.
 
 ## 2. Ask at most two questions
 
-Ask only what code cannot tell you, in one message:
+Ask only what code cannot tell you, in one message. Anything else unsure goes to the preview as a proposal marked
+`(unverified)`, never a third question:
 
 1. **High-risk areas.** Propose a list from the code (money, auth, user data and migrations, secrets, paid APIs,
    dependencies, packaging and release, CI itself) as paths or globs; the user ticks or edits. High risk means: a
-   review by a different provider and the user's approval before merge. Everything else merges on green checks and
-   evidence.
-2. **Where checks run** (only if the repo has no CI): the platform's hosted runners (warn that private repos spend a
-   monthly quota), a self-hosted runner, or only on this machine (lefthook). Skip this question when CI exists.
-   Also here, only when Issues are off and no hub was found: which repo holds the issues, and its label.
+   review by a different provider and the user's approval before merge. Everything else is ready on green checks and
+   evidence; the `Merge` line says who merges.
+2. Only what is still open, if anything: **where checks run** (only if the repo has no CI): the platform's hosted
+   runners (warn that private repos spend a monthly quota), a self-hosted runner, or only this machine (lefthook);
+   and, only when Issues are off and no hub was found, which repo holds the issues and its label. Both are asked even
+   when question 1 is also asked; skip each that does not apply.
 
 ## 3. One preview: Accept / Edit
 
@@ -74,31 +96,39 @@ changed:
 Baton for <repo>
   Mode           committed | local-only (files in .git/info/exclude)   ← why
   Platform       github <owner/repo> issues | github, issues in <owner/hub> label repo:<name> | gitlab | local (git-bug)
+  Integration    <branch>, push remote <name>; side effects: <labels in repo X, issues in repo Y>
+  Owner          <login whose official PR review approves high-risk changes; default the repo owner, an org needs a person>
+  Merge          auto on green (+ approval if high risk) | you merge   ← default: auto on your own repo, you merge on a shared one
   Account        gh account <owner or the one with access> (token per command, active account untouched)
   Language       <reply language>  ← what you are typing; change it here
-  Providers      <claude, codex, ...>
+  Providers      <found on PATH / reported by the runner> ← add or remove here
   Evidence       <type>: <how, from references/evidence/...>
   Checks         pre-push (fast): <commands> · full: <commands> in CI <where> | on this machine (no CI)
+  CI cost        <only if found: private repo, hosted <os> jobs → quota warning; proposal: self-hosted <label>, online>
   Architecture   <tool + first rule> | none for this language
   High risk      <globs>  → cross-provider review + your approval
-  Approval       only high risk; others merge on green + evidence
-  Files          AGENTS.md (+ CLAUDE.md), lefthook.yml|lefthook-local.yml[, CI, PR template]
+  Approval       only high risk; others are ready on green + evidence (`Merge` says who merges)
+  Files          AGENTS.md (+ CLAUDE.md, + GEMINI.md), lefthook.yml|lefthook-local.yml[, CI, PR template], each created|edited
+                 (a tracked or dirty file cannot be hidden: committed mode, or leave that file out)
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
 
-**Mode rule.** Default is **local-only**: AGENTS.md, CLAUDE.md and the lefthook file go into `.git/info/exclude`
-(shared by every worktree of the clone), and hooks go in `lefthook-local.yml` when the repo already tracks a
-`lefthook.yml`. Propose **committed** only when the repo is the user's own and has (or wants) CI: CI files only work
-when committed, so ask that as a separate yes/no inside the preview. Never change a company pipeline.
+**Mode rule.** Default is **local-only**: AGENTS.md, CLAUDE.md, GEMINI.md and the lefthook file go into `.git/info/exclude`
+(shared by every worktree of the clone), and hooks go in `lefthook-local.yml` only when the repo already tracks a
+`lefthook.yml`. Propose **committed** for CI files only when the repo is the user's own and has (or wants) CI: CI files only work
+when committed, so ask that as a separate yes/no inside the preview. Never change a company pipeline. Exception that
+overrides the default: a kit file that is already tracked cannot be hidden by `.git/info/exclude`. Say so in the
+preview and offer exactly two ways: committed mode (a PR from a worktree; the owner decides) or no baton block in
+that file. Never offer to edit a tracked file in place in local-only mode, dirty or not.
 
 ## 4. Write, try, report
 
 Templates are in this skill's `templates/` folder. Fill them; do not invent extra files.
 
 **Where to write.** Local-only: the files are untracked and excluded, so write them in the user's checkout; do not
-change its branch. Committed: make a worktree for branch `chore/baton-init` from `origin/<integration branch>` as
-`work/references/runner/<orca|terminal>.md` says (Orca when `orca worktree current` works, else git), write and
+change its branch. Committed: make a worktree for branch `chore/baton-init` from `<base ref>` (`<target-remote>/<integration branch>`: `upstream` for a fork, else `origin`; the local branch when there is no remote) as
+`../work/references/runner/<orca|terminal>.md` says (Orca when `orca worktree current` works, else git), write and
 commit there, and leave the user's checkout on its branch, dirty files and all. Never `git checkout`/`switch`/`stash`
 in the user's checkout.
 
@@ -106,20 +136,27 @@ in the user's checkout.
    sections below it (owned by the user). An existing AGENTS.md: insert the block at the top and merge the sections;
    never drop the user's rules. Keep it under about 60 lines: anything a check can enforce belongs in a check.
 2. **CLAUDE.md** containing `@AGENTS.md` if Claude is a provider and the file is missing; an existing CLAUDE.md gets
-   that line added. Gemini: see `references/provider/gemini.md`.
+   that line added. **GEMINI.md** when Gemini is a provider: the line `@AGENTS.md` plus the line "for tasks that change this repo, read the installed baton plugin's `skills/work/SKILL.md`"; record both as created or added in Kit files. Both follow the tracked-file rule above: in local-only mode a tracked
+   CLAUDE.md or GEMINI.md is not edited.
 3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run only the fast checks on
    pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install` (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
-   lefthook`, `go install` or the release binary if missing). If `lefthook install` creates an empty `lefthook.yml`
+   lefthook`, `go install` or the release binary if missing). An existing hook system stays and is extended through its own config:
+   lefthook already installed → add the `baton-*` commands to its config (or `lefthook-local.yml`); another manager
+   (`core.hooksPath` such as Husky, pre-commit) → say so in the preview and add the baton commands through that
+   manager in committed mode only, wrapped in `# baton:start`..`# baton:end` comment lines (a `baton-` command name where the manager names tasks) so update and remove find them (a tracked hook file is not edited in local-only mode); a plain `.git/hooks/pre-push`
+   → leave it and tell the user, no hook is installed. Never insert text into a hook script that may `exit` or read stdin. If `lefthook install` creates an empty `lefthook.yml`
    in local-only mode, exclude it too.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
    `templates/ci-gitlab.yml`, adjusted to the detected commands and runner; `templates/pull_request_template.md`.
 5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode).
 6. **Old files**: delete only what the user accepted in the preview, after their facts are in AGENTS.md. Files in
    another repo: open a PR there (or list them for the user if you cannot).
-7. **Try it**: run the fast check commands once and time them (over about 2 minutes → trim them); run `git push --dry-run origin <integration branch>` from a throwaway
-   branch name only if safe; otherwise `lefthook run pre-push`. Report what passed.
+7. **Try it**: run the fast check commands once and time them (over about 2 minutes → trim them). Test the push
+   block with `git push --dry-run origin HEAD:refs/heads/<integration branch>` (the hook must refuse it); if that is
+   not safe here, say it was not tested. Lefthook skips every pre-push command in a repo with no tracked files: say so,
+   and prefer a platform branch protection for the integration branch where the plan allows it. `lefthook run pre-push` runs only the checks, not the push block. Report what passed.
 8. **Commit** (committed mode): in that worktree, one commit `chore: set up baton` (hooks run, no `--no-verify`), push
-   `chore/baton-init`, a PR with the preview as its body. Never push the integration branch. Then remove the worktree
+   `chore/baton-init`, a PR with the preview as its body. Check the staged diff first: only baton's files. Never push the integration branch. Then remove the worktree
    (the branch lives on the PR).
 
 Report in at most 8 lines: mode, files written, files removed, checks result, PR link (if any), and what the user
@@ -136,7 +173,7 @@ match what you detected.
 - Repo is not code (docs, designs): evidence = manual; checks = a link or spell check if one exists, else none.
 - Company repo, cannot add files or touch pipelines: local-only, no CI files, no labels if the user has no rights.
 - Only one AI provider: cross-provider review becomes a fresh session with a different model of the same provider.
-- Windows, macOS, Linux, WSL: baton ships no shell scripts; lefthook runs the same config everywhere. Use the user's
+- Windows, macOS, Linux, WSL: baton ships no script files; the one-line push block needs `sh` (Git for Windows has it), and the same lefthook config runs everywhere. Use the user's
   shell for commands you run.
 - App needs a login: evidence uses a test account and test data; never real user data. Ask for test credentials
   location if none is documented; do not write secrets into files.

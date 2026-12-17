@@ -1,4 +1,4 @@
-Refs #<issue>
+Closes #<issue> only if this is the issue's only PR and it targets the default branch, else Refs #<issue> (hub issues: Refs <hub>#<issue>; the lead closes it once every PR has landed)
 Written by: <claude | codex | gemini>
 
 ## What changes for the user
@@ -10,4 +10,4 @@ Written by: <claude | codex | gemini>
 - Bug fix: the test that failed before and passes now: <test name>
 
 ## Risk
-Normal | High (labels follow the high-risk paths): how to roll back: <...>
+Normal | High (decided from the diff against the high-risk paths): how to roll back: <...>

@@ -1,11 +1,19 @@
 {
   "name": "baton",
-  "interface": { "displayName": "Baton" },
+  "interface": {
+    "displayName": "Baton"
+  },
   "plugins": [
     {
       "name": "baton",
-      "source": { "source": "url", "url": "https://github.com/nam3886/baton.git", "ref": "main" },
-      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
       "category": "Productivity"
     }
   ]

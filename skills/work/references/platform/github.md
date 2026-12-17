@@ -5,23 +5,37 @@ Check once: `gh auth status`. Not installed or not logged in → use `local.md` 
 **Several accounts.** The active one may not own the repo, and baton never runs `gh auth switch`. Pick the account per
 command: the repo owner if it is logged in (`gh auth status` lists them), else the logged-in account that
 `GH_TOKEN=$(gh auth token -u <acct>) gh repo view <owner/repo> --json viewerPermission` shows can push. Then prefix
-every `gh` call (and `git push`, which uses the same token through gh's credential helper) with
-`GH_TOKEN=$(gh auth token -u <acct>)`, or export it for the shell session. PowerShell: `$env:GH_TOKEN = gh auth token -u <acct>`.
-Write the chosen account in the AGENTS.md block (`GitHub account`).
+every `gh` call and every `git push`/`fetch`/`push --delete` (with the credential-helper flags below) with
+`GH_TOKEN=$(gh auth token -u <acct>)` (Enterprise host: `-h <host>`, and `GH_ENTERPRISE_TOKEN` instead), or export it for the shell session. PowerShell: `$env:GH_TOKEN = gh auth token -u <acct>`.
+Write the chosen account in the AGENTS.md block (`GitHub account`). Never run `gh auth setup-git` or any
+`git config --global`: they change every repo on the machine. For an HTTPS push use the helper for this one command:
+`GH_TOKEN=$(gh auth token -u <acct>) git -c credential.helper= -c "credential.helper=!gh auth git-credential" push ...`.
+An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the preview and push as that key's owner. Check the permission on each repo an action touches
+(code repo, issues hub, upstream), not only the code repo; several accounts fit → list them in the preview. Never print the token.
 
-- Issue: `gh issue create -t "<title>" -b "<body>" [-l risk:high]`; claim: `gh issue edit N --add-assignee @me --add-label in-progress`.
+- Issues in a hub repo: every issue command takes `-R <hub>`, and the PR body says `Refs <hub>#N`.
+- Issue (add `-R <repo holding the issues>` in a fork checkout; examples below omit it): `gh issue create -t "<title>" -b "<body>" [-l risk:high]`; claim: `gh issue edit N --add-assignee @me --add-label in-progress`.
   Issues kept in another repo (AGENTS.md `Issues` says where): add `-R owner/hub` and the label `repo:<name>`; the PR
   body says `Refs owner/hub#N`.
-- State comment: `gh issue comment N -b "..."`, `gh pr comment N -b "..."`.
-- PR: `gh pr create --draft -t "<type>: ..." -F body.md`; ready: `gh pr ready N`.
-- Checks at a sha: `gh pr checks N` (all must pass at the head you merge).
-- Merge: `gh pr merge N --merge --match-head-commit <sha>` (use `--squash` if the repo squashes). Turn on
-  "Automatically delete head branches" in repo settings if you own it; else `git push origin --delete <branch>`.
-- Revert: `gh pr revert N`.
-- Fork without write access: push to your fork, `gh pr create --repo upstream/repo --head you:branch`.
-- Evidence files: drag into the PR in the browser, or keep a draft release named `evidence` and
-  `gh release upload evidence pr<N>-<sha7>-<before|after>.<ext>` (unique names; release assets do not count toward
-  the Actions storage quota).
+- State comment: `gh issue comment N -b "..."`, `gh pr comment N -R <target-repo> -b "..."`.
+- PR: `gh pr create --draft --repo <target-repo> --base <integration-branch> --head <branch-or-fork:branch> -t "<type>: ..." -F body.md` (always pass the base: without it gh may pick the default branch). Record the printed PR URL: it names the target repo and number.
+- Every later call pins the target: `gh pr ready N -R <target-repo>`, `gh pr comment N -R <target-repo> -b "..."`, `gh pr checks N -R <target-repo>`, `gh pr merge N -R <target-repo> ...`, `gh pr revert N -R <target-repo>`. `gh api` has no `-R`: put the repo in the path (`repos/<o>/<r>/...`; Enterprise: `--hostname <host>`). PR repo and issues hub are different repos: issue commands take `-R <hub>`, PR commands `-R <target-repo>`. A bare number in a fork checkout may be another repo's PR.
+- Before merging, re-read `gh pr view N -R <target-repo> --json url,baseRefName,headRefOid,isDraft,state` (gh has no `baseRepository` field): `url` must start with the recorded target repo, `baseRefName` equal the recorded base, `headRefOid` the sha you checked, `state` OPEN. Same facts via API: `gh api repos/<o>/<r>/pulls/N --jq '[.base.repo.full_name,.base.ref,.head.sha]'`.
+- Checks at a sha: required names come from the ruleset (`gh api repos/<o>/<r>/rules/branches/<branch>`, `required_status_checks`, field `integration_id`) and classic
+  protection (`gh api repos/<o>/<r>/branches/<branch>/protection/required_status_checks`, `checks[].app_id`; "Branch not protected" = none), else the workflow's job
+  names. baton passes a required name only when **every** result with that name on the head sha passes, whatever its
+  source: collect all `commits/<sha>/check-runs` entries (`name`, `status`, `conclusion`, `app.id`; paginate) and all
+  `commits/<sha>/status` `statuses[]` entries (`context`, `state`; the top-level `state` reads `pending` when there are none, ignore it). For each
+  required name: at least one result, and every result with that name is `completed/success` (check run) or `success`
+  (status). One red, pending, skipped or neutral result of either kind fails the name, even beside a green one; a green
+  result from an app other than the rule's `integration_id`/`app_id` does not count. Also read `gh pr view N -R <target-repo> --json mergeStateStatus`: anything but `CLEAN` is not ready (`BLOCKED`, `BEHIND`, `DIRTY`, `UNKNOWN`), except `HAS_HOOKS` (ready) and `UNSTABLE` (a non-required result is red: ready only when the required set was read and passes above, else ask); this is GitHub's own verdict, including the test merge commit, which results on the head sha do not show. Required set, source or verdict cannot be determined → stop and ask.
+- Merge: `gh pr merge N -R <target-repo> --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: `gh pr merge N -R <target-repo> --auto --match-head-commit <sha>` (no method) and confirm it landed. Turn on
+  "Automatically delete head branches" in repo settings if you own it; else `git push <push-remote> --delete <branch>` (a fork's own remote, not upstream).
+- Revert: `gh pr revert N -R <target-repo>`.
+- Fork without write access: push to your fork remote, `gh pr create --repo <upstream> --base <integration-branch> --head <you>:<branch>`; the base is `<target-remote>/<integration-branch>` (`upstream`).
+- Evidence: test output and a text summary go in the PR body; images and video are CI artifacts (link them; they are
+  zips, not inline) or, if the user can drag them into the PR in a browser, inline. Draft-release assets do not render
+  in PR markdown: use a published release only if the user agrees.
 
 Free plan, private repo: branch protection and required checks are not available, so nothing stops a bad merge;
 merging only the exact green sha (`--match-head-commit`) is the guard.
@@ -35,9 +49,12 @@ are free; never run fork PRs on self-hosted runners.
 ```
 since=$(date -d '7 days ago' +%F 2>/dev/null || date -v-7d +%F)    # PowerShell: (Get-Date).AddDays(-7).ToString('yyyy-MM-dd')
 gh pr list --state merged --search "merged:>=$since" --json number,title,createdAt,mergedAt,comments
-gh run list --branch main --created ">=$since" --json workflowName,conclusion
+gh run list --branch <integration-branch> --created ">=$since" --json workflowName,conclusion
 gh pr list --json number,title,isDraft,labels
-gh issue list -l needs-owner ; gh issue list -l next
-git worktree list ; git branch -r --merged origin/main
+gh issue list -l needs-owner
+git worktree list ; git branch -r --merged origin/<integration-branch>
 ```
 Count reverts by title `Revert "`; median of mergedAt − createdAt; average of `Token:` comment lines.
+
+Online self-hosted runners: `gh api repos/<owner>/<repo>/actions/runners` (and `orgs/<owner>/actions/runners`); keep
+`status: online`. Propose them only for private repos; no list or no access → say so, propose nothing.
