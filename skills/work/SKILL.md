@@ -54,19 +54,24 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
 6. **Evidence.** Per `evidence/<type>.md`: still UI → before/after screenshots; multi-step flow or animation → a short
    video; logic/API/CLI → test output only. Prefer writing the test once so CI re-runs it and captures the image;
    look at it yourself only when it fails. Upload as the platform reference says; never real user data.
-7. **PR.** Title `<type>: <one line in English>`, body from the PR template: `Refs #<issue>`, `Written by:
-   <provider>`, evidence, risk. Draft until the local checks pass.
+7. **PR.** Title `<type>: <one line in English>`, body from the PR template: `Closes #<issue>` when this PR is the issue's only one, else `Refs #<issue>`
+   (hub issues: `Refs <hub>#<issue>`), `Written by: <provider>`, evidence, risk. Draft until the local checks pass.
 8. **Review and approval, only for high risk**: decided from the final diff against the globs in AGENTS.md, not from a
    label set earlier:
    - Review by a different provider from the writer when one is available (`provider/` and `runner/`), else a fresh
      session with a different model. One review, no second opinion loops. The reviewer's verdict is a comment whose
      first line is `Review <provider>: PASS @ <full sha>` or `... FAIL @ <sha>`. FAIL → fix, review once more, then `needs-owner`.
-   - Then the user looks at the evidence and approves in this session (merge now, then record `Owner: APPROVE @ <sha>`
-     with their words) or as an official PR review by `Owner` (the gate reads that review at the head sha).
+   - Then the person approves, in one of two ways (SPEC explains why): **PR author is not the Owner** (the agent pushed
+     as another account): an official PR review `APPROVED` by `Owner` on the current head sha, not dismissed.
+     **PR author is the Owner** (the agent used the user's own account; GitHub does not let them approve their own
+     PR): the user's words in this session that name the sha; merge in that same session. A session that ends before
+     the merge leaves the PR ready and asks again next time.
    - Normal PRs: green checks + evidence are enough. No AI review, no red team.
 9. **Merge gate**, on the remote head sha: every required check passed at that sha (missing, pending or skipped is
    not a pass; CI that never runs on PRs counts as no CI: run the full suite here); evidence is attached and readable
-   by the reviewer; for high risk, `Review ... PASS` and `Owner: APPROVE` name this same sha (a new push voids both).
+   by the reviewer; for high risk, `Review ... PASS` names this sha and the approval above holds for it (a new push voids both). The base
+   repo and branch are the recorded target. After the merge, log `Owner approved @ <sha>: "<their words>"` on the PR
+   (a record, never a permission).
    Then merge exactly it with a method the repo allows (`gh pr merge <n> --merge|--squash|--rebase --match-head-commit
    <sha>`, or the platform equivalent) if AGENTS.md `Merge` says auto; otherwise, or without merge rights (a fork),
    say the PR is ready and wait for the maintainer. Never push the integration branch.

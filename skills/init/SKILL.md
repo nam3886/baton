@@ -136,7 +136,7 @@ in the user's checkout.
    sections below it (owned by the user). An existing AGENTS.md: insert the block at the top and merge the sections;
    never drop the user's rules. Keep it under about 60 lines: anything a check can enforce belongs in a check.
 2. **CLAUDE.md** containing `@AGENTS.md` if Claude is a provider and the file is missing; an existing CLAUDE.md gets
-   that line added. Same for **GEMINI.md** when Gemini is a provider. Both follow the tracked-file rule above: in local-only mode a tracked
+   that line added. **GEMINI.md** when Gemini is a provider: the line `@AGENTS.md` plus the line "for tasks that change this repo, read the installed baton plugin's `skills/work/SKILL.md`"; record both as created or added in Kit files. Both follow the tracked-file rule above: in local-only mode a tracked
    CLAUDE.md or GEMINI.md is not edited.
 3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run only the fast checks on
    pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install` (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install

@@ -8,11 +8,13 @@ description: Remove baton from a repo cleanly - its AGENTS.md block, its lefthoo
 Reply in the `Language` of the baton block.
 
 1. Read the baton block in AGENTS.md: mode and kit files. No block → say baton is not set up here and stop.
-2. List exactly what will go, as one preview, and wait for "yes":
+2. Right before each deletion or edit, run `git ls-files` and `git status --porcelain` on that path: a file that is
+   tracked or dirty now (the team may have committed it since init) is never deleted in local-only mode; strip only baton's
+   lines, or leave it and say so. List exactly what will go, as one preview, and wait for "yes":
    - the block between `<!-- baton:start` and `<!-- baton:end -->` in AGENTS.md (the rest of AGENTS.md stays, it is
      the user's; if AGENTS.md would then be empty and baton created it, delete the file);
-   - `CLAUDE.md` / `GEMINI.md`: delete if baton created it (Kit files says `created`) and it only holds
-     `@AGENTS.md`; if it was `edited`, remove only the `@AGENTS.md` line baton added;
+   - `CLAUDE.md` / `GEMINI.md`: remove only the lines baton added (Kit files lists them: `@AGENTS.md`, and for
+     GEMINI.md the baton-skill line); delete the file only if baton created it and nothing else is left;
    - lefthook commands named `baton-*`, and the `# baton:start`..`# baton:end` lines in an existing hook file; the whole lefthook file if baton created it and nothing else is left, then
      `lefthook uninstall` only if no config remains and the hooks are not shared with other tools;
    - CI and PR template files baton created (committed mode), only if the user agrees: they may want to keep CI;

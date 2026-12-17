@@ -152,9 +152,32 @@ facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cas
 wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
 `init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
 `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
-default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove` (run in a scaffolded git repo and graded on the resulting files), `work-merge-gate` (head moved after
+default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove`, `smoke-remove-tracked` (a tracked CLAUDE.md must survive), `work-fork-base` (fork target and explicit base), (run in a scaffolded git repo and graded on the resulting files), `work-merge-gate` (head moved after
 approval), `work-plan`, `work-orca`, `remove-confirm`.
 
 Why v0.2 still produced a full-suite pre-push: the skill said "quick or changed-files tests" but gave no rule for a
 repo whose only test command is the whole suite, so the agent used it; and the one eval had a repo without CI, so it
 never exercised "CI exists, only a default test command". Section 2 and `init-no-convention` close both gaps.
+
+## 11. High-risk approval: why two paths
+
+The approval that counts is a person's. GitHub does not let an account approve its own PR, and agents usually push with
+the user's account, so an official review is only possible when the PR author differs from the Owner (for example a
+bot or second account pushed). Therefore: author is not the Owner → an `APPROVED`, non-dismissed review by `Owner` on
+the head sha; author is the Owner → the user's words in the live session naming the sha, with the merge in that
+session (a session that ends first leaves the PR ready). Comments, including `Owner: APPROVE` text, are never
+permission; a post-merge log line records what was approved. Reviewer-agent verdicts are evidence only, because
+agents sharing one account cannot be told apart.
+
+## 12. Git configuration and publishing limits
+
+- Baton never writes global or system git config, and never runs `gh auth setup-git`. HTTPS pushes pass the credential
+  helper per command (`git -c credential.helper= -c "credential.helper=!gh auth git-credential"`), SSH uses the user's key.
+- The merge target (repo and branch) is chosen once (`<target-remote>/<integration-branch>`), passed explicitly to PR
+  creation (`--base`, `--target-branch`) and re-read before merge.
+- GitLab: the gate reads the MR's `head_pipeline` (sha and status), and merge passes `--sha` with auto-merge off.
+- Workers edit and run checks only; they never push, open PRs or call `gh`. Gemini and Antigravity workers are
+  edit-only, the lead runs checks and commits.
+- `remove` re-checks tracked and dirty state of each file at the moment of deletion; a tracked file is never deleted in
+  local-only mode.
+- One issue, several PRs: only `Refs`; the lead closes the issue after the last one lands.
