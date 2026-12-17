@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.1](https://github.com/nam3886/baton/compare/v0.3.0...v0.3.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **init:** detect agy provider; always check runners API on private repos ([3b8311d](https://github.com/nam3886/baton/commit/3b8311ddf8a5f4dc229b60aea07ed02beb75000a))
+* **init:** detect agy provider; always query runners API on private repos and flag double-run CI ([5190201](https://github.com/nam3886/baton/commit/5190201db05b427e929d5add55dc02ad4b0204bf))
+* **init:** match runners to jobs by OS; quote glab URL; stub-backed evals; clearer flaky criteria ([ce4e1aa](https://github.com/nam3886/baton/commit/ce4e1aafcca7737eab1ad2da80095ec92c339c24))
+
 ## [0.3.0](https://github.com/nam3886/baton/compare/v0.2.0...v0.3.0) (2026-12-17)
 
 
