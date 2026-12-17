@@ -17,6 +17,34 @@ baton block; baton never writes to the user's own config (`~/.config`, `~/.claud
 **Never** bypass hooks or signing (`--no-verify`, `--no-gpg-sign`, `-c core.hooksPath=/dev/null`): if a hook fails, fix
 the cause or tell the user. **Never** switch the branch of the user's checkout or touch its working tree (step 4).
 
+## 0. Runner and providers (first; its own Bash call, nothing else in it)
+
+Before any other detection, run exactly this, alone (not batched with other commands, so another command's exit
+code cannot hide its result):
+
+```
+orca agent installed --worktree current --json
+```
+
+Read only this command's own result:
+
+- Exit 0 and JSON `result.agents[]` → **runner Orca**, and these are the providers. Each `id` that
+  `../work/references/runner/orca.md` maps to a provider (a CLI's id may differ from its name) is found "via Orca"; do
+  **not** also run `command -v`: a host app keeps its agents off PATH, so PATH says nothing about them. Cross-review
+  with them runs as an Orca worker.
+- Command not found, non-zero exit or no JSON → **runner terminal**. Run `command -v <cli>` (PowerShell:
+  `Get-Command`) for each CLI below, one per call; found = "PATH". A missing `gemini` says nothing about `agy`.
+
+| CLI | Provider entry | Notes in |
+|---|---|---|
+| `claude` | claude | `provider/claude.md` |
+| `codex` | codex | `provider/codex.md` |
+| `gemini` | gemini | `provider/gemini.md` |
+| `agy` | agy (Antigravity) | `provider/gemini.md` |
+
+First provider = preferred writer, the rest = fallback and reviewer. Do not probe other install paths. The preview
+shows each provider with its source; the user adds or removes entries there.
+
 ## 1. Detect (no questions)
 
 Read, do not guess. Note each finding for the preview.
@@ -70,26 +98,11 @@ Read, do not guess. Note each finding for the preview.
   definitions in `.claude/agents/`, notes in another repo that only describe this one. List each with what you will
   keep (move its repo-specific facts: test commands, risky areas, machines, release, rules) and what you will delete.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
-  typing, proposed in the preview (no separate question). `Providers` = the agents the chosen runner can launch, first =
-  preferred writer, next = fallback and reviewer. A provider counts when the runner can start it, not only when its CLI
-  is on this shell's PATH (a host app such as Orca keeps its agents off PATH). Record where each was found:
-  - Runner Orca (`orca worktree current` succeeds): run `orca agent installed --worktree current --json` (the host that runs
-    this workspace's agents); each `result.agents[].id` that `runner/orca.md` maps to a provider is found "via Orca". Cross-review with it runs as an Orca worker.
-  - Any other runner: `command -v <cli>` (PowerShell: `Get-Command`) for each CLI below, one by one; found = "PATH".
-    A missing `gemini` says nothing about `agy`.
-
-  | CLI | Provider entry | Notes in |
-  |---|---|---|
-  | `claude` | claude | `provider/claude.md` |
-  | `codex` | codex | `provider/codex.md` |
-  | `gemini` | gemini | `provider/gemini.md` |
-  | `agy` | agy (Antigravity) | `provider/gemini.md` |
-
-  Do not probe other install paths: the preview shows each provider with its source and the user adds or removes entries there.
+  typing, proposed in the preview (no separate question). `Providers` = the list from step 0.
 - **Kit files already there**: for each file init would write (AGENTS.md, CLAUDE.md, GEMINI.md, lefthook), is it
   tracked (`git ls-files`), dirty (`git status --porcelain`), or absent? `.git/info/exclude` hides only untracked files.
   Record `created` or `edited` per file.
-- **Environment**: inside Orca (`orca worktree current` succeeds) worktrees are made through Orca; otherwise git.
+- **Environment**: runner Orca (step 0) worktrees are made through Orca; otherwise git.
   Note the user's current branch and whether the tree is dirty: init leaves both as they are.
 
 ## 2. Ask at most two questions
@@ -147,7 +160,7 @@ Templates are in this skill's `templates/` folder. Fill them; do not invent extr
 
 **Where to write.** Local-only: the files are untracked and excluded, so write them in the user's checkout; do not
 change its branch. Committed: make a worktree for branch `chore/baton-init` from `<base ref>` (`<target-remote>/<integration branch>`: `upstream` for a fork, else `origin`; the local branch when there is no remote) as
-`../work/references/runner/<orca|terminal>.md` says (Orca when `orca worktree current` works, else git), write and
+`../work/references/runner/<orca|terminal>.md` says (Orca when step 0 found the Orca runner, else git), write and
 commit there, and leave the user's checkout on its branch, dirty files and all. Never `git checkout`/`switch`/`stash`
 in the user's checkout.
 
