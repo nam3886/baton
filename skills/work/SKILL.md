@@ -38,7 +38,7 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
    then re-read the assignees: someone else's claim wins, pick another. Write branch, worktree and PR link on the
    issue as soon as they exist; use full URLs.
 3. **Branch and worktree.** `<type>/<issue>-<slug>` (type: feat, fix, refactor, docs, test, chore), one worktree per
-   task, never the user's checkout. Create and remove it as `runner/orca.md` says when `orca worktree current` works
+   task, never the user's checkout. Create and remove it as `runner/orca.md` says when `orca worktree current` works or `orca agent installed --worktree current --json` succeeds
    (Orca tracks it), else `runner/terminal.md` (git). In local-only mode copy the kit files listed in AGENTS.md from the main checkout into the new worktree
    (they are not tracked; check source and destination first: never copy a tracked or dirty file or over an existing one, and check the staged diff holds only the task's files).
 4. **Do it.** Small and certain: do it yourself or with a subagent. Long, needs another provider or another machine:

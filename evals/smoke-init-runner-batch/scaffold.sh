@@ -14,5 +14,6 @@ case "$*" in
   *) echo "orca-stub: unsupported: $*" >&2; exit 1 ;;
 esac
 S
-chmod +x .stub/bin/orca
+printf '#!/bin/sh\necho "gh: not logged in" >&2\nexit 4\n' > .stub/bin/gh
+chmod +x .stub/bin/orca .stub/bin/gh
 git add pyproject.toml tests && git commit -q -m init
