@@ -57,14 +57,16 @@ AGENTS.md.
 4. **Do it.** Small and certain: do it yourself or with a subagent. Long, needs another provider or another machine:
    a worker (see `runner/`). Brief = issue link **and its title, body and decisions pasted as text** (never only the link: the
    worker is told not to call `gh`, and its sandbox may have no network or login; do not widen it for this), done-when, risk, evidence to deliver, "edit in the worktree; do not push, open
-   or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the checks; Gemini and
+   or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the fast checks (step 5; say so in the brief); Gemini and
    Antigravity workers only edit and you run them. You read the whole diff, commit (message per AGENTS.md `Commits`; no such line: `<type>: <one line in English>`, type as in the branch name; a squash merge makes the PR title the commit), push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
-5. **Checks.** Fetch and rebase on `<base-ref>` (the runner reference) before the first push. Run the fast commands in AGENTS.md "Checks" (repo-specific
-   pre-push checks, such as migration order, belong there); lefthook runs them again on push. The full suite is CI's
-   job (`gh pr checks`). CI that skips draft PRs: run the full suite here, then mark ready so CI runs. CI that only runs on
-   some paths: report the local result as evidence, but a required check that never appears still blocks the merge
-   (step 9). A repo with no CI gets the full suite run here once before the PR leaves draft. Evidence only CI can
-   produce: mark ready once local checks pass, so that job runs. Evidence still missing at the merge gate → blocker. A bug fix starts with a test
+5. **Checks.** Fetch and rebase on `<base-ref>` (the runner reference) before the first push. Here run only the fast
+   checks for the area changed (build, affected tests, the AGENTS.md "Checks" fast commands; repo-specific pre-push
+   checks, such as migration order, belong there); lefthook runs them again on push. When CI runs the full suite and
+   e2e, push and let it: do not run them here too (workers share this machine), and take evidence from CI artifacts named
+   with the head sha. CI that skips draft PRs: mark ready once the fast checks pass, so it runs. A full local run is only
+   for what no CI covers: no CI, CI that never runs on PRs, or paths it does not run on (report that result as
+   evidence; a required check that never appears still blocks the merge, step 9); once before the PR leaves draft.
+   Evidence still missing at the merge gate → blocker. A bug fix starts with a test
    that fails, then passes. A repo without tests gets one smoke test now and more later.
 6. **Evidence.** Per `evidence/<type>.md`: still UI → before/after screenshots; multi-step flow or animation → a short
    video; logic/API/CLI → test output only. Prefer writing the test once so CI re-runs it and captures the image;
