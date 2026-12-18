@@ -43,7 +43,8 @@ Read only this command's own result:
 | `agy` | agy (Antigravity) | `provider/gemini.md` |
 
 First provider = preferred writer, the rest = fallback and reviewer. Do not probe other install paths. The preview
-shows each provider with its source; the user adds or removes entries there.
+shows each provider with its source, and its Providers line always ends with `add or remove any` (translated with the
+rest of the preview), also when you write a note after `←`.
 
 ## 1. Detect (no questions)
 
@@ -187,7 +188,7 @@ Baton for <repo>
   Merge          auto on green (+ approval if high risk) | you merge   ← default: auto on your own repo, you merge on a shared one
   Account        gh account <owner or the one with access> (token per command, active account untouched)
   Language       <reply language>  ← what you are typing; change it here
-  Providers      <each provider found, by its own name, with source: (PATH) or (via Orca)> ← add or remove here
+  Providers      <each provider found, by its own name, with source: (PATH) or (via Orca)>; add or remove any
   Commits        <format, types, subject language; PR title: same | its own format | free form> ← from <config file | git log | CONTRIBUTING | none detected>
   Evidence       <type>: <how, from references/evidence/...>
   Checks         pre-push (fast): <commands> · full: <commands> in CI <where> | on this machine (no CI)
