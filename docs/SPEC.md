@@ -141,7 +141,7 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
 | Company or shared repo | local-only, no CI files, no pipeline change, labels only with rights |
 | One provider | review by a fresh session with another model |
 | Several `gh` accounts | token per command, no switch |
-| Issues in another repo | hub repo and label; PR body `Refs owner/hub#N` |
+| Issues in another repo | hub repo and label; PR body `Closes owner/hub#N`, or `Refs` when something else closes it |
 | CI present / absent | sections 2 and 3 |
 | Private / public repo | section 3 |
 | Monorepo | one root AGENTS.md, per-package commands |
@@ -190,4 +190,5 @@ agents sharing one account cannot be told apart.
   edit-only, the lead runs checks and commits.
 - `remove` re-checks tracked and dirty state of each file at the moment of deletion; a tracked or dirty file is left untouched in
   local-only mode, its baton lines included (verified with Codex: it had emptied a tracked CLAUDE.md before this rule).
-- One issue, several PRs: only `Refs`; the lead closes the issue after the last one lands.
+- One issue, several PRs: only `Refs`; the lead closes the issue after the last one lands, unless AGENTS.md records another closer.
+- Issues close on merge (platform keyword, else the lead) unless AGENTS.md records another mechanism that exists and runs. `init` shows every kept rule whose enforcer it removes (`kept rule has no enforcer`) and the user decides.

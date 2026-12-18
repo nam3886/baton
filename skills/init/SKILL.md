@@ -135,6 +135,18 @@ Read, do not guess. Note each finding for the preview.
   keep (move its repo-specific facts: test commands, risky areas, machines, release, commit convention, rules) and what you will delete.
   Notes in **another repo** get their own preview line, not `Old to remove`: they are left alone unless the user asks
   for that cleanup in so many words.
+- **Kept rules need an enforcer**: a rule carried over can depend on something the old setup did (close, tag, label,
+  bump, block, check, notify, deploy). Read what every script, job and hook you will delete actually does, not only
+  what its docs say. Then, for each kept rule that needs something to happen or be checked, name what still does it
+  afterwards: a remaining script, CI job, hook, platform or tool config, or a `baton:work` step (read
+  `../work/SKILL.md`). A script or job counts only if something still runs it. A step that exists only
+  in the files being deleted is not one; neither is a person or an agent
+  "remembering", unless the rule already gives that step to them. Rules an agent obeys just by reading them (style,
+  "never edit vendored code") need none. Nothing does it → `kept rule has no enforcer` in the preview, with what did
+  it before and a proposal: the standard way of the platform or of baton, which changes the rule (e.g. "issues close
+  at release, never `Closes`" whose closing script goes → close on merge: `Closes #N`, or
+  `baton:work` closes it where no keyword does, as with git-bug), or the
+  missing step added to a named script or CI job, which keeps it. The user decides.
 - **Open baton PRs**: for this repo and each other repo a PR could go to, follow `../work/references/baton-prs.md`;
   an earlier run may already have opened the one you are about to plan.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
@@ -185,12 +197,15 @@ Baton for <repo>
                  (a tracked or dirty file cannot be hidden: committed mode, or leave that file out)
   Direct pushes  <file:line `command`> → refused by the push block; proposed: <before → after> | none found
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
+  No enforcer    kept rule has no enforcer: "<rule>" (was <file:line>) → proposed: <standard way | step to add, where>
   Other repos    <owner/name>: <files> → leave it (default) | open a cleanup PR: say "clean <owner/name>"
   Open PRs       <URL of an open baton PR for the same purpose> → reused, no new one
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
 
-Leave out `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches another repo.
+Leave out `No enforcer`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
+another repo. `No enforcer`: one line per rule; accept takes the proposal, "keep <rule>" keeps it, written in AGENTS.md
+as done by hand and by whom. A change to a tracked file follows the same asking rule as `Direct pushes` below.
 `Direct pushes`: accept covers the proposed change in committed mode (it goes in the init PR); in local-only mode the
 file is tracked, so ask for it separately (its own PR from a worktree). Declined → change nothing there, install the
 push block all the same, and say in the report and in AGENTS.md `Release` that `<file>` will be refused until changed.
@@ -224,7 +239,9 @@ in the user's checkout.
 
 1. **AGENTS.md** from `templates/AGENTS.md`: the baton block between the markers (managed by baton) and the repo
    sections below it (owned by the user). An existing AGENTS.md: insert the block at the top and merge the sections;
-   never drop the user's rules. Keep it under about 60 lines: anything a check can enforce belongs in a check.
+   never drop the user's rules (one with no enforcer is
+   changed or marked only as the user decided in the preview). `Issue closing` = on merge, unless a kept or added
+   mechanism closes them: then name it and when. Keep it under about 60 lines: anything a check can enforce belongs in a check.
 2. **CLAUDE.md** containing `@AGENTS.md` if Claude is a provider and the file is missing; an existing CLAUDE.md gets
    that line added. **GEMINI.md** when gemini or agy is a provider: the line `@AGENTS.md` plus the line "for tasks that change this repo, read the installed baton plugin's `skills/work/SKILL.md`"; record both as created or added in Kit files. Both follow the tracked-file rule above: in local-only mode a tracked
    CLAUDE.md or GEMINI.md is not edited.

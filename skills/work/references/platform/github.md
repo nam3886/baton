@@ -13,10 +13,10 @@ Write the chosen account in the AGENTS.md block (`GitHub account`). Never run `g
 An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the preview and push as that key's owner. Check the permission on each repo an action touches
 (code repo, issues hub, upstream), not only the code repo; several accounts fit → list them in the preview. Never print the token.
 
-- Issues in a hub repo: every issue command takes `-R <hub>`, and the PR body says `Refs <hub>#N`.
+- Issues in a hub repo: every issue command takes `-R <hub>`, and the PR body names it `<hub>#N` (`Closes` or `Refs` as `work` step 7 says).
 - Issue (add `-R <repo holding the issues>` in a fork checkout; examples below omit it): `gh issue create -t "<title>" -b "<body>" [-l risk:high]`; claim: `gh issue edit N --add-assignee @me --add-label in-progress`.
   Issues kept in another repo (AGENTS.md `Issues` says where): add `-R owner/hub` and the label AGENTS.md records, if any; the PR
-  body says `Refs owner/hub#N`.
+  body names it `owner/hub#N`, with the same choice of word.
 - State comment: `gh issue comment N -b "..."`, `gh pr comment N -R <target-repo> -b "..."`.
 - PR: `gh pr create --draft --repo <target-repo> --base <integration-branch> --head <branch-or-fork:branch> -t "<PR title, work step 7>" -F body.md` (always pass the base: without it gh may pick the default branch). Record the printed PR URL: it names the target repo and number.
 - Every later call pins the target: `gh pr ready N -R <target-repo>`, `gh pr comment N -R <target-repo> -b "..."`, `gh pr checks N -R <target-repo>`, `gh pr merge N -R <target-repo> ...`, `gh pr revert N -R <target-repo>`. `gh api` has no `-R`: put the repo in the path (`repos/<o>/<r>/...`; Enterprise: `--hostname <host>`). PR repo and issues hub are different repos: issue commands take `-R <hub>`, PR commands `-R <target-repo>`. A bare number in a fork checkout may be another repo's PR.

@@ -17,15 +17,16 @@ Reply in the `Language` of the baton block.
    - template-derived files (CI, PR template): compare the repo's file with the new template; baton's own lines
      update, anything else that differs is the user's: show both and ask.
    Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
-   update is complete. An older block has no `Owner`, `Language`, `Providers`, `GitHub account` or `Commits` lines: add them (language = what the
+   update is complete. An older block has no `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing` or `Commits` lines: add them (issue closing = on merge unless a mechanism that exists does it; language = what the
    user types; providers as `baton:init` step 0 finds them; commits as `baton:init` detects the commit convention). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Also run `baton:init` step 1's **Canonical names** (fix stale repo names in what baton wrote) and **Direct pushes
-   to the integration branch** (same proposal and rules; never a hook exception), and put both in the preview.
+   to the integration branch** (same proposal and rules; never a hook exception), and **Kept rules need an enforcer** on the rules already
+   in AGENTS.md; put all three in the preview. A changed rule is the user's text: it needs its own yes.
    An accepted direct-push fix edits the user's file, not baton's: it needs its own yes and, in either mode, goes as
    its own PR (branch `chore/baton-push-fix`) from a worktree. Declined → say in the report that the file
    will be refused.
-   Never touch AGENTS.md sections outside the markers.
+   Without that yes, never touch AGENTS.md sections outside the markers.
 4. Show the plan as one preview (file → change), wait for "accept", apply, run the checks once, and bump the version in
    the start marker.
 5. Committed mode: in a separate worktree (`../work/references/runner/`), branch `chore/baton-update-<version>`, one

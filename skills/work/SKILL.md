@@ -29,6 +29,18 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
   write a short state comment on the issue first, then start a new session with "continue issue #N". Auto-compact
   between those points is fine.
 
+## Issue closing
+
+Default: an issue closes when its change lands. The platform keyword (`Closes #N`) does it for a sole default-branch
+PR, qualified for a hub issue (`Closes <hub>#N`; check it closed at clean up). Where no keyword will (local git-bug,
+several PRs, or auto-close turned off in the project settings), the PR says `Refs #N` and you close the issue at clean up. A project with its own closing pattern:
+write the closing line so that it matches. Something else (at release, after QA, by hand) applies only when
+AGENTS.md records it (`Issue closing` or a rule) with a mechanism that is really there: a named person, or a script or
+job that closes issues and that something still runs. Then the PR says `Refs #N`, no commit message or PR title carries
+a closing keyword either (merged commits close issues too), and the issue stays open for that mechanism, also at clean
+up. Recorded but missing → tell the user the issue would stay open forever, use the default, and suggest fixing
+AGENTS.md.
+
 ## One task
 
 1. **Understand.** Vague? Ask one question, then go. "Continue issue N" or an existing branch: read the issue first;
@@ -54,9 +66,9 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
 6. **Evidence.** Per `evidence/<type>.md`: still UI → before/after screenshots; multi-step flow or animation → a short
    video; logic/API/CLI → test output only. Prefer writing the test once so CI re-runs it and captures the image;
    look at it yourself only when it fails. Upload as the platform reference says; never real user data.
-7. **PR.** Title per the `PR title` part of AGENTS.md `Commits` (`same` = the commit format; `free form` or no `Commits` line: one clear line in English, `<type>: ...` by default); body from the PR template: `Closes #<issue>` when this PR is the issue's only one and targets the default branch (closing keywords do nothing
+7. **PR.** Title per the `PR title` part of AGENTS.md `Commits` (`same` = the commit format; `free form` or no `Commits` line: one clear line in English, `<type>: ...` by default); body from the PR template: `Closes #<issue>` when the keyword is what closes it (see Issue closing), this PR is the issue's only one and targets the default branch (closing keywords do nothing
    elsewhere), else `Refs #<issue>`
-   (hub issues: `Refs <hub>#<issue>`), `Written by: <provider>`, evidence, risk. Draft until the local checks pass.
+   (hub issues: `<hub>#<issue>` with either word), `Written by: <provider>`, evidence, risk. Draft until the local checks pass.
 8. **Review and approval, only for high risk**: decided from the final diff against the globs in AGENTS.md, not from a
    label set earlier:
    - Review by a different provider from the writer when one is available (`provider/` and `runner/`), else a fresh
@@ -78,7 +90,7 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
    say the PR is ready and wait for the maintainer. Never push the integration branch.
 10. **Clean up** (the task is done only when all are true; confirm the merge landed, not only queued, and delete
     nothing unpushed): PR merged (a PR closed unmerged leaves the issue open); remote branch deleted; worktree
-    removed; worker closed. The issue is closed and `in-progress` removed only when every PR of the issue has landed (close it yourself, in the hub repo if issues live there; a closing keyword in a sole default-branch PR does it for you); with PRs still open, comment which landed and leave it open; left open with a comment if a PR closed unmerged. Token cost
+    removed; worker closed. Once every PR of the issue has landed, remove `in-progress` and, if issues close on merge, close it (yourself, in the hub repo if issues live there; a closing keyword in a sole default-branch PR does it for you); if another recorded mechanism closes it, leave it open and comment what will. With PRs still open, comment which landed and leave it open; left open with a comment if a PR closed unmerged. Token cost
     (optional): `ccusage session --json` filtered to the worktree path, posted as `Token: in/out/cache` on the PR.
 
 ## When stuck
