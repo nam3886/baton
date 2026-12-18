@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.8](https://github.com/nam3886/baton/compare/v0.3.7...v0.3.8) (2026-12-18)
+
+
+### Bug Fixes
+
+* **init:** offer provider edits, harden the GitHub CI template and fix flaky provider graders ([#22](https://github.com/nam3886/baton/issues/22)) ([0ab11cd](https://github.com/nam3886/baton/commit/0ab11cd40c495ac40939e15aa4f9da0b72ad00b4))
+
 ## [0.3.7](https://github.com/nam3886/baton/compare/v0.3.6...v0.3.7) (2026-12-18)
 
 
