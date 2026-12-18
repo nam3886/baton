@@ -1,5 +1,6 @@
 # baton CI template for GitHub Actions. init replaces the <...> parts with the repo's real commands.
-# runs-on: ubuntu-latest (hosted; private repos spend the monthly minutes quota) or a self-hosted label.
+# runs-on: ubuntu-latest (hosted; private repos spend the monthly minutes quota) or a self-hosted label. Use a
+# capability label that several runners can share, never one machine's name: adding a runner then needs no CI change.
 # Public repos: do not run pull requests from forks on self-hosted runners.
 name: ci
 
@@ -26,6 +27,9 @@ jobs:
     # container: <image with the toolchain>
     # services:
     #   <db>: { image: <database image>, env: { <...> }, options: <health check> }
+    # Self-hosted: a database image that declares VOLUME leaves an anonymous volume on the host after jobs, and the
+    # disk fills. Put its data dir on tmpfs: options: --tmpfs <data dir> <health check>
+    #   (postgres up to 17: /var/lib/postgresql/data; 18+: /var/lib/postgresql)
     steps:
       - uses: actions/checkout@v7
       # <setup step for the language (latest release), with its built-in dependency cache:
@@ -34,6 +38,9 @@ jobs:
       #   no built-in one: actions/cache, key with ${{ runner.os }} and hashFiles('<lockfile>')>
       # A persistent self-hosted runner keeps its local tool caches between jobs: there, skip the remote cache
       # (leave it out; setup-go: `cache: false`; setup-node: `package-manager-cache: false`, it can cache npm by default).
+      # Several runners on one host: do not keep a copy per runner. Share one cache per host, size-capped where the tool
+      # can (a mounted dir for package-manager stores, a capped compiler cache such as ccache or sccache). Only between
+      # runners that trust each other's jobs, and only a cache that is safe for concurrent writers.
       - run: <install>
       - run: <lint>
       - run: <tests>

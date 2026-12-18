@@ -133,7 +133,10 @@ Read, do not guess. Note each finding for the preview.
   **Existing GitHub workflows, hygiene**: compare with `templates/ci-github.yml` and note what is missing: (a) no
   `permissions:` block → `contents: read` at the top, plus a job-level block for each job that needs more (read what its
   steps do; unsure → propose nothing for that workflow and say why); (b) dependencies installed without a cache → the
-  setup action's built-in cache, as the template lists (not on a persistent self-hosted runner). Show them on the
+  setup action's built-in cache, as the template lists (not on a persistent self-hosted runner); (c) on a self-hosted
+  runner only: a `runs-on` naming one machine → a capability label several runners can share (put it on the runner
+  first; this change goes on this line, not on `CI cost`), a database service that leaves an anonymous volume (no tmpfs or mount on the image's `VOLUME` path), or a cache
+  copied per runner on one host → the template's fix. Show them on the
   `CI hygiene` line. Company or shared pipeline: report only.
 - **Old workflow files**: agent or process docs and scripts that baton replaces: old AGENTS.md/CLAUDE.md sections,
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent
@@ -198,7 +201,7 @@ Baton for <repo>
   Evidence       <type>: <how, from references/evidence/...>
   Checks         pre-push (fast): <commands> · full: <commands> in CI <where> | on this machine (no CI)
   CI cost        <private repo: costly jobs (macOS/Windows) + double-run triggers → quota warning; runners API result; proposal: self-hosted <label>, online | none online>
-  CI hygiene     <workflow file: missing permissions block | dependency cache → exact change; a yes of its own>
+  CI hygiene     <workflow file: missing permissions block | dependency cache | runner name, service volume, per-runner cache → exact change; a yes of its own>
   Architecture   <tool + first rule> | none for this language
   High risk      <globs>  → cross-provider review + your approval
   Approval       only high risk; others are ready on green + evidence (`Merge` says who merges)
