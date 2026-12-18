@@ -76,7 +76,7 @@ Not covered: `core.hooksPath` or a taken non-shell slot (the preview says so; `w
   never changed.
 - GitHub workflows follow the template: top-level `permissions: contents: read`, the setup action's built-in dependency
   cache, `container:`/`services:` only on a runner with Docker. Existing workflows get these as preview proposals that
-  need their own yes (`init` and `update`).
+  need their own yes (`init`); `update` asks the same for every CI change, also in workflows baton created.
 - No CI and the user wants one → committed mode only, `ci-github.yml` / `ci-gitlab.yml` adjusted to the detected
   fast and full commands and the chosen runner.
 

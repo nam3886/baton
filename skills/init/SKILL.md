@@ -280,8 +280,8 @@ in the user's checkout.
    its first line (a preview line). `core.hooksPath` set, or that slot is a hook manager's or not a shell script →
    change nothing, preview says `not automatic` (`baton:work` still copies for its own worktrees). Record it in Kit files.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
-   `templates/ci-gitlab.yml`, adjusted to the detected commands and runner (keep `permissions:`; `container:`/`services:` only when the runner has
-   Docker, `runs-on` still by label); `templates/pull_request_template.md`.
+   `templates/ci-gitlab.yml`, adjusted to the detected commands and runner (keep `permissions:`; `container:`/`services:` only on hosted Ubuntu or a
+   self-hosted Linux runner with Docker, `runs-on` still by label); `templates/pull_request_template.md`.
 5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode).
 6. **Old files**: delete only what the user accepted in the preview, after their facts are in AGENTS.md. Files in
    another repo: only if the user asked for that cleanup; then `../work/references/baton-prs.md` first, and open a PR

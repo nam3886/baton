@@ -33,7 +33,7 @@ jobs:
       #   astral-sh/setup-uv `enable-cache: true` · actions/setup-go (on by default) · Rust: Swatinem/rust-cache
       #   no built-in one: actions/cache, key with ${{ runner.os }} and hashFiles('<lockfile>')>
       # A persistent self-hosted runner keeps its local tool caches between jobs: there, skip the remote cache
-      # (leave it out; setup-go: `cache: false`).
+      # (leave it out; setup-go: `cache: false`; setup-node: `package-manager-cache: false`, it can cache npm by default).
       - run: <install>
       - run: <lint>
       - run: <tests>

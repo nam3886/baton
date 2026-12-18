@@ -15,10 +15,12 @@ Reply in the `Language` of the baton block.
    - the block between the markers (keep the repo's values: mode, branch, issues, evidence, high-risk globs, files);
    - lines in the lefthook file whose command name starts with `baton-`, and the lines between `# baton:start` and `# baton:end` in any existing hook file baton added them to;
    - template-derived files (CI, PR template): compare the repo's file with the new template; baton's own lines
-     update, anything else that differs is the user's: show both and ask. A CI change (permissions, cache, action
-     version, `container:`) is its own preview line, never applied silently; a job that needs more than
-     `contents: read` gets its own `permissions:` block. A workflow baton did not create: `baton:init` step 1's
-     **hygiene**, each proposal needing its own yes.
+     update, anything else that differs is the user's: show both and ask. Any CI change (permissions, cache, action
+     version, `container:`), in a workflow baton created or not, is its own preview line that needs its own yes (a plain
+     "accept" leaves workflows as they are) and, in either mode, reaches a tracked workflow only through a PR from a
+     worktree (committed: the update PR; local-only: branch `chore/baton-ci`). A job that needs more than
+     `contents: read` gets its own `permissions:` block. A workflow baton did not create gets only `baton:init` step 1's
+     **hygiene** proposals.
    Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
    update is complete. An older block has no `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing` or `Commits` lines: add them (issue closing = on merge unless a mechanism that exists does it; language = what the
    user types; providers as `baton:init` step 0 finds them; commits as `baton:init` detects the commit convention). Settings used to live in `~/.config/baton/config.toml`; baton no
