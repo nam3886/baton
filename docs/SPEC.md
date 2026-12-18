@@ -74,6 +74,9 @@ Not covered: `core.hooksPath` or a taken non-shell slot (the preview says so; `w
   → say so and propose nothing.
 - All of this is a proposal in the preview. Init changes no workflow without the user's accept; company pipelines are
   never changed.
+- GitHub workflows follow the template: top-level `permissions: contents: read`, the setup action's built-in dependency
+  cache, `container:`/`services:` only on a runner with Docker. Existing workflows get these as preview proposals that
+  need their own yes (`init` and `update`).
 - No CI and the user wants one → committed mode only, `ci-github.yml` / `ci-gitlab.yml` adjusted to the detected
   fast and full commands and the chosen runner.
 

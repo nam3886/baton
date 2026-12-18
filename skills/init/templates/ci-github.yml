@@ -9,6 +9,10 @@ on:
   pull_request:
   merge_group:
 
+# Least privilege: a job that writes (comments, releases, packages) gets its own `permissions:` block.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -17,13 +21,23 @@ jobs:
   test:
     runs-on: <ubuntu-latest | [self-hosted, <label>]>
     timeout-minutes: 30
+    # Self-hosted Linux runner with Docker, if wanted: run the job in an image and add databases as services.
+    # Reach a service by its name with `container:`, else through a mapped port on localhost.
+    # container: <image with the toolchain>
+    # services:
+    #   <db>: { image: <database image>, env: { <...> }, options: <health check> }
     steps:
-      - uses: actions/checkout@v4
-      # <setup step for the language, e.g. actions/setup-node, astral-sh/setup-uv, actions/setup-go>
+      - uses: actions/checkout@v7
+      # <setup step for the language (latest release), with its built-in dependency cache:
+      #   actions/setup-node `cache: npm|yarn|pnpm` (pnpm: pnpm/action-setup first) · actions/setup-python `cache: pip|pipenv|poetry`
+      #   astral-sh/setup-uv `enable-cache: true` · actions/setup-go (on by default) · Rust: Swatinem/rust-cache
+      #   no built-in one: actions/cache, key with ${{ runner.os }} and hashFiles('<lockfile>')>
+      # A persistent self-hosted runner keeps its local tool caches between jobs: there, skip the remote cache
+      # (leave it out; setup-go: `cache: false`).
       - run: <install>
       - run: <lint>
       - run: <tests>
       # Evidence type web/desktop/mobile: keep the screenshots or video the test writes:
-      # - uses: actions/upload-artifact@v4
+      # - uses: actions/upload-artifact@v7
       #   if: always()
       #   with: { name: evidence-${{ github.event.pull_request.head.sha || github.sha }}, path: <evidence folder>, retention-days: 7 }

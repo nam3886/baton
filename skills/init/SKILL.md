@@ -130,6 +130,11 @@ Read, do not guess. Note each finding for the preview.
   is proposed for the jobs it could take, marked `(unverified: OS)`. A runner that does not match, none online, or no
   access to the list → say which and propose no runner for that job. Public repo → hosted is free, never propose self-hosted.
   Proposals only; init changes no workflow without the user's accept.
+  **Existing GitHub workflows, hygiene**: compare with `templates/ci-github.yml` and note what is missing: (a) no
+  `permissions:` block → `contents: read` at the top, plus a job-level block for each job that needs more (read what its
+  steps do; unsure → propose nothing for that workflow and say why); (b) dependencies installed without a cache → the
+  setup action's built-in cache, as the template lists (not on a persistent self-hosted runner). Show them on the
+  `CI hygiene` line. Company or shared pipeline: report only.
 - **Old workflow files**: agent or process docs and scripts that baton replaces: old AGENTS.md/CLAUDE.md sections,
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent
   definitions in `.claude/agents/`, notes in another repo that only describe this one. List each with what you will
@@ -193,6 +198,7 @@ Baton for <repo>
   Evidence       <type>: <how, from references/evidence/...>
   Checks         pre-push (fast): <commands> · full: <commands> in CI <where> | on this machine (no CI)
   CI cost        <private repo: costly jobs (macOS/Windows) + double-run triggers → quota warning; runners API result; proposal: self-hosted <label>, online | none online>
+  CI hygiene     <workflow file: missing permissions block | dependency cache → exact change; a yes of its own>
   Architecture   <tool + first rule> | none for this language
   High risk      <globs>  → cross-provider review + your approval
   Approval       only high risk; others are ready on green + evidence (`Merge` says who merges)
@@ -209,9 +215,10 @@ Baton for <repo>
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
 
-Leave out `No enforcer`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
+Leave out `CI hygiene`, `No enforcer`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
 another repo. `No enforcer`: one line per rule; accept takes the proposal, "keep <rule>" keeps it, written in AGENTS.md
 as done by hand and by whom. A change to a tracked file follows the same asking rule as `Direct pushes` below.
+`CI hygiene`: a plain accept does not change an existing workflow; it needs its own yes and goes in a PR from a worktree.
 `Direct pushes`: accept covers the proposed change in committed mode (it goes in the init PR); in local-only mode the
 file is tracked, so ask for it separately (its own PR from a worktree). Declined → change nothing there, install the
 push block all the same, and say in the report and in AGENTS.md `Release` that `<file>` will be refused until changed.
@@ -273,7 +280,8 @@ in the user's checkout.
    its first line (a preview line). `core.hooksPath` set, or that slot is a hook manager's or not a shell script →
    change nothing, preview says `not automatic` (`baton:work` still copies for its own worktrees). Record it in Kit files.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
-   `templates/ci-gitlab.yml`, adjusted to the detected commands and runner; `templates/pull_request_template.md`.
+   `templates/ci-gitlab.yml`, adjusted to the detected commands and runner (keep `permissions:`; `container:`/`services:` only when the runner has
+   Docker, `runs-on` still by label); `templates/pull_request_template.md`.
 5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode).
 6. **Old files**: delete only what the user accepted in the preview, after their facts are in AGENTS.md. Files in
    another repo: only if the user asked for that cleanup; then `../work/references/baton-prs.md` first, and open a PR
