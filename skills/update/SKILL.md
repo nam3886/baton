@@ -20,10 +20,15 @@ Reply in the `Language` of the baton block.
    update is complete. An older block has no `Owner`, `Language`, `Providers`, `GitHub account` or `Commits` lines: add them (language = what the
    user types; providers as `baton:init` step 0 finds them; commits as `baton:init` detects the commit convention). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
+   Also run `baton:init` step 1's **Canonical names** (fix stale repo names in what baton wrote) and **Direct pushes
+   to the integration branch** (same proposal and rules; never a hook exception), and put both in the preview.
+   An accepted direct-push fix edits the user's file, not baton's: it needs its own yes and, in either mode, goes as
+   its own PR (branch `chore/baton-push-fix`) from a worktree. Declined → say in the report that the file
+   will be refused.
    Never touch AGENTS.md sections outside the markers.
 4. Show the plan as one preview (file → change), wait for "accept", apply, run the checks once, and bump the version in
    the start marker.
 5. Committed mode: in a separate worktree (`../work/references/runner/`), branch `chore/baton-update-<version>`, one
-   commit `update baton to <version>` in the repo's `Commits` format (default `chore: update baton to <version>`) (no `--no-verify`), a PR; the user's checkout keeps its branch.
+   commit `update baton to <version>` in the repo's `Commits` format (default `chore: update baton to <version>`) (no `--no-verify`), a PR (first `../work/references/baton-prs.md`: reuse an open one, never a second); the user's checkout keeps its branch.
    Local-only: just write the files (a file the team edited since baton created it is shown as a diff, never overwritten). Remove the worktree after the PR is open.
 6. Report in at most 5 lines.

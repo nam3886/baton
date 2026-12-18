@@ -15,7 +15,7 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
 
 - Issues in a hub repo: every issue command takes `-R <hub>`, and the PR body says `Refs <hub>#N`.
 - Issue (add `-R <repo holding the issues>` in a fork checkout; examples below omit it): `gh issue create -t "<title>" -b "<body>" [-l risk:high]`; claim: `gh issue edit N --add-assignee @me --add-label in-progress`.
-  Issues kept in another repo (AGENTS.md `Issues` says where): add `-R owner/hub` and the label `repo:<name>`; the PR
+  Issues kept in another repo (AGENTS.md `Issues` says where): add `-R owner/hub` and the label AGENTS.md records, if any; the PR
   body says `Refs owner/hub#N`.
 - State comment: `gh issue comment N -b "..."`, `gh pr comment N -R <target-repo> -b "..."`.
 - PR: `gh pr create --draft --repo <target-repo> --base <integration-branch> --head <branch-or-fork:branch> -t "<PR title, work step 7>" -F body.md` (always pass the base: without it gh may pick the default branch). Record the printed PR URL: it names the target repo and number.

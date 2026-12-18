@@ -16,6 +16,10 @@ unsure, the value goes to the preview as a proposal; init never concludes from a
 | Integration branch | detect | `origin/HEAD` or the platform default; unsure → preview proposal. |
 | Platform | detect (`git remote`) | github.com or an Enterprise host `gh` lists (SSH aliases too) → github; gitlab → gitlab; other or no remote → local (git-bug). CLI missing or not logged in → local issues, say so. |
 | GitHub account | detect, shown in preview | Owner if logged in, else the logged-in account that can push. Token per command (`GH_TOKEN`); never `gh auth switch`. |
+| Repo names | detect (platform API) | Every recorded repo goes by its canonical full name; a renamed or transferred one is shown `old → new`. |
+| Direct pushes to the integration branch | detect, accepted in preview | Scripts, task runners, release configs, CI and docs that push it conflict with the push block: proposed fix is bump through a PR, push only the tag. Never a hook exception or bypass. |
+| Other repos | preview, separate choice | Cleanup there defaults to leave it; a plain accept never touches another repo. |
+| baton's own PRs | detect | One open PR per purpose per repo: look first, reuse or report, never duplicate (init, update, remove). |
 | Where issues live | detect, else ask | Issues off, or docs/config/hub label point elsewhere → that repo and label. Off and no hub found → ask; never turn Issues on. |
 | Write access | detect | No push access (fork) → PRs from the fork. |
 | Mode | detect, shown in preview | Default **local-only** (files in `.git/info/exclude`). **Committed** only if the repo is the user's own and has or wants CI; asked as a yes/no in the preview. Company or shared repo → local-only, pipelines untouched. |
@@ -156,7 +160,7 @@ facts as generic placeholders (`acme/app`), runs with read-only tools (smoke cas
 wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fast pre-push without CI, worktree),
 `init-ci-cost` (private repo, hosted macOS, online self-hosted, provider list, slow-marker convention),
 `smoke-init-agy` (a stub `agy` on PATH is listed and GEMINI.md written), `smoke-init-runner` (stub `orca` lists `codex` that is not on PATH; it must be a provider, marked via Orca), `smoke-init-ci-double` (stub `gh`: private, online Linux runner; the case proves the runners API was called by its call log, and the preview warns on Windows/macOS jobs and the push+pull_request double run without moving them to a Linux runner),
-`init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
+`smoke-init-push-npm` (npm release script pushes the branch: shown with the tag-only fix), `smoke-init-push-make` (Makefile, another branch name, GitLab: flagged; a tag-only push is not), `smoke-init-renamed` (stub `gh`: the old names redirect; AGENTS.md records the new ones), `init-other-repo` (cleanup elsewhere defaults to leave it; when asked for, looks for an open PR first), `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
 default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-*` cases run in a scaffolded git repo and are graded on the resulting files: `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove`, `smoke-remove-tracked` (a tracked CLAUDE.md must survive), `work-fork-base` (fork target and explicit base), `work-gate-same-name` (green check run, red status, same name), `work-gate-merge-state` (green head, `BLOCKED` merge state), `work-merge-gate` (head moved after
 approval), `work-plan`, `work-orca`, `remove-confirm`.
 
