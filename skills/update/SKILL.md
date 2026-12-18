@@ -27,7 +27,13 @@ Reply in the `Language` of the baton block.
    its own PR (branch `chore/baton-push-fix`) from a worktree. Declined → say in the report that the file
    will be refused.
    Without that yes, never touch AGENTS.md sections outside the markers.
-4. Show the plan as one preview (file → change), wait for "accept", apply, run the checks once, and bump the version in
+   Local-only: the lefthook file without `assert_lefthook_installed: true`, or no baton block in
+   `.git/hooks/post-checkout` → add them as `baton:init` step 4.3 says (each a preview line); after changing the lefthook file run
+   `lefthook install pre-push`, which regenerates the hook. Copies of kit files in other worktrees (`git worktree list`)
+   are updated too: one equal to the old file is replaced, one that differs is shown, not overwritten.
+4. Show the plan as one preview (file → change), wait for "accept". `baton:init` step 3 "The accepted preview is the
+   whole change list" applies: existing hooks, configs and settings change only through their own line with a reason.
+   Then apply, run the checks once, and bump the version in
    the start marker.
 5. Committed mode: in a separate worktree (`../work/references/runner/`), branch `chore/baton-update-<version>`, one
    commit `update baton to <version>` in the repo's `Commits` format (default `chore: update baton to <version>`) (no `--no-verify`), a PR (first `../work/references/baton-prs.md`: reuse an open one, never a second); the user's checkout keeps its branch.

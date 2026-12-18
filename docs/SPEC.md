@@ -39,6 +39,14 @@ unsure, the value goes to the preview as a proposal; init never concludes from a
 Init asks nothing else: anything unsure is an `(unverified)` proposal in the preview. An existing hook system
 (`core.hooksPath`, `.git/hooks/pre-push`) is kept, a plain `.git/hooks/pre-push` script is kept and baton installs nothing over it (tell the user); lefthook or another manager gets baton's commands added. Until the preview is accepted it writes nothing and replies in the user's language.
 
+The accepted preview is the whole change list: existing hooks, configs and settings change only through their own line
+with a reason, and baton installs only its own `pre-push` hook (`lefthook install pre-push`).
+
+Local-only worktrees: excluded files do not follow `git worktree add`, and lefthook with no config lets a push through
+(verified on 2.3.2). Init therefore writes `.git/hooks/post-checkout` (shared by all worktrees, run by git whoever
+creates them) to copy the kit files, and `assert_lefthook_installed: true` so a missing lefthook blocks the push.
+Not covered: `core.hooksPath` or a taken non-shell slot (the preview says so; `work` copies), and `--no-checkout`.
+
 ## 2. Pre-push checks (fast) and the full suite
 
 - The pre-push hook runs fast checks only: lint, type check, and quick tests **only if the repo's own tooling has a

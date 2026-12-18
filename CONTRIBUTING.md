@@ -1,7 +1,8 @@
 # Contributing
 
 - Keep skills short and stable: method in `SKILL.md`, case-by-case detail in `skills/work/references/`, loaded only
-  when needed. No shell scripts: baton must work on Windows, macOS, Linux and WSL; use standard tools instead.
+  when needed. No shell scripts (the one git hook template `post-checkout` excepted: git runs it with `sh` on every OS):
+  baton must work on Windows, macOS, Linux and WSL; use standard tools instead.
 - Nothing personal or project-specific in the kit: no machine names, hosts, accounts or house rules. Those belong in
   the repo's own AGENTS.md, which `baton:init` writes.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`). release-please turns them into the
