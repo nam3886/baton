@@ -92,8 +92,9 @@ Read, do not guess. Note each finding for the preview.
   config or the branch it runs on sends there; an API or library call, or a release tool's setting or default, that
   commits and pushes to it. Does not count: pushing only tags (`git push <remote> <tag>`, `--tags`) or only other
   branches. Read what each line does, do not match text alone.
-  Note `file:line`, the command and where it runs (a person's machine: the hook refuses it;
-  CI: the hook usually does not run there, but the rule and branch protection still apply).
+  Note `file:line`, the command and where it runs (a `git push` on a person's machine: the
+  hook refuses it; CI, where the hook usually is not installed, or an API call, which runs no hook: it still breaks the
+  rule and any branch protection).
   **Fix to propose**, as exact before → after lines: the version bump (changelog, generated files) lands through a PR
   like any change; after it merges, the script fetches and pushes **only the tag**, created on the merged commit of the
   integration branch. A release tool with its own PR mode: use that. A push that is not a release: push a branch, open

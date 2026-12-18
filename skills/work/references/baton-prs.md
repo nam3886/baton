@@ -12,9 +12,11 @@ Applies before `init`, `update` or `remove` plans or opens a PR (or MR), in this
   raise it. The lookup fails or may be incomplete → create nothing and say so.
 - Same purpose = that marker, or that branch, or, for a PR from an earlier run or version without a marker, a title,
   body or changed files that do the same job for the same repo (read a likely one: `gh pr view <n> -R <repo> --json
-  files`; `glab mr diff <n> -R <repo>`). A marker naming a different repo is never a match. Another version's update
-  PR is the same purpose.
-- One exists → **never open a second**. Give its URL in the preview and report. Add to it only when it is baton's own
-  and the user accepts; otherwise leave it as it is. A pushed branch without a PR is reused the same way.
-- One was closed unmerged → say so; the user decides whether to try again.
+  files`; `glab mr diff <n> -R <repo>`). Another version's update PR is the same purpose.
+- A marker's repo name may be from before a rename or transfer: resolve it to the canonical name before comparing.
+  Naming a different repo → not a match. A branch of that name that holds another repo's work: leave it, add `-2`.
+- An **open** one exists → **never open a second**. Give its URL in the preview and report. Add to it only when it is
+  baton's own and the user accepts; otherwise leave it as it is. A pushed branch without a PR is reused the same way.
+- Closed unmerged → say so; the user decides whether to try again. Merged → that work is done; it does not block a
+  later, different change (the next update, a new fix).
 - Look again right before creating: the preview may be old by then.
