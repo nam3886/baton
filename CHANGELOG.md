@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.7](https://github.com/nam3886/baton/compare/v0.3.6...v0.3.7) (2026-12-18)
+
+
+### Bug Fixes
+
+* **init:** copy local-only kit files into new worktrees and change only what the preview lists ([#20](https://github.com/nam3886/baton/issues/20)) ([3bdafcc](https://github.com/nam3886/baton/commit/3bdafcc430bf910ca8ad888db2a53cac280af102))
+
 ## [0.3.6](https://github.com/nam3886/baton/compare/v0.3.5...v0.3.6) (2026-12-18)
 
 
