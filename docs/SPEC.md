@@ -191,3 +191,4 @@ agents sharing one account cannot be told apart.
 - `remove` re-checks tracked and dirty state of each file at the moment of deletion; a tracked or dirty file is left untouched in
   local-only mode, its baton lines included (verified with Codex: it had emptied a tracked CLAUDE.md before this rule).
 - One issue, several PRs: only `Refs`; the lead closes the issue after the last one lands.
+- Issues close on merge (platform keyword) unless AGENTS.md records another mechanism that exists. `init` shows every kept rule whose enforcer it removes (`kept rule has no enforcer`) and the user decides.
