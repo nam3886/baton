@@ -18,6 +18,10 @@ Reply in the `Language` of the baton block.
    - lefthook commands named `baton-*`, and the `# baton:start`..`# baton:end` lines in an existing hook file; the whole lefthook file if baton created it and nothing else is left, then
      `lefthook uninstall` only if no config remains and the hooks are not shared with other tools;
    - the `# baton:start`..`# baton:end` block in `.git/hooks/post-checkout` (the whole file if only its first line is left);
+   - `assert_lefthook_installed` if baton added it; if a lefthook config remains, `lefthook install pre-push` regenerates
+     the hook;
+   - local-only: the copies of those kit files in every other worktree (`git worktree list`), under the same checks,
+     before the exclude lines go (they would show up there as untracked files);
    - CI and PR template files baton created (committed mode), only if the user agrees: they may want to keep CI;
    - the lines baton added to `.git/info/exclude` (Kit files lists them); lines that were there before stay;
    - labels `risk:high`, `in-progress`, `needs-owner` only if the user wants (they may be used elsewhere).

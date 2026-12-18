@@ -2,9 +2,12 @@
 # baton:start - local-only mode: a new worktree lacks the untracked kit files; copy them from the main checkout
 (
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-  main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-  for f in <excluded kit files, space separated>; do
-    [ -e "$f" ] || [ ! -f "$main/$f" ] || ! git -C "$main" check-ignore -q "$f" || cp "$main/$f" "$f"
+  # main checkout first; any other one that has the file covers an init run from a linked worktree
+  git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r src; do
+    for f in <excluded kit files, space separated>; do
+      # -L: never write through a dangling symlink the branch tracks
+      [ -e "$f" ] || [ -L "$f" ] || [ ! -f "$src/$f" ] || ! git -C "$src" check-ignore -q "$f" || cp "$src/$f" "$f"
+    done
   done
 )
 # baton:end

@@ -9,7 +9,7 @@ pre-push:
     baton-no-push-main:
       use_stdin: true
       # git feeds "<local ref> <local sha> <remote ref> <remote sha>" per pushed ref: check the target, not HEAD
-      run: while read -r _ _ r _; do [ "$r" != refs/heads/<integration-branch> ] || { echo "baton - push a branch and open a PR instead of pushing <integration-branch>"; exit 1; }; done
+      run: while read -r _ _ r _; do [ "$r" != 'refs/heads/<integration-branch>' ] || { echo "baton - push a branch and open a PR instead of pushing <integration-branch>"; exit 1; }; done
     baton-checks:
       # fast only (lint, types, quick or changed-files tests; about 2 minutes at most). The full suite runs in CI.
       # No CI in this repo: the full suite is run on this machine before marking the PR ready, not here.

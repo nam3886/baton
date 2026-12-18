@@ -28,7 +28,9 @@ Reply in the `Language` of the baton block.
    will be refused.
    Without that yes, never touch AGENTS.md sections outside the markers.
    Local-only: the lefthook file without `assert_lefthook_installed: true`, or no baton block in
-   `.git/hooks/post-checkout` → add them as `baton:init` step 4.3 says (each a preview line).
+   `.git/hooks/post-checkout` → add them as `baton:init` step 4.3 says (each a preview line); after changing the lefthook file run
+   `lefthook install pre-push`, which regenerates the hook. Copies of kit files in other worktrees (`git worktree list`)
+   are updated too: one equal to the old file is replaced, one that differs is shown, not overwritten.
 4. Show the plan as one preview (file → change), wait for "accept". `baton:init` step 3 "The accepted preview is the
    whole change list" applies: existing hooks, configs and settings change only through their own line with a reason.
    Then apply, run the checks once, and bump the version in
