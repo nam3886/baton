@@ -76,8 +76,8 @@ Read, do not guess. Note each finding for the preview.
   or command) goes by its current full name, not as the remote URL, old docs or a label spell it: a renamed or
   transferred repo redirects, so the stale name seems to work. Ask the platform for each: `gh api repos/<o>/<r> -q
   .full_name` (Enterprise: `--hostname`); GitLab: `glab api projects/<url-encoded path>` → `path_with_namespace`.
-  Different → record the new name, show `old → new` in the preview only (leave that line out of the PR body) and suggest `git remote set-url` (the user runs
-  it). Lookup fails → keep it, marked `(unverified)`. Local or unknown host: as is. A hub label may still carry the
+  Different → record the new name, show `old → new` in the preview only and suggest `git remote set-url` (the user runs
+  it). Lookup fails → keep it, marked `(unverified)`. The old name goes into no file or PR body, not even as "formerly ...". Local or unknown host: as is. A hub label may still carry the
   old name: use the label that exists.
 - **Write access**: can the user push branches here? (`gh repo view --json viewerPermission`.) A fork without write
   access → PRs go from the fork. Note it.
