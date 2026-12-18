@@ -55,14 +55,17 @@ AGENTS.md.
    AGENTS.md: the `post-checkout` hook copies them into new ones; check they are there and copy any missing from the main
    checkout (they are not tracked; check source and destination first: never copy a tracked or dirty file or over an existing one, and check the staged diff holds only the task's files).
 4. **Do it.** Small and certain: do it yourself or with a subagent. Long, needs another provider or another machine:
-   a worker (see `runner/`). Brief = issue link, done-when, risk, evidence to deliver, "edit in the worktree; do not push, open
-   or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the checks; Gemini and
+   a worker (see `runner/`). Brief = issue link **and its title, body and decisions pasted as text** (never only the link: the
+   worker is told not to call `gh`, and its sandbox may have no network or login; do not widen it for this), done-when, risk, evidence to deliver, "edit in the worktree; do not push, open
+   or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the fast checks (step 5; say so in the brief); Gemini and
    Antigravity workers only edit and you run them. You read the whole diff, commit (message per AGENTS.md `Commits`; no such line: `<type>: <one line in English>`, type as in the branch name; a squash merge makes the PR title the commit), push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
-5. **Checks.** Run the fast commands in AGENTS.md "Checks"; lefthook runs them again on push. The full suite is CI's
-   job (`gh pr checks`). CI that skips draft PRs: run the full suite here, then mark ready so CI runs. CI that only runs on
-   some paths: report the local result as evidence, but a required check that never appears still blocks the merge
-   (step 9). A repo with no CI gets the full suite run here once before the PR leaves draft. Evidence only CI can
-   produce: mark ready once local checks pass, so that job runs. Evidence still missing at the merge gate → blocker. A bug fix starts with a test
+5. **Checks.** Fetch and rebase on `<base-ref>` (the runner reference) before the first push. Here run only the fast
+   checks for the area changed (affected tests and the AGENTS.md "Checks" fast commands, where repo-specific pre-push
+   checks belong); lefthook runs them again on push. What CI runs, such as the full suite and e2e, leave to CI: push and
+   let it (the machine may be shared), and take that evidence from CI results for the head sha. What no CI covers (no CI,
+   CI that never runs on PRs, paths it skips) runs here in full once, and is reported as evidence; a required check that
+   never appears still blocks the merge (step 9). Mark the PR ready once these local runs pass (CI that skips drafts
+   then runs). Evidence still missing at the merge gate → blocker. A bug fix starts with a test
    that fails, then passes. A repo without tests gets one smoke test now and more later.
 6. **Evidence.** Per `evidence/<type>.md`: still UI → before/after screenshots; multi-step flow or animation → a short
    video; logic/API/CLI → test output only. Prefer writing the test once so CI re-runs it and captures the image;
@@ -81,7 +84,12 @@ AGENTS.md.
      PR): the user's words in this session that name the sha; merge in that same session. A session that ends before
      the merge leaves the PR ready and asks again next time.
    - Normal PRs: green checks + evidence are enough. No AI review, no red team.
-9. **Merge gate**, on the remote head sha: every required check passed at that sha (missing, pending or skipped is
+9. **Merge gate.** Do not leave a PR for the user's or a worker's next message: after its last push, start one wait
+   per PR that exits when its checks finish (platform reference), in the background if the tool wakes you on exit, else
+   in the foreground once nothing else is left. When it exits, run this gate; its exit code is not the gate.
+   **Red integration branch** (platform reference): merge nothing but its fix (a revert or a fix PR, through this gate),
+   tell the user, resume once a run on the fixed tip is green. Check this before every merge.
+   On the remote head sha: every required check passed at that sha (missing, pending or skipped is
    not a pass; CI that never runs on PRs counts as no CI: run the full suite here); evidence is attached, readable
    by the reviewer and produced at this head sha (CI artifacts are named with it); for high risk, `Review ... PASS` names this sha and the approval above holds for it (a new push voids both). The base
    repo and branch are the recorded target. For high risk only, after the merge log on the PR `Owner approved @ <sha>: "<their words>"` (path two) or the review URL (path one)
@@ -93,6 +101,15 @@ AGENTS.md.
     nothing unpushed): PR merged (a PR closed unmerged leaves the issue open); remote branch deleted; worktree
     removed; worker closed. Once every PR of the issue has landed, remove `in-progress` and, if issues close on merge, close it (yourself, in the hub repo if issues live there; a closing keyword in a sole default-branch PR does it for you); if another recorded mechanism closes it, leave it open and comment what will. With PRs still open, comment which landed and leave it open; left open with a comment if a PR closed unmerged. Token cost
     (optional): `ccusage session --json` filtered to the worktree path, posted as `Token: in/out/cache` on the PR.
+
+## Many PRs at once
+
+- Tasks that would edit the same part of a shared file (such as a registration list): chain them or batch them into one
+  PR. A file that keeps conflicting: propose one entry per line or a split.
+- Conflict with the integration branch: rebase the task branch. Never hand-merge a lockfile or generated file: take
+  the base's copy and regenerate it with its tool, then redo the task's own dependency change and check its versions.
+  Push with `--force-with-lease --force-if-includes`; the new head needs checks, evidence
+  and (high risk) review and approval again.
 
 ## When stuck
 
@@ -119,7 +136,7 @@ and say why on the issue. Light tier for counting, reading logs, sorting issues.
 ## Saving tokens
 
 Machines check what machines can (lint, types, architecture rules, tests). Risk is decided from the diff. Read logs with tail/grep.
-Workers and subagents return summaries. No polling loops, sleeps or `tail -f` in a session: wait for the completion
+Workers and subagents return summaries. No polling loops, sleeps (beyond a platform reference's one retry) or `tail -f` in a session: wait for the completion
 notice (or the process exit). Keep AGENTS.md short and stable.
 
 ## Report (when asked)

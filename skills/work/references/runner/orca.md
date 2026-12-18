@@ -11,7 +11,7 @@ Orca only as "discovered", so inside Orca always create and remove them through 
 - Start a worker in that same worktree, after copying the local-only kit files into it:
   `orca orchestration worker-start --worktree path:<path> --agent <id> --spec "<brief>"`; `<id>` is one of the ids
   `orca agent installed` prints (a CLI's id may differ from its name; Gemini models run as `antigravity`).
-  The brief says: edit (Claude and Codex also run the checks; Gemini/Antigravity edit only, you run them), no push, no PR or `gh`, reply in 5 lines. It reports back with a `worker_done` message; wait for it, do not poll, then read its whole diff yourself.
+  The brief says: edit (Claude and Codex also run the fast checks, never a suite or e2e that CI runs; Gemini/Antigravity edit only, you run them), no push, no PR or `gh`, reply in 5 lines. It reports back with a `worker_done` message; wait for it, do not poll, then read its whole diff yourself.
 - Close it when done: `orca orchestration worker-release --dispatch <id>`.
 - Token numbers: Orca keeps Claude logs in its own profile folders; point `CLAUDE_CONFIG_DIR` at them (comma list)
   before running `ccusage`.
