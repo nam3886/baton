@@ -39,7 +39,8 @@ jobs:
       # A persistent self-hosted runner keeps its local tool caches between jobs: there, skip the remote cache
       # (leave it out; setup-go: `cache: false`; setup-node: `package-manager-cache: false`, it can cache npm by default).
       # Several runners on one host: do not keep a copy per runner. Share one cache per host, size-capped where the tool
-      # can (a mounted dir for package-manager stores, a capped compiler cache such as ccache or sccache).
+      # can (a mounted dir for package-manager stores, a capped compiler cache such as ccache or sccache). Only between
+      # runners that trust each other's jobs, and only a cache that is safe for concurrent writers.
       - run: <install>
       - run: <lint>
       - run: <tests>

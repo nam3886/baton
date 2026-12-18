@@ -78,7 +78,8 @@ Not covered: `core.hooksPath` or a taken non-shell slot (the preview says so; `w
   cache, `container:`/`services:` only on a runner with Docker. Existing workflows get these as preview proposals that
   need their own yes (`init`); `update` asks the same for every CI change, also in workflows baton created.
 - Self-hosted runners: `runs-on` takes a shared capability label, not one machine's name; database services keep
-  their data on tmpfs (no leftover anonymous volumes); runners on one host share one size-capped cache.
+  their data on tmpfs (no leftover anonymous volumes); mutually trusted runners on one host
+  share one size-capped cache that is safe for concurrent writers.
 - No CI and the user wants one → committed mode only, `ci-github.yml` / `ci-gitlab.yml` adjusted to the detected
   fast and full commands and the chosen runner.
 

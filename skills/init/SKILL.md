@@ -116,9 +116,7 @@ Read, do not guess. Note each finding for the preview.
   -short`. No such convention → pre-push is lint and type check only; do not invent a test split. Anything slow or
   of unknown duration is full, whether or not CI exists.
 - **CI**: `.github/workflows`, `.gitlab-ci.yml`, other. Note where it runs (hosted, self-hosted labels). A public repo
-  must not use self-hosted runners for pull requests from forks; say so if you see it. A job whose `runs-on` names
-  one machine → propose a capability label several runners can share (adding one then needs no CI change); it needs
-  that label on the runner first. **Cost**: do not just "keep
+  must not use self-hosted runners for pull requests from forks; say so if you see it. **Cost**: do not just "keep
   CI". Read `runs-on` of each job, the `on:` triggers, and whether the repo is private (`gh repo view --json
   isPrivate`; GitLab: project visibility). **Private repo → always call the runners API** (`platform/<name>.md` has
   the command), even when no job names a self-hosted label; never write "runner not checked". Then the preview: (a)
@@ -136,8 +134,9 @@ Read, do not guess. Note each finding for the preview.
   `permissions:` block → `contents: read` at the top, plus a job-level block for each job that needs more (read what its
   steps do; unsure → propose nothing for that workflow and say why); (b) dependencies installed without a cache → the
   setup action's built-in cache, as the template lists (not on a persistent self-hosted runner); (c) on a self-hosted
-  runner only: a database service without `--tmpfs` on its data dir, or a cache copied per runner on one host → the
-  template's fix. Show them on the
+  runner only: a `runs-on` naming one machine → a capability label several runners can share (put it on the runner
+  first; this change goes on this line, not on `CI cost`), a database service that leaves an anonymous volume (no tmpfs or mount on the image's `VOLUME` path), or a cache
+  copied per runner on one host → the template's fix. Show them on the
   `CI hygiene` line. Company or shared pipeline: report only.
 - **Old workflow files**: agent or process docs and scripts that baton replaces: old AGENTS.md/CLAUDE.md sections,
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent
