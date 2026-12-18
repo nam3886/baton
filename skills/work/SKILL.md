@@ -60,13 +60,12 @@ AGENTS.md.
    or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the fast checks (step 5; say so in the brief); Gemini and
    Antigravity workers only edit and you run them. You read the whole diff, commit (message per AGENTS.md `Commits`; no such line: `<type>: <one line in English>`, type as in the branch name; a squash merge makes the PR title the commit), push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
 5. **Checks.** Fetch and rebase on `<base-ref>` (the runner reference) before the first push. Here run only the fast
-   checks for the area changed (build, affected tests, the AGENTS.md "Checks" fast commands; repo-specific pre-push
-   checks, such as migration order, belong there); lefthook runs them again on push. When CI runs the full suite and
-   e2e, push and let it: do not run them here too (workers share this machine), and take evidence from CI artifacts named
-   with the head sha. CI that skips draft PRs: mark ready once the fast checks pass, so it runs. A full local run is only
-   for what no CI covers: no CI, CI that never runs on PRs, or paths it does not run on (report that result as
-   evidence; a required check that never appears still blocks the merge, step 9); once before the PR leaves draft.
-   Evidence still missing at the merge gate → blocker. A bug fix starts with a test
+   checks for the area changed (affected tests and the AGENTS.md "Checks" fast commands, where repo-specific pre-push
+   checks belong); lefthook runs them again on push. What CI runs, such as the full suite and e2e, leave to CI: push and
+   let it (the machine may be shared), and take that evidence from CI results for the head sha. What no CI covers (no CI,
+   CI that never runs on PRs, paths it skips) runs here in full once, and is reported as evidence; a required check that
+   never appears still blocks the merge (step 9). Mark the PR ready once these local runs pass (CI that skips drafts
+   then runs). Evidence still missing at the merge gate → blocker. A bug fix starts with a test
    that fails, then passes. A repo without tests gets one smoke test now and more later.
 6. **Evidence.** Per `evidence/<type>.md`: still UI → before/after screenshots; multi-step flow or animation → a short
    video; logic/API/CLI → test output only. Prefer writing the test once so CI re-runs it and captures the image;
@@ -105,8 +104,8 @@ AGENTS.md.
 
 ## Many PRs at once
 
-- Tasks that edit the same shared registry (module list, route or screen table): chain them or batch them into one PR;
-  do not run them side by side. A registry that keeps conflicting: propose one entry per line or one file per module.
+- Tasks that would edit the same part of a shared file (such as a registration list): chain them or batch them into one
+  PR. A file that keeps conflicting: propose one entry per line or a split.
 - Conflict with the integration branch: rebase the task branch. Never hand-merge a lockfile or generated file: take
   the base's copy and regenerate it with its tool, then redo the task's own dependency change and check its versions.
   Push with `--force-with-lease --force-if-includes`; the new head needs checks, evidence

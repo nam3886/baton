@@ -37,7 +37,7 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
   find out why. Do not use
   `--auto` for this: private repos on GitHub Free lack it, and it stays armed when a writer pushes again, so a head
   whose evidence nobody read can merge.
-- Red integration branch: for each workflow that runs on pushes to it, `gh run list -R <target-repo> --workflow <file> --branch
+- Red integration branch: for each build or test workflow that runs on pushes to it (not deploy or housekeeping ones), `gh run list -R <target-repo> --workflow <file> --branch
   <integration-branch> --event push -L 10 --json databaseId,conclusion,headSha`. Take the newest run with a verdict (skip
   running, `cancelled`, `skipped`); any not `success` → red. Green again = a `success` run on the commit that fixed it or
   later (`gh run watch <id> -R <target-repo>`), not an older one. A known flake: `gh run rerun <id> -R <target-repo> --failed`, then watch it.
