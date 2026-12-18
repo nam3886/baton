@@ -31,11 +31,14 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
 
 ## Issue closing
 
-Default: an issue closes when its change merges, through the platform keyword (`Closes #N`). Something else (at
-release, after QA, by hand) applies only when AGENTS.md records it (`Issue closing` or a rule) with a mechanism that
-exists: check the script, job or named person is really there. Then the PR says `Refs #N` and the issue stays open
-for that mechanism, also at clean up. Recorded but missing → tell the user the issue would stay open forever, use the
-default, and suggest fixing AGENTS.md.
+Default: an issue closes when its change lands. The platform keyword (`Closes #N`) does it for a sole default-branch
+PR; where no keyword will (local git-bug, several PRs, a hub issue, auto-close turned off or a custom closing pattern
+in the project settings), close it at clean up. Something else (at release, after QA, by hand) applies only when
+AGENTS.md records it (`Issue closing` or a rule) with a mechanism that is really there: a named person, or a script or
+job that closes issues and that something still runs. Then the PR says `Refs #N`, no commit message or PR title carries
+a closing keyword either (merged commits close issues too), and the issue stays open for that mechanism, also at clean
+up. Recorded but missing → tell the user the issue would stay open forever, use the default, and suggest fixing
+AGENTS.md.
 
 ## One task
 

@@ -9,7 +9,7 @@ handoff files.
 - Integration branch: <main>
 - Commits: <detected convention, e.g. Conventional Commits `type(scope): subject`, one line, English | free form>; PR title: <same | its own format | free form>
 - Issues: <github owner/repo | gitlab group/project | git-bug>; in another repo: `owner/hub`, label `repo:<name>`
-- Issue closing: <on merge (platform keyword) | what closes them and when, e.g. `<script or CI job>` at release>
+- Issue closing: <on merge | what closes them and when, e.g. `<script or CI job>` at release>
 - Owner: <login whose approval counts on PRs, when not the same as the account below>
 - GitHub account: <owner login or the account with access; token per command, never `gh auth switch`>
 - Language: <reply language for this project>

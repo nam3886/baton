@@ -1,4 +1,4 @@
-Closes #<issue> only if issues close on merge (AGENTS.md `Issue closing`), this is the issue's only PR and it targets the default branch, else Refs #<issue> (hub issues: Refs <hub>#<issue>; the lead closes it once every PR has landed)
+Closes #<issue> only if issues close on merge (AGENTS.md `Issue closing`), this is the issue's only PR and it targets the default branch, else Refs #<issue> (hub issues: Refs <hub>#<issue>; once every PR has landed the lead closes it, unless `Issue closing` names something else)
 Written by: <claude | codex | gemini | agy>
 
 ## What changes for the user

@@ -43,7 +43,7 @@ jobs:
       - run: npm run lint && npm test
       - name: CHANGELOG has a new line
         if: github.event_name == 'pull_request'
-        run: '! git diff --quiet origin/${{ github.base_ref }}... -- CHANGELOG.md'
+        run: git diff origin/${{ github.base_ref }}...HEAD -- CHANGELOG.md | grep -q '^+[^+]'
   publish:
     if: startsWith(github.ref, 'refs/tags/')
     needs: test

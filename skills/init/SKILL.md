@@ -139,11 +139,13 @@ Read, do not guess. Note each finding for the preview.
   bump, block, check, notify, deploy). Read what every script, job and hook you will delete actually does, not only
   what its docs say. Then, for each kept rule that needs something to happen or be checked, name what still does it
   afterwards: a remaining script, CI job, hook, platform or tool config, or a `baton:work` step (read
-  `../work/SKILL.md`). A step that exists only in the files being deleted is not one; neither is a person or an agent
+  `../work/SKILL.md`). A script or job counts only if something still runs it. A step that exists only
+  in the files being deleted is not one; neither is a person or an agent
   "remembering", unless the rule already gives that step to them. Rules an agent obeys just by reading them (style,
   "never edit vendored code") need none. Nothing does it → `kept rule has no enforcer` in the preview, with what did
   it before and a proposal: the standard way of the platform or of baton, which changes the rule (e.g. "issues close
-  at release, never `Closes`" whose closing script goes → `Closes #N`, the platform closes the issue on merge), or the
+  at release, never `Closes`" whose closing script goes → `Closes #N`, the issue closes on merge: by the
+  platform keyword, or by `baton:work` where there is none), or the
   missing step added to a named script or CI job, which keeps it. The user decides.
 - **Open baton PRs**: for this repo and each other repo a PR could go to, follow `../work/references/baton-prs.md`;
   an earlier run may already have opened the one you are about to plan.
