@@ -2,12 +2,14 @@
 # baton:start - local-only mode: a new worktree lacks the untracked kit files; copy them from the main checkout
 (
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-  # main checkout first; any other one that has the file covers an init run from a linked worktree
-  git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r src; do
-    for f in <excluded kit files, space separated>; do
-      # -L: never write through a dangling symlink the branch tracks
-      [ -e "$f" ] || [ -L "$f" ] || [ ! -f "$src/$f" ] || ! git -C "$src" check-ignore -q "$f" || cp "$src/$f" "$f"
-    done
+  # one source for every file: the first checkout (main first) that holds baton's setup, wherever init ran
+  src=$(git worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r d; do
+    grep -qsE 'baton-no-push|baton:start' "$d/AGENTS.md" "$d/lefthook-local.yml" "$d/lefthook.yml" && { printf '%s' "$d"; break; }
+  done)
+  [ -n "$src" ] || exit 0
+  for f in <excluded kit files, space separated>; do
+    # -L: never write through a dangling symlink the branch tracks
+    [ -e "$f" ] || [ -L "$f" ] || [ ! -f "$src/$f" ] || ! git -C "$src" check-ignore -q "$f" || cp "$src/$f" "$f"
   done
 )
 # baton:end

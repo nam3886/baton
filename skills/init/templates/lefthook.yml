@@ -8,6 +8,7 @@ pre-push:
   commands:
     baton-no-push-main:
       use_stdin: true
+      # a branch name containing ' is written '\'' inside the single quotes
       # git feeds "<local ref> <local sha> <remote ref> <remote sha>" per pushed ref: check the target, not HEAD
       run: while read -r _ _ r _; do [ "$r" != 'refs/heads/<integration-branch>' ] || { echo "baton - push a branch and open a PR instead of pushing <integration-branch>"; exit 1; }; done
     baton-checks:
