@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.9](https://github.com/nam3886/baton/compare/v0.3.8...v0.3.9) (2026-12-18)
+
+
+### Bug Fixes
+
+* **init:** teach three self-hosted runner lessons in the GitHub CI guidance ([#25](https://github.com/nam3886/baton/issues/25)) ([0d174b0](https://github.com/nam3886/baton/commit/0d174b0cc4d48faaa87dd3bc9c96f16d298abba6))
+
 ## [0.3.8](https://github.com/nam3886/baton/compare/v0.3.7...v0.3.8) (2026-12-18)
 
 
