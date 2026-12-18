@@ -22,7 +22,7 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
 - Every later call pins the target: `gh pr ready N -R <target-repo>`, `gh pr comment N -R <target-repo> -b "..."`, `gh pr checks N -R <target-repo>`, `gh pr merge N -R <target-repo> ...`, `gh pr revert N -R <target-repo>`. `gh api` has no `-R`: put the repo in the path (`repos/<o>/<r>/...`; Enterprise: `--hostname <host>`). PR repo and issues hub are different repos: issue commands take `-R <hub>`, PR commands `-R <target-repo>`. A bare number in a fork checkout may be another repo's PR.
 - Before merging, re-read `gh pr view N -R <target-repo> --json url,baseRefName,headRefOid,isDraft,state` (gh has no `baseRepository` field): `url` must start with the recorded target repo, `baseRefName` equal the recorded base, `headRefOid` the sha you checked, `state` OPEN. Same facts via API: `gh api repos/<o>/<r>/pulls/N --jq '[.base.repo.full_name,.base.ref,.head.sha]'`.
 - Checks at a sha: required names come from the ruleset (`gh api repos/<o>/<r>/rules/branches/<branch>`, `required_status_checks`, field `integration_id`) and classic
-  protection (`gh api repos/<o>/<r>/branches/<branch>/protection/required_status_checks`, `checks[].app_id`; "Branch not protected" = none), else the workflow's job
+  protection (`gh api repos/<o>/<r>/branches/<branch>/protection/required_status_checks`, `checks[].app_id`; "Branch not protected" = none; on either call, 403 `Upgrade to GitHub Pro or make this repository public` = the plan has none, so none; any other error is not "none"), else the workflow's job
   names. baton passes a required name only when **every** result with that name on the head sha passes, whatever its
   source: collect all `commits/<sha>/check-runs` entries (`name`, `status`, `conclusion`, `app.id`; paginate) and all
   `commits/<sha>/status` `statuses[]` entries (`context`, `state`; the top-level `state` reads `pending` when there are none, ignore it). For each
@@ -31,13 +31,16 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
   result from an app other than the rule's `integration_id`/`app_id` does not count. Also read `gh pr view N -R <target-repo> --json mergeStateStatus`: anything but `CLEAN` is not ready (`BLOCKED`, `BEHIND`, `DIRTY`, `UNKNOWN`), except `HAS_HOOKS` (ready) and `UNSTABLE` (a non-required result is red: ready only when the required set was read and passes above, else ask); this is GitHub's own verdict, including the test merge commit, which results on the head sha do not show. Required set, source or verdict cannot be determined → stop and ask.
 - Merge: `gh pr merge N -R <target-repo> --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: `gh pr merge N -R <target-repo> --auto --match-head-commit <sha>` (no method) and confirm it landed. Turn on
   "Automatically delete head branches" in repo settings if you own it; else `git push <push-remote> --delete <branch>` (a fork's own remote, not upstream).
-- Wait for checks (`work` step 9): `gh pr checks N -R <target-repo> --watch --fail-fast`, one command per PR. `no checks
-  reported` right after a push: none has registered yet, so run `sleep 30` then the same command once more. Do not use
+- Wait for checks (`work` step 9): `gh pr checks N -R <target-repo> --watch` (no `--fail-fast`: an optional red job would end the
+  wait while required ones still run), one command per PR. `no checks reported` right after a push: none has registered
+  yet, so run `sleep 30` then the same command once more (that one retry is not polling); still none → CI did not start,
+  find out why. Do not use
   `--auto` for this: private repos on GitHub Free lack it, and it stays armed when a writer pushes again, so a head
   whose evidence nobody read can merge.
-- Red integration branch: `gh run list -R <target-repo> --branch <integration-branch> --event push -L 30 --json workflowName,conclusion,headSha`.
-  Per workflow take the newest run with a verdict (skip running, `cancelled`, `skipped`); any not `success` → red. A
-  known flake: `gh run rerun <id> --failed` and wait for it.
+- Red integration branch: for each workflow that runs on pushes to it, `gh run list -R <target-repo> --workflow <file> --branch
+  <integration-branch> --event push -L 10 --json databaseId,conclusion,headSha`. Take the newest run with a verdict (skip
+  running, `cancelled`, `skipped`); any not `success` → red. Green again = a `success` run on the commit that fixed it or
+  later (`gh run watch <id> -R <target-repo>`), not an older one. A known flake: `gh run rerun <id> -R <target-repo> --failed`, then watch it.
 - Revert: `gh pr revert N -R <target-repo>`.
 - Fork without write access: push to your fork remote, `gh pr create --repo <upstream> --base <integration-branch> --head <you>:<branch>`; the base is `<target-remote>/<integration-branch>` (`upstream`).
 - Evidence: test output and a text summary go in the PR body; images and video are CI artifacts (link them; they are

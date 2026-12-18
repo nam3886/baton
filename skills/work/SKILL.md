@@ -87,7 +87,7 @@ AGENTS.md.
    per PR that exits when its checks finish (platform reference), in the background if the tool wakes you on exit, else
    in the foreground once nothing else is left. When it exits, run this gate; its exit code is not the gate.
    **Red integration branch** (platform reference): merge nothing but its fix (a revert or a fix PR, through this gate),
-   tell the user, resume once it is green. Check this before every merge.
+   tell the user, resume once a run on the fixed tip is green. Check this before every merge.
    On the remote head sha: every required check passed at that sha (missing, pending or skipped is
    not a pass; CI that never runs on PRs counts as no CI: run the full suite here); evidence is attached, readable
    by the reviewer and produced at this head sha (CI artifacts are named with it); for high risk, `Review ... PASS` names this sha and the approval above holds for it (a new push voids both). The base
@@ -106,7 +106,8 @@ AGENTS.md.
 - Tasks that edit the same shared registry (module list, route or screen table): chain them or batch them into one PR;
   do not run them side by side. A registry that keeps conflicting: propose one entry per line or one file per module.
 - Conflict with the integration branch: rebase the task branch. Never hand-merge a lockfile or generated file: take
-  the base's copy and regenerate it with its tool. Push with `--force-with-lease`; the new head needs checks, evidence
+  the base's copy and regenerate it with its tool, then redo the task's own dependency change and check its versions.
+  Push with `--force-with-lease --force-if-includes`; the new head needs checks, evidence
   and (high risk) review and approval again.
 
 ## When stuck
@@ -134,7 +135,7 @@ and say why on the issue. Light tier for counting, reading logs, sorting issues.
 ## Saving tokens
 
 Machines check what machines can (lint, types, architecture rules, tests). Risk is decided from the diff. Read logs with tail/grep.
-Workers and subagents return summaries. No polling loops, sleeps or `tail -f` in a session: wait for the completion
+Workers and subagents return summaries. No polling loops, sleeps (beyond a platform reference's one retry) or `tail -f` in a session: wait for the completion
 notice (or the process exit). Keep AGENTS.md short and stable.
 
 ## Report (when asked)
