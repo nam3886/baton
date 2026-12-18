@@ -63,7 +63,7 @@ writes nothing under `~/.config`, `~/.claude` or `~/.codex`.
 
 - **Language**: `init` proposes the language you are typing in; change it in the preview, or edit the `Language:` line
   later. Every skill replies in it (update and remove read it from the same block).
-- **Providers**: init lists the agents it found (on PATH, plus those your runner reports); add or remove entries in the preview. `Providers: claude, codex` (first = preferred writer, next = fallback and reviewer). Out of a plan?
+- **Providers**: inside Orca init lists the agents Orca reports, elsewhere those on PATH; add or remove entries in the preview. `Providers: claude, codex` (first = preferred writer, next = fallback and reviewer). Out of a plan?
   Remove it from that line.
 - **Several `gh` accounts**: baton never runs `gh auth switch`. It picks the account that fits the repo owner and sets
   `GH_TOKEN=$(gh auth token -u <owner>)` per command, so your active account stays as it is. The account is recorded
