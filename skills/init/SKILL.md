@@ -76,7 +76,7 @@ Read, do not guess. Note each finding for the preview.
   or command) goes by its current full name, not as the remote URL, old docs or a label spell it: a renamed or
   transferred repo redirects, so the stale name seems to work. Ask the platform for each: `gh api repos/<o>/<r> -q
   .full_name` (Enterprise: `--hostname`); GitLab: `glab api projects/<url-encoded path>` → `path_with_namespace`.
-  Different → record the new name, show `old → new` in the preview and suggest `git remote set-url` (the user runs
+  Different → record the new name, show `old → new` in the preview only (leave that line out of the PR body) and suggest `git remote set-url` (the user runs
   it). Lookup fails → keep it, marked `(unverified)`. Local or unknown host: as is. A hub label may still carry the
   old name: use the label that exists.
 - **Write access**: can the user push branches here? (`gh repo view --json viewerPermission`.) A fork without write
@@ -86,11 +86,13 @@ Read, do not guess. Note each finding for the preview.
   default **local-only** (nothing committed, nothing in the pipeline changed).
 - **Direct pushes to the integration branch**: the push block of step 4 refuses them, so a release or deploy that
   relies on one stops working. Search the tracked files that run or prescribe a push: scripts in any language, task
-  runners, package scripts, release-tool configs, CI jobs, docs. Counts: a push naming the integration branch
-  (`git push <remote> <branch>`, `HEAD:<branch>`, also alongside tags); a bare `git push` or `--follow-tags` in a flow
-  run on that branch; an API or library call, or a release tool's setting or default, that commits and pushes to it.
-  Does not count: pushing only a tag (`git push <remote> <tag>`, `--tags`) or another branch. Read what each line does,
-  do not match text alone. Note `file:line`, the command and where it runs (a person's machine: the hook refuses it;
+  runners, package scripts, release-tool configs, CI jobs, docs. Counts: any push whose destination includes the
+  integration branch, as the hook judges it: named (`git push <remote> <branch>`, `HEAD:<branch>`, also alongside
+  tags); `--all` or `--mirror` from any branch; a push with no refspec (bare, `--follow-tags`) that the repo's push
+  config or the branch it runs on sends there; an API or library call, or a release tool's setting or default, that
+  commits and pushes to it. Does not count: pushing only tags (`git push <remote> <tag>`, `--tags`) or only other
+  branches. Read what each line does, do not match text alone.
+  Note `file:line`, the command and where it runs (a person's machine: the hook refuses it;
   CI: the hook usually does not run there, but the rule and branch protection still apply).
   **Fix to propose**, as exact before → after lines: the version bump (changelog, generated files) lands through a PR
   like any change; after it merges, the script fetches and pushes **only the tag**, created on the merged commit of the

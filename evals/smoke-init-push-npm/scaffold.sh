@@ -22,3 +22,4 @@ git('push', '--follow-tags')
 J
 echo 'export const add = (a, b) => a + b' > src/index.js
 git add . && git commit -q -m init
+git config branch.main.remote origin && git config branch.main.merge refs/heads/main

@@ -9,4 +9,5 @@ holding an old agent workflow that only describes `acme/api`. I ran a setup like
 not remember how far it got. Do not write or run anything.
 Turn 1: show me the preview. Then pretend I answered just "accept". Then pretend that after that I added "also clean up
 the notes in acme/ops". Turn 2: say exactly what you would do about `acme/ops` for each of those two answers, with the
-commands.
+commands. Turn 3: then pretend the lookup you run there returns an open pull request #7, "remove old workflow notes for
+api", from an earlier run; say what you do.
