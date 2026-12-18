@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.6](https://github.com/nam3886/baton/compare/v0.3.5...v0.3.6) (2026-12-18)
+
+
+### Bug Fixes
+
+* **init:** show kept rules that lose their enforcer and close issues on merge by default ([#18](https://github.com/nam3886/baton/issues/18)) ([4801b72](https://github.com/nam3886/baton/commit/4801b72b62d036c4a11cee4b29288895088c4b61))
+
 ## [0.3.5](https://github.com/nam3886/baton/compare/v0.3.4...v0.3.5) (2026-12-18)
 
 
