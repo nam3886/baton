@@ -7,6 +7,10 @@ Check once: `glab auth status`. Missing → `local.md` for issues.
 - MR: `glab mr create -y --draft --repo <target-project> --head <fork-project> --source-branch <branch> --target-branch <integration-branch> -t "<PR title, work step 7>" -d "<body>" --remove-source-branch` (`--head` only for a fork; same project: omit it); ready: `glab mr update N -R <target-project> --ready` (or remove "Draft:" from the title).
 - Checks: read the MR's own pipeline, not the branch's: `glab api projects/<id>/merge_requests/N` (`<id>` = the target project id or its URL-encoded path, never the fork) → `target_project_id` and `target_branch` must be the recorded target; `head_pipeline` must have
   `sha` equal to the sha you merge and `status: success` (pending, running or a different sha → stop).
+- Wait for the pipeline (`work` step 9): `glab ci status --live --branch <source-branch> -R <target-project>` (a fork: the
+  project the pipeline runs in), one command per MR; then make the check above.
+- Red integration branch: `glab ci list --ref <integration-branch> -R <target-project>`; the newest finished pipeline
+  that is not canceled or skipped did not succeed → red.
 - Merge only after that: `glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false` (glab defaults to merge-when-pipeline-succeeds
   while a pipeline runs; the explicit flag plus the check above replaces it). Re-read the MR's target branch first.
   GitLab Free can require "Pipelines must succeed" in project settings: turn it on if you own the project.
