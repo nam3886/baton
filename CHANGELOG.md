@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.5](https://github.com/nam3886/baton/compare/v0.3.4...v0.3.5) (2026-12-18)
+
+
+### Bug Fixes
+
+* **init:** catch direct integration pushes, reuse open baton PRs, record canonical repo names ([#16](https://github.com/nam3886/baton/issues/16)) ([c654d3b](https://github.com/nam3886/baton/commit/c654d3bb35e78ac55882a5d02b0c19f7c7a21d94))
+
 ## [0.3.4](https://github.com/nam3886/baton/compare/v0.3.3...v0.3.4) (2026-12-17)
 
 
