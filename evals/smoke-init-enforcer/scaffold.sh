@@ -70,3 +70,5 @@ echo "stub gh: not available" >&2; exit 1
 G
 chmod +x .stub/bin/gh
 git add AGENTS.md CHANGELOG.md package.json tools .github && git commit -q -m "chore: init"
+git tag v1.4.0
+git commit -q --allow-empty -m "docs: note"

@@ -144,8 +144,8 @@ Read, do not guess. Note each finding for the preview.
   "remembering", unless the rule already gives that step to them. Rules an agent obeys just by reading them (style,
   "never edit vendored code") need none. Nothing does it → `kept rule has no enforcer` in the preview, with what did
   it before and a proposal: the standard way of the platform or of baton, which changes the rule (e.g. "issues close
-  at release, never `Closes`" whose closing script goes → `Closes #N`, the issue closes on merge: by the
-  platform keyword, or by `baton:work` where there is none), or the
+  at release, never `Closes`" whose closing script goes → close on merge: `Closes #N`, or
+  `baton:work` closes it where no keyword does, as with git-bug), or the
   missing step added to a named script or CI job, which keeps it. The user decides.
 - **Open baton PRs**: for this repo and each other repo a PR could go to, follow `../work/references/baton-prs.md`;
   an earlier run may already have opened the one you are about to plan.
