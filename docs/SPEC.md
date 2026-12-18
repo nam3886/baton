@@ -141,7 +141,7 @@ Init asks nothing else: anything unsure is an `(unverified)` proposal in the pre
 | Company or shared repo | local-only, no CI files, no pipeline change, labels only with rights |
 | One provider | review by a fresh session with another model |
 | Several `gh` accounts | token per command, no switch |
-| Issues in another repo | hub repo and label; PR body `Refs owner/hub#N` |
+| Issues in another repo | hub repo and label; PR body `Closes owner/hub#N`, or `Refs` when something else closes it |
 | CI present / absent | sections 2 and 3 |
 | Private / public repo | section 3 |
 | Monorepo | one root AGENTS.md, per-package commands |

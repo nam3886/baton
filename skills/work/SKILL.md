@@ -32,8 +32,8 @@ agent's verdict is evidence for that person, not proof: agents sharing one accou
 ## Issue closing
 
 Default: an issue closes when its change lands. The platform keyword (`Closes #N`) does it for a sole default-branch
-PR. Where baton does not rely on the keyword (local git-bug, several PRs, a hub issue, or auto-close turned off in the
-project settings), the PR says `Refs #N` and you close the issue at clean up. A project with its own closing pattern:
+PR, qualified for a hub issue (`Closes <hub>#N`; check it closed at clean up). Where no keyword will (local git-bug,
+several PRs, or auto-close turned off in the project settings), the PR says `Refs #N` and you close the issue at clean up. A project with its own closing pattern:
 write the closing line so that it matches. Something else (at release, after QA, by hand) applies only when
 AGENTS.md records it (`Issue closing` or a rule) with a mechanism that is really there: a named person, or a script or
 job that closes issues and that something still runs. Then the PR says `Refs #N`, no commit message or PR title carries
@@ -68,7 +68,7 @@ AGENTS.md.
    look at it yourself only when it fails. Upload as the platform reference says; never real user data.
 7. **PR.** Title per the `PR title` part of AGENTS.md `Commits` (`same` = the commit format; `free form` or no `Commits` line: one clear line in English, `<type>: ...` by default); body from the PR template: `Closes #<issue>` when the keyword is what closes it (see Issue closing), this PR is the issue's only one and targets the default branch (closing keywords do nothing
    elsewhere), else `Refs #<issue>`
-   (hub issues: `Refs <hub>#<issue>`), `Written by: <provider>`, evidence, risk. Draft until the local checks pass.
+   (hub issues: `<hub>#<issue>` with either word), `Written by: <provider>`, evidence, risk. Draft until the local checks pass.
 8. **Review and approval, only for high risk**: decided from the final diff against the globs in AGENTS.md, not from a
    label set earlier:
    - Review by a different provider from the writer when one is available (`provider/` and `runner/`), else a fresh
