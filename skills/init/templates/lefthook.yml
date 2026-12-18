@@ -1,6 +1,9 @@
 # baton: block direct pushes to the integration branch and run fast checks before every push.
 # Local-only mode: this file is lefthook-local.yml (or lefthook.yml) listed in .git/info/exclude.
 # The push block is one line of POSIX sh; lefthook runs it with the sh that Git for Windows ships, so no extra script file.
+# Local-only mode: keep the next line, so a worktree where lefthook cannot be found refuses the push instead of
+# skipping the block. Committed mode: delete it.
+assert_lefthook_installed: true
 pre-push:
   commands:
     baton-no-push-main:

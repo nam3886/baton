@@ -51,8 +51,9 @@ AGENTS.md.
    issue as soon as they exist; use full URLs.
 3. **Branch and worktree.** `<type>/<issue>-<slug>` (type: feat, fix, refactor, docs, test, chore), one worktree per
    task, never the user's checkout. Create and remove it as `runner/orca.md` says when `orca worktree current` works or `orca agent installed --worktree current --json` succeeds
-   (Orca tracks it), else `runner/terminal.md` (git). In local-only mode copy the kit files listed in AGENTS.md from the main checkout into the new worktree
-   (they are not tracked; check source and destination first: never copy a tracked or dirty file or over an existing one, and check the staged diff holds only the task's files).
+   (Orca tracks it), else `runner/terminal.md` (git). In local-only mode every worktree you create or use (a reused or host-made one too) needs the kit files listed in
+   AGENTS.md: the `post-checkout` hook copies them into new ones; check they are there and copy any missing from the main
+   checkout (they are not tracked; check source and destination first: never copy a tracked or dirty file or over an existing one, and check the staged diff holds only the task's files).
 4. **Do it.** Small and certain: do it yourself or with a subagent. Long, needs another provider or another machine:
    a worker (see `runner/`). Brief = issue link, done-when, risk, evidence to deliver, "edit in the worktree; do not push, open
    or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the checks; Gemini and

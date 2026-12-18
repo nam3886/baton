@@ -151,6 +151,8 @@ Read, do not guess. Note each finding for the preview.
   an earlier run may already have opened the one you are about to plan.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
   typing, proposed in the preview (no separate question). `Providers` = the list from step 0.
+- **Existing hooks**: `git config --get core.hooksPath`; the files in `git rev-parse --git-path hooks` (not
+  `*.sample`), what each does; hook-manager configs (lefthook, Husky, pre-commit) and the hook names they define.
 - **Kit files already there**: for each file init would write (AGENTS.md, CLAUDE.md, GEMINI.md, lefthook), is it
   tracked (`git ls-files`), dirty (`git status --porcelain`), or absent? `.git/info/exclude` hides only untracked files.
   Record `created` or `edited` per file.
@@ -195,6 +197,9 @@ Baton for <repo>
   Approval       only high risk; others are ready on green + evidence (`Merge` says who merges)
   Files          AGENTS.md (+ CLAUDE.md, + GEMINI.md), lefthook.yml|lefthook-local.yml[, CI, PR template], each created|edited
                  (a tracked or dirty file cannot be hidden: committed mode, or leave that file out)
+  Hooks          <each existing hook or hook setting>: kept as is | <exact change> ← <why> ; new: <hooks baton adds>
+  Worktrees      local-only: .git/hooks/post-checkout copies the kit files into every new worktree | not automatic: <why>
+  Other changes  <tool installed, labels created, any config or setting written: what ← why> | none
   Direct pushes  <file:line `command`> → refused by the push block; proposed: <before → after> | none found
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
   No enforcer    kept rule has no enforcer: "<rule>" (was <file:line>) → proposed: <standard way | step to add, where>
@@ -209,6 +214,12 @@ as done by hand and by whom. A change to a tracked file follows the same asking 
 `Direct pushes`: accept covers the proposed change in committed mode (it goes in the init PR); in local-only mode the
 file is tracked, so ask for it separately (its own PR from a worktree). Declined → change nothing there, install the
 push block all the same, and say in the report and in AGENTS.md `Release` that `<file>` will be refused until changed.
+
+**The accepted preview is the whole change list.** Anything written, installed, created or run that alters the repo,
+its git directory, a setting or the platform is on it. Changing, replacing, renaming, disabling or removing an existing
+hook, config or setting is its own line with the reason; no line → do not do it. Something found necessary after the
+accept → show the changed preview and wait again, or leave it and report it as a suggestion. Nothing is ever reported
+as done "outside the preview".
 
 **After an edit, redo what it invalidates before writing.** Show the preview again with the recomputed lines; do not
 write from the first computation. In particular, an edit that changes the CI jobs, their OS or runner, the triggers
@@ -246,13 +257,20 @@ in the user's checkout.
    that line added. **GEMINI.md** when gemini or agy is a provider: the line `@AGENTS.md` plus the line "for tasks that change this repo, read the installed baton plugin's `skills/work/SKILL.md`"; record both as created or added in Kit files. Both follow the tracked-file rule above: in local-only mode a tracked
    CLAUDE.md or GEMINI.md is not edited.
 3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run only the fast checks on
-   pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install` (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
+   pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install pre-push` (only that hook: a bare `lefthook install` renames any
+   existing hook whose name a lefthook config defines; never `--force` or `--reset-hooks-path`, which disable hooks) (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
    lefthook`, `go install` or the release binary if missing). An existing hook system stays and is extended through its own config:
    lefthook already installed → add the `baton-*` commands to its config (or `lefthook-local.yml`); another manager
    (`core.hooksPath` such as Husky, pre-commit) → say so in the preview and add the baton commands through that
    manager in committed mode only, wrapped in `# baton:start`..`# baton:end` comment lines (a `baton-` command name where the manager names tasks) so update and remove find them (a tracked hook file is not edited in local-only mode); a plain `.git/hooks/pre-push`
    → leave it and tell the user, no hook is installed. Never insert text into a hook script that may `exit` or read stdin. If `lefthook install` creates an empty `lefthook.yml`
    in local-only mode, exclude it too.
+   **Local-only, worktrees**: a new worktree has none of the excluded files, so agents there see no rules and lefthook,
+   with no config, lets every push through. Write `templates/post-checkout`, its list filled with the excluded kit
+   files, to `.git/hooks/post-checkout` and make it executable (`chmod +x`): git runs it on `git worktree add`, whoever
+   calls it. A shell-script `post-checkout` already there: insert the `# baton:start`..`# baton:end` block right after
+   its first line (a preview line). `core.hooksPath` set, or that slot is a hook manager's or not a shell script →
+   change nothing, preview says `not automatic` (`baton:work` still copies for its own worktrees). Record it in Kit files.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
    `templates/ci-gitlab.yml`, adjusted to the detected commands and runner; `templates/pull_request_template.md`.
 5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode).
@@ -260,13 +278,17 @@ in the user's checkout.
    another repo: only if the user asked for that cleanup; then `../work/references/baton-prs.md` first, and open a PR
    there only if none exists (cannot → list the files for the user). Apply an accepted direct-push fix and write the
    new release steps in AGENTS.md `Release`.
-7. **Try it**: run the fast check commands once and time them (over about 2 minutes → trim them). Test the push
+7. **Try it**: in local-only mode with the worktree hook, `git worktree add --detach <temp path>`, check the kit
+   files are there, `git worktree remove <temp path>`. Then run the fast check commands once and time them (over about 2 minutes → trim them). Test the push
    block with `git push --dry-run origin HEAD:refs/heads/<integration branch>` (the hook must refuse it); if that is
    not safe here, say it was not tested. Lefthook skips every pre-push command in a repo with no tracked files: say so,
    and prefer a platform branch protection for the integration branch where the plan allows it. `lefthook run pre-push` runs only the checks, not the push block. Report what passed.
 8. **Commit** (committed mode): in that worktree, one commit `set up baton` in the `Commits` format (default `chore: set up baton`; hooks run, no `--no-verify`), push
    `chore/baton-init`, a PR with the preview as its body (`../work/references/baton-prs.md`: reuse an open one). Check the staged diff first: only baton's files and the changes accepted in the preview. Never push the integration branch. Then remove the worktree
    (the branch lives on the PR).
+
+Before reporting, compare the hooks folder, `git config --local --list` and `git status --porcelain --ignored` with
+what you saw before writing: a difference the preview does not list is undone.
 
 Report in at most 8 lines: mode, files written, files removed, checks result, PR link (if any), and what the user
 must still do (install a tool, enable CI, approve the PR).

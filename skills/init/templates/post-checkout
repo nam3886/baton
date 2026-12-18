@@ -1,0 +1,10 @@
+#!/bin/sh
+# baton:start - local-only mode: a new worktree lacks the untracked kit files; copy them from the main checkout
+(
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+  main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+  for f in <excluded kit files, space separated>; do
+    [ -e "$f" ] || [ ! -f "$main/$f" ] || ! git -C "$main" check-ignore -q "$f" || cp "$main/$f" "$f"
+  done
+)
+# baton:end
