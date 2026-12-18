@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.10](https://github.com/nam3886/baton/compare/v0.3.9...v0.3.10) (2026-12-18)
+
+
+### Bug Fixes
+
+* **work:** handle many parallel PRs (wait-then-merge, red main, conflicts, worker briefs) ([#28](https://github.com/nam3886/baton/issues/28)) ([3aa12a0](https://github.com/nam3886/baton/commit/3aa12a0e13eede61fee83d3be5d5771363339497))
+
 ## [0.3.9](https://github.com/nam3886/baton/compare/v0.3.8...v0.3.9) (2026-12-18)
 
 
