@@ -68,14 +68,36 @@ Read, do not guess. Note each finding for the preview.
   logged in (`gh auth status`, `glab auth status`); missing → local mode for issues, say so. Several `gh` accounts:
   pick the account first (as `github.md` says), then run `gh repo view`; never `gh auth switch`.
 - **Where issues live**: `gh repo view --json hasIssuesEnabled`. Disabled, or the docs / `.github/ISSUE_TEMPLATE/config.yml`
-  / old AGENTS.md point to another repo, or a hub repo of the owner has a `repo:<this repo>` label → issues are
-  kept in that hub (note `owner/hub` and the label). Issues off and no hub found → ask in question 2, do not turn
+  / old AGENTS.md point to another repo, or a hub repo of the owner has a label naming this repo (e.g.
+  `repo:<this repo>`) → issues are kept in that hub (note `owner/hub` and the label as the hub spells it; a hub without
+  one needs no label). Issues off and no hub found → ask in question 2, do not turn
   Issues on. A same-named label in a repo is a hint, not proof it is the hub: show it in the preview.
+- **Canonical names**: every repo init records or writes (this one, hub, upstream, other repos; in any file, PR body
+  or command) goes by its current full name, not as the remote URL, old docs or a label spell it: a renamed or
+  transferred repo redirects, so the stale name seems to work. Ask the platform for each: `gh api repos/<o>/<r> -q
+  .full_name` (Enterprise: `--hostname`); GitLab: `glab api projects/<url-encoded path>` → `path_with_namespace`.
+  Different → record the new name, show `old → new` in the preview and suggest `git remote set-url` (the user runs
+  it). Lookup fails → keep it, marked `(unverified)`. Local or unknown host: as is. A hub label may still carry the
+  old name: use the label that exists.
 - **Write access**: can the user push branches here? (`gh repo view --json viewerPermission`.) A fork without write
   access → PRs go from the fork. Note it.
 - **Ownership**: the user's own repo, or a company/shared repo? Signals: owner is an org the user does not own,
   CODEOWNERS, protected pipelines, other active committers (`git shortlog -sn --since=90.days`). Shared or company →
   default **local-only** (nothing committed, nothing in the pipeline changed).
+- **Direct pushes to the integration branch**: the push block of step 4 refuses them, so a release or deploy that
+  relies on one stops working. Search the tracked files that run or prescribe a push: scripts in any language, task
+  runners, package scripts, release-tool configs, CI jobs, docs. Counts: a push naming the integration branch
+  (`git push <remote> <branch>`, `HEAD:<branch>`, also alongside tags); a bare `git push` or `--follow-tags` in a flow
+  run on that branch; an API or library call, or a release tool's setting or default, that commits and pushes to it.
+  Does not count: pushing only a tag (`git push <remote> <tag>`, `--tags`) or another branch. Read what each line does,
+  do not match text alone. Note `file:line`, the command and where it runs (a person's machine: the hook refuses it;
+  CI: the hook usually does not run there, but the rule and branch protection still apply).
+  **Fix to propose**, as exact before → after lines: the version bump (changelog, generated files) lands through a PR
+  like any change; after it merges, the script fetches and pushes **only the tag**, created on the merged commit of the
+  integration branch. A release tool with its own PR mode: use that. A push that is not a release: push a branch, open
+  a PR. The same branch name pushed to another remote (a deploy) is refused too: show it, the owner picks how it
+  deploys instead (from CI or a tag). **Never** propose a hook exception: no skip variable, no remote or branch
+  carve-out, no bypass. Company or shared pipeline: report it, do not change it.
 - **App type → evidence**: read the code, then pick one file from `references/evidence/`: web (also browser
   extensions, Electron) · desktop · mobile · game · logs (CLI, API, library) · manual (hardware, non-code repos).
 - **Tests and checks**: the commands that exist (package scripts, Makefile, pyproject, go test, cargo test...),
@@ -108,6 +130,10 @@ Read, do not guess. Note each finding for the preview.
   `.cursorrules`, `.github/copilot-instructions.md`, custom lead/review scripts, handoff files, home-made subagent
   definitions in `.claude/agents/`, notes in another repo that only describe this one. List each with what you will
   keep (move its repo-specific facts: test commands, risky areas, machines, release, commit convention, rules) and what you will delete.
+  Notes in **another repo** get their own preview line, not `Old to remove`: they are left alone unless the user asks
+  for that cleanup in so many words.
+- **Open baton PRs**: for this repo and each other repo a PR could go to, follow `../work/references/baton-prs.md`;
+  an earlier run may already have opened the one you are about to plan.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
   typing, proposed in the preview (no separate question). `Providers` = the list from step 0.
 - **Kit files already there**: for each file init would write (AGENTS.md, CLAUDE.md, GEMINI.md, lefthook), is it
@@ -154,9 +180,17 @@ Baton for <repo>
   Approval       only high risk; others are ready on green + evidence (`Merge` says who merges)
   Files          AGENTS.md (+ CLAUDE.md, + GEMINI.md), lefthook.yml|lefthook-local.yml[, CI, PR template], each created|edited
                  (a tracked or dirty file cannot be hidden: committed mode, or leave that file out)
+  Direct pushes  <file:line `command`> → refused by the push block; proposed: <before → after> | none found
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
+  Other repos    <owner/name>: <files> → leave it (default) | open a cleanup PR: say "clean <owner/name>"
+  Open PRs       <URL of an open baton PR for the same purpose> → reused, no new one
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
+
+Leave out `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches another repo.
+`Direct pushes`: accept covers the proposed change in committed mode (it goes in the init PR); in local-only mode the
+file is tracked, so ask for it separately (its own PR from a worktree). Declined → change nothing there, install the
+push block all the same, and say in the report and in AGENTS.md `Release` that `<file>` will be refused until changed.
 
 **After an edit, redo what it invalidates before writing.** Show the preview again with the recomputed lines; do not
 write from the first computation. In particular, an edit that changes the CI jobs, their OS or runner, the triggers
@@ -203,13 +237,15 @@ in the user's checkout.
    `templates/ci-gitlab.yml`, adjusted to the detected commands and runner; `templates/pull_request_template.md`.
 5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode).
 6. **Old files**: delete only what the user accepted in the preview, after their facts are in AGENTS.md. Files in
-   another repo: open a PR there (or list them for the user if you cannot).
+   another repo: only if the user asked for that cleanup; then `../work/references/baton-prs.md` first, and open a PR
+   there only if none exists (cannot → list the files for the user). Apply an accepted direct-push fix and write the
+   new release steps in AGENTS.md `Release`.
 7. **Try it**: run the fast check commands once and time them (over about 2 minutes → trim them). Test the push
    block with `git push --dry-run origin HEAD:refs/heads/<integration branch>` (the hook must refuse it); if that is
    not safe here, say it was not tested. Lefthook skips every pre-push command in a repo with no tracked files: say so,
    and prefer a platform branch protection for the integration branch where the plan allows it. `lefthook run pre-push` runs only the checks, not the push block. Report what passed.
 8. **Commit** (committed mode): in that worktree, one commit `set up baton` in the `Commits` format (default `chore: set up baton`; hooks run, no `--no-verify`), push
-   `chore/baton-init`, a PR with the preview as its body. Check the staged diff first: only baton's files. Never push the integration branch. Then remove the worktree
+   `chore/baton-init`, a PR with the preview as its body (`../work/references/baton-prs.md`: reuse an open one). Check the staged diff first: only baton's files and the changes accepted in the preview. Never push the integration branch. Then remove the worktree
    (the branch lives on the PR).
 
 Report in at most 8 lines: mode, files written, files removed, checks result, PR link (if any), and what the user
