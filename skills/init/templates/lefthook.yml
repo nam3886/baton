@@ -15,4 +15,5 @@ pre-push:
       # fast only (lint, types, quick or changed-files tests; about 2 minutes at most). The full suite runs in CI.
       # No CI in this repo: the full suite is run on this machine before marking the PR ready, not here.
       # Never the repo's plain test command (pytest, npm test...): that is the full suite.
-      run: <fast check command, e.g. npm run lint && npm test -- --changedSince=origin/main>
+      # every command on the AGENTS.md "Fast" line, the type check included
+      run: <fast check command, e.g. npm run lint && npm run typecheck && npm test -- --changedSince=origin/main>

@@ -1,21 +1,28 @@
 # baton CI template for GitLab. init replaces the <...> parts with the repo's real commands.
-# MR pipelines and the integration branch only. A newer push cancels an MR's older pipeline; the integration branch
-# always finishes. Releases that run on tags need their own rule.
+# MR pipelines and the integration branch only. A newer push cancels the older run's interruptible jobs: on an MR all
+# of them, on the integration branch only the heavy suite (gate jobs finish for every commit). Releases that run on tags
+# need their own rule. Needs the project's "auto-cancel redundant pipelines" setting (on by default).
 workflow:
   auto_cancel:
     on_new_commit: interruptible
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "<integration-branch>"
-      auto_cancel:
-        on_new_commit: none
 
 default:
   # Tags of the project's own runners. Drop only if shared or untagged runners are known to take these jobs.
   tags: [<runner tags>]
   interruptible: true
 
+# Every gate job extends this: canceled by a newer push on an MR, never on the integration branch.
+.gate:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "<integration-branch>"
+      interruptible: false
+    - when: on_success
+
 test:
+  extends: .gate
   # No pull_policy here: with a pinned tag the runner decides (it can fall back to the local image).
   image: <toolchain image at a pinned version, never latest>
   timeout: <about twice the normal duration, e.g. 15 minutes>
@@ -43,6 +50,7 @@ test:
 # Jobs that start containers through the runner's docker.sock. The socket gives a job root on the runner host and reach
 # into other jobs: only on runners that run trusted projects' code.
 # integration:
+#   extends: .gate
 #   image: docker:<pinned CLI version no newer than the oldest daemon in the runner group supports>-cli
 #   timeout: 30 minutes
 #   variables:
@@ -56,13 +64,14 @@ test:
 #   after_script:
 #     - docker compose down -v --remove-orphans
 
-# Heavy suite (full end-to-end, soak), if the repo has one: after merge only, one run at a time, so the MR pipeline
-# stays under about 10 minutes.
+# Heavy suite (full end-to-end, soak), if the repo has one: after merge only, so the MR pipeline stays under about 10
+# minutes. Newest tip only, one run at a time: a newer merge cancels it. Merges faster than the suite → a pipeline
+# schedule instead (rule: $CI_PIPELINE_SOURCE == "schedule").
 # heavy:
 #   rules:
 #     - if: $CI_COMMIT_BRANCH == "<integration-branch>"
 #   resource_group: heavy-suite
-#   interruptible: false
+#   interruptible: true
 #   image: <toolchain image at a pinned version>
 #   timeout: <about twice the normal duration>
 #   script:

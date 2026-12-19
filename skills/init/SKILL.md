@@ -126,8 +126,9 @@ Read, do not guess. Note each finding for the preview.
   files; the clean, lockfile-respecting form; more than one → all, in order). Record it on the `Install` line: `work`
   runs it in every new worktree. Nothing to install → `none`.
 - **Heavy suite**: a full end-to-end, soak or load suite, or tests that alone push the PR pipeline past about 10
-  minutes (read recent run durations). It runs after merge on the integration branch, one run at a time (GitHub
-  `concurrency`, GitLab `resource_group`), not in the PR gate (DORA continuous integration; Google SWE book,
+  minutes (read recent run durations). It runs after merge on the integration branch for the newest tip only (GitHub:
+  its own workflow with `concurrency` `cancel-in-progress`; GitLab: only that job `interruptible`, `resource_group`),
+  not in the PR gate (DORA continuous integration; Google SWE book,
   postsubmit). Cannot tell → ask (question 2). Move nothing in an existing pipeline without its own yes.
 - **Flaky tests**: note how the test tool retries and skips. Propose retries on CI only, a logged and uploaded record
   of pass-on-retry, and a checked-in quarantine list where each entry links an issue (`../work/SKILL.md`, Tests).
@@ -230,7 +231,7 @@ Baton for <repo>
   Owner          <login whose official PR review approves high-risk changes; default the repo owner, an org needs a person>
   Merge          auto on green (+ approval if high risk) | you merge | owner approves each merge (CI not on PRs)   ← default: auto on your own repo, you merge on a shared one
   Install        <command run in every new worktree> | none
-  Test tiers     PR gate: <fast jobs> · after merge: <heavy suite, one at a time> | none · quarantine list: <path | none yet>
+  Test tiers     PR gate: <fast jobs> · after merge: <heavy suite, newest tip only> | none · quarantine list: <path | none yet>
   Settings       yours to change | org-managed: left as they are; labels yes | no
   Account        gh account <owner or the one with access> (token per command, active account untouched) | glab account <username> (+ GLAB_CONFIG_DIR if several)
   Language       <reply language>  ← what you are typing; change it here
@@ -307,7 +308,8 @@ in the user's checkout.
    that line added. **GEMINI.md** when gemini or agy is a provider: the line `@AGENTS.md` plus the line "for tasks that change this repo, read the installed baton plugin's `skills/work/SKILL.md`"; record both as created or added in Kit files. Both follow the tracked-file rule above: in local-only mode a tracked
    CLAUDE.md or GEMINI.md is not edited.
 3. **lefthook** from `templates/lefthook.yml`: block pushes to the integration branch, run only the fast checks on
-   pre-push (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install pre-push` (only that hook: a bare `lefthook install` renames any
+   pre-push: `baton-checks` runs every command on the AGENTS.md `Fast` line, the type check included when the repo has
+   one (a check only written down gets skipped) (the full suite goes to CI; with no CI it is run before a PR is ready, see `work`). Install with `lefthook install pre-push` (only that hook: a bare `lefthook install` renames any
    existing hook whose name a lefthook config defines; never `--force` or `--reset-hooks-path`, which disable hooks) (offer `npm i -D lefthook`, `brew install lefthook`, `scoop install
    lefthook`, `go install` or the release binary if missing). An existing hook system stays and is extended through its own config:
    lefthook already installed → add the `baton-*` commands to its config (or `lefthook-local.yml`); another manager

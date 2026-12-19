@@ -15,6 +15,8 @@ Reply in the `Language` of the baton block.
    plugin manifest (two folders up from this skill). List what changed between the repo's version and the kit's.
 3. Update only what baton owns:
    - the block between the markers (keep the repo's values: mode, branch, issues, evidence, high-risk globs, files);
+   - `baton-checks` must run every command on the AGENTS.md `Fast` line, type check included: a missing one is a preview
+     line;
    - lines in the lefthook file whose command name starts with `baton-`, and the lines between `# baton:start` and `# baton:end` in any existing hook file baton added them to;
    - template-derived files (CI, PR template): compare the repo's file with the new template; baton's own lines
      update, anything else that differs is the user's: show both and ask. Any CI change (permissions, cache, action
