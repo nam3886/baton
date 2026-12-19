@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.11](https://github.com/nam3886/baton/compare/v0.3.10...v0.3.11) (2026-12-19)
+
+
+### Bug Fixes
+
+* **work:** scan every diff, read high-risk paths closely, skim the rest ([#31](https://github.com/nam3886/baton/issues/31)) ([ffbe16a](https://github.com/nam3886/baton/commit/ffbe16aee071f8d139af7f95cd3ad8d2860f4494))
+
 ## [0.3.10](https://github.com/nam3886/baton/compare/v0.3.9...v0.3.10) (2026-12-18)
 
 
