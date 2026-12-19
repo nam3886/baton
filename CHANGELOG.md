@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.16](https://github.com/nam3886/baton/compare/v0.3.15...v0.3.16) (2026-12-19)
+
+
+### Bug Fixes
+
+* read GitLab red-main pipelines and jobs at 100 per page from the first page ([#41](https://github.com/nam3886/baton/issues/41)) ([e75b5de](https://github.com/nam3886/baton/commit/e75b5dedce92dfbd8c0287514697ae372bb2a916))
+
 ## [0.3.15](https://github.com/nam3886/baton/compare/v0.3.14...v0.3.15) (2026-12-19)
 
 
