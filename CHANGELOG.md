@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.12](https://github.com/nam3886/baton/compare/v0.3.11...v0.3.12) (2026-12-19)
+
+
+### Bug Fixes
+
+* **gitlab:** make init, work and the CI template work end to end on GitLab ([#33](https://github.com/nam3886/baton/issues/33)) ([69368b8](https://github.com/nam3886/baton/commit/69368b85d8b6ac7364c4fffa3b2597806fd43b04))
+
 ## [0.3.11](https://github.com/nam3886/baton/compare/v0.3.10...v0.3.11) (2026-12-19)
 
 
