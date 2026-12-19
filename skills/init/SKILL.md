@@ -322,7 +322,7 @@ in the user's checkout.
    its first line (a preview line). `core.hooksPath` set, or that slot is a hook manager's or not a shell script →
    change nothing, preview says `not automatic` (`baton:work` still copies for its own worktrees). Record it in Kit files.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
-   `templates/ci-gitlab.yml`, adjusted to the detected commands and runner (keep `permissions:`; `container:`/`services:` only on hosted Ubuntu or a
+   `templates/ci-gitlab.yml` (org-managed: no PR/MR template, whatever the yes covered), adjusted to the detected commands and runner (keep `permissions:`; `container:`/`services:` only on hosted Ubuntu or a
    self-hosted Linux runner with Docker, `runs-on` still by label); `templates/pull_request_template.md`.
 5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode or when
    org-managed without a yes for labels;

@@ -19,6 +19,9 @@ agent may not have it: `glab api user` shows the wrong account → prefix the co
   needed): the JSON has `iid` and `web_url` (`glab issue create` does not reliably print the URL).
 - Claim through the API (`glab issue update --assignee` can fail silently): `glab api -X PUT projects/<id>/issues/N
   -F 'assignee_ids=[<your id from glab api user>]' -f add_labels=in-progress`, then read back `assignees[].username`.
+  `assignee_ids` replaces the list, so reading back cannot show a race: claim only an issue with no assignee (or a
+  placeholder, below), then post a note `claim: <branch>` and read the notes: an older claim note posted since the
+  issue was last unassigned wins.
   An import placeholder account as assignee (issues and MRs moved from another platform) is not someone's claim:
   replace it.
 - Comment: `glab issue note N -m "..."`, `glab mr note create N -m "..."` (plain `glab mr note -m` is deprecated). Add `-R <target-project>` to every call after create.
@@ -67,8 +70,9 @@ MR (Ship step 1, push, new pipeline; for high risk, before asking for review and
 is: rebasing every open MR after each merge burns CI for results that go stale again. `merge_method` `rebase_merge`
 (semi-linear) or `ff` makes GitLab enforce this.
 
-**First true, second not true, AGENTS.md `Merge` says auto, and MRs have their own pipeline or `Merge` allows it (`work`
-step 9: CI only on branch pushes never auto-merges) → native auto-merge.** Arm it only when the MR has a
+**First true, second not true, AGENTS.md `Merge` says auto, MRs have their own pipeline (CI only on branch pushes never
+auto-merges, `work` step 9), and `merge_method` is `rebase_merge` or `ff` → native auto-merge.** With `merge`, another
+MR can land while this one waits, so the merged result was never tested: take the other path. Arm it only when the MR has a
 pipeline for this sha and everything in the merge gate except that pipeline's result already holds (recorded target
 project and branch; evidence attached; high risk: review and approval of this sha; integration branch not red). Then,
 with the repo's own squash choice (`squash_option` `always` → `true`, `never` → `false`):
@@ -88,12 +92,15 @@ glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succ
 - Still wait for the pipeline and confirm `state: merged` before clean up. GitLab does not watch the integration branch:
   one that turns red while the MR is armed does not stop the merge, so check it again after.
 
-**Otherwise** → never arm it (with no pipeline, or a skipped one, it would merge at once). Wait, pass the gate, then
+**Otherwise** → never arm it (with no pipeline, or a skipped one, it would merge at once). Wait, pass the gate (the
+diverged count again), then
 `glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false`. If you own the project and AGENTS.md `Platform
 settings` lets baton change them, propose turning "Pipelines must succeed" on (available on Free).
 
 After the merge, `git ls-remote --heads <remote> <branch>` must be empty. An MR imported from another platform may not
-remove its source branch: `git push <remote> --delete <branch>`.
+remove its source branch: delete it only if it is still at the merged head, `git push
+--force-with-lease=<branch>:<merged head sha> <source-remote> :<branch>` (refused → someone pushed or reused the
+branch: leave it and say so).
 
 Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.
 
@@ -110,10 +117,13 @@ mark them merged, and reverting one of them depends on a commit nothing referenc
    here was never reviewed.
 3. Push the branch and open one MR from it (never push the integration branch). Description: the included MRs with
    head sha and merge commit sha, and their `Closes #N` / `Refs #N` lines. One pipeline, the same gate.
-4. Red → a known flaky test is re-run once; else halve the batch (a new branch from the tip with each half) until the
-   bad MR is found. Comment on it, take it out, batch the rest.
+4. Red → a known flaky test is re-run once; else batch only the first half. Green → land it, then batch the rest on
+   the new tip (so MRs that fail only together still meet); red → halve again. The MR that is red alone on the tip is
+   the bad one: comment on it, take it out, batch the rest.
 5. Green → merge with `squash=false` and `--sha` / `sha`. Read back every included MR: `state: merged`; one that is not
-   gets a comment naming the batch MR, then close it. Delete the included source branches, check the issues closed.
+   gets a comment naming the batch MR, then close it, but only if its head is still the included sha (newer commits →
+   leave it open, comment, keep its branch). Delete included source branches with the lease above, check the issues
+   closed.
 6. Revert one change: `git revert -m 1 <its merge commit sha>` on a branch + MR.
 
 ## Evidence
@@ -129,8 +139,10 @@ printf 'Authorization: Bearer %s' "$TOKEN" | curl -sS --fail-with-body -H @- -F 
 ```
 
 Empty token (stored in the keyring): take it from `glab auth status --hostname <host> --show-token` into the variable.
-In a private or internal project, uploads show only to signed-in users with access: say so when someone outside must
-see the evidence, and do not make the project or the file public for it.
+In a private or internal project, uploaded images and video show only to signed-in users with access while the project
+setting "Require authentication to view media files" is on (`glab api projects/<id>` → `enforce_auth_checks_on_uploads`).
+Off → anyone with the URL sees them: upload nothing sensitive, and tell the user. Someone outside who must see the
+evidence: say they cannot; do not make the project or file public for it.
 
 Put the returned `markdown` in an MR comment with the sha it shows:
 `glab mr note create N -R <target-project> -m "Evidence @ <sha>: <markdown>"`.
@@ -139,7 +151,8 @@ Put the returned `markdown` in an MR comment with the sha it shows:
 
 Image pulls on your own runner are the runner's setting, not the CI file's (no `pull_policy: always` on jobs, with
 pinned tags): in its `config.toml`, `pull_policy = ["always", "if-not-present"]` with `allowed_pull_policies` listing
-both lets a job start from the local image during a registry outage.
+both lets a job start from the local image during a registry outage. Only on a runner whose projects trust each other: a
+cached private image is then usable by a job that could not pull it.
 
 Quota: gitlab.com shared runners spend monthly compute minutes; a project or group runner avoids it, and a self-managed
 host may have no shared runner at all. Online runners:

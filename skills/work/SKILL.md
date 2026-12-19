@@ -98,8 +98,8 @@ AGENTS.md.
 9. **Merge gate.** Do not leave a PR for the user's or a worker's next message: after its last push, start one wait
    per PR that exits when its checks finish (platform reference), in the background if the tool wakes you on exit, else
    in the foreground once nothing else is left. When it exits, run this gate; its exit code is not the gate.
-   **Red integration branch** (platform reference): merge nothing but its fix, and tell the user. **Revert first, fix
-   after**: revert the change that turned it red (through this gate), then redo it on a branch. Fix forward only when
+   **Red integration branch** (platform reference): merge nothing but its fix, and tell the user. First rule out a
+   known flaky test (below: re-run once). Otherwise **revert first, fix after**: revert the change that turned it red (through this gate), then redo it on a branch. Fix forward only when
    a revert cannot restore green (a one-way migration, or no merged change caused it). Resume once a run on the fixed
    tip is green. Check this before every merge.
    Red only from a test already known to be flaky, and the PR itself green: re-run that run once. Green → merging is
@@ -119,12 +119,13 @@ AGENTS.md.
    GitLab with "Pipelines must succeed": `platform/gitlab.md` arms native auto-merge once all of this gate but the
    pipeline holds, and says when to cancel it.
 10. **Clean up**, as soon as the merge is confirmed (landed, not only queued): remove the task's worktree first,
-    because shipped worktrees keep dependencies and build outputs that fill the disk. It cannot be removed yet (a
-    session runs in it, unpushed or uncommitted work) → delete only the directories the install and build commands
+    because shipped worktrees keep dependencies and build outputs that fill the disk. Something still runs in
+    it → touch nothing there until it is idle. Idle but not removable (unpushed or uncommitted work) → delete only the directories the install and build commands
     recreate, never env files, data or other untracked files, and say what is left. A worktree of an already merged
     PR found later is cleaned the same way. The task is done only when all are true: PR merged (a PR closed unmerged
     leaves the issue open); remote branch deleted; worktree removed; worker closed; where the integration branch runs
-    CI, the run covering the merged commit is green (wait for it like step 9; red → revert).
+    CI, the run on the merged commit, or a later one containing it (a waiting run may be replaced by a newer one), is
+    green (wait for it like step 9; red → revert).
     Delete nothing unpushed. Once every PR of the issue has landed, remove `in-progress` and, if issues close on merge, close it (yourself, in the hub repo if issues live there; a closing keyword in a sole default-branch PR does it for you); if another recorded mechanism closes it, leave it open and comment what will. With PRs still open, comment which landed and leave it open; left open with a comment if a PR closed unmerged. Token cost
     (optional): `ccusage session --json` filtered to the worktree path, posted as `Token: in/out/cache` on the PR.
 
