@@ -4,7 +4,7 @@ Outside Orca only; inside Orca use `orca.md`.
 
 1. `git worktree add ../<repo>.wt/<issue>-<slug> -b <branch> <base-ref>` (`<target-remote>/<integration-branch>`: `upstream` for a fork, else `origin`; the local branch when there is no remote); copy local-only kit files.
 2. In that folder, run the provider non-interactively and wait for it to exit. Workers get the narrowest grant: edit
-   files and run the repo's own checks; they never push, open PRs or call `gh`. You read the diff, run the checks
+   files and run the repo's own checks; they never push, open PRs or call `gh`. You check the diff (SKILL.md step 4), run the checks
    yourself, commit and publish.
    - Claude: `claude -p "<brief>" --model <model> --effort <effort> --permission-mode acceptEdits --allowedTools "Bash(git status *)" "Bash(git diff *)" "Bash(<test command> *)"`
    - Codex: `codex exec -m <model> -c model_reasoning_effort=<effort> -s workspace-write "<brief>"` (no network)
