@@ -55,3 +55,16 @@ test:
 #     - <tests>
 #   after_script:
 #     - docker compose down -v --remove-orphans
+
+# Heavy suite (full end-to-end, soak), if the repo has one: after merge only, one run at a time, so the MR pipeline
+# stays under about 10 minutes.
+# heavy:
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "<integration-branch>"
+#   resource_group: heavy-suite
+#   interruptible: false
+#   image: <toolchain image at a pinned version>
+#   timeout: <about twice the normal duration>
+#   script:
+#     - <install>
+#     - <heavy tests>

@@ -48,3 +48,15 @@ jobs:
       # - uses: actions/upload-artifact@v7
       #   if: always()
       #   with: { name: evidence-${{ github.event.pull_request.head.sha || github.sha }}, path: <evidence folder>, retention-days: 7 }
+
+  # Heavy suite (full end-to-end, soak), if the repo has one: after merge only, one run at a time, so the PR gate stays
+  # under about 10 minutes. A newer push replaces a waiting run, never the running one.
+  # heavy:
+  #   if: github.event_name == 'push'
+  #   runs-on: <ubuntu-latest | [self-hosted, <label>]>
+  #   timeout-minutes: <about twice the normal duration>
+  #   concurrency: { group: heavy-suite, cancel-in-progress: false }
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - <setup and install as above>
+  #     - run: <heavy tests>

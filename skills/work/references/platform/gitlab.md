@@ -58,12 +58,20 @@ agent may not have it: `glab api user` shows the wrong account → prefix the co
 ## Merge
 
 Read the project first: `glab api projects/<id>` → `only_allow_merge_if_pipeline_succeeds`,
-`allow_merge_on_skipped_pipeline`.
+`allow_merge_on_skipped_pipeline`, `merge_method`, `squash_option`.
 
-**First true, second not true, and AGENTS.md `Merge` says auto → native auto-merge.** Arm it only when the MR has a
+**Tested on the latest integration branch.** Without merge trains or merged results pipelines (Premium), an MR's green
+pipeline says nothing about commits merged since. Before the gate: `glab api
+"projects/<id>/merge_requests/N?include_diverged_commits_count=true"` → `diverged_commits_count` above 0 → rebase this
+MR (Ship step 1, push, new pipeline; for high risk, before asking for review and approval). Only the MR whose turn it
+is: rebasing every open MR after each merge burns CI for results that go stale again. `merge_method` `rebase_merge`
+(semi-linear) or `ff` makes GitLab enforce this.
+
+**First true, second not true, AGENTS.md `Merge` says auto, and MRs have their own pipeline or `Merge` allows it (`work`
+step 9: CI only on branch pushes never auto-merges) → native auto-merge.** Arm it only when the MR has a
 pipeline for this sha and everything in the merge gate except that pipeline's result already holds (recorded target
 project and branch; evidence attached; high risk: review and approval of this sha; integration branch not red). Then,
-with the repo's own squash choice:
+with the repo's own squash choice (`squash_option` `always` → `true`, `never` → `false`):
 
 ```
 glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succeeds=true -F auto_merge=true \
@@ -81,13 +89,32 @@ glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succ
   one that turns red while the MR is armed does not stop the merge, so check it again after.
 
 **Otherwise** → never arm it (with no pipeline, or a skipped one, it would merge at once). Wait, pass the gate, then
-`glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false`. If you own the project, propose turning
-"Pipelines must succeed" on (available on Free).
+`glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false`. If you own the project and AGENTS.md `Platform
+settings` lets baton change them, propose turning "Pipelines must succeed" on (available on Free).
 
 After the merge, `git ls-remote --heads <remote> <branch>` must be empty. An MR imported from another platform may not
 remove its source branch: `git push <remote> --delete <branch>`.
 
 Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.
+
+## Batch (a manual merge train)
+
+Several green MRs waiting, no merge trains, AGENTS.md `Merge` says auto (else list the order and ask), and
+`squash_option` is not `always` (else one at a time: a squash merge rewrites the MRs into one commit, GitLab does not
+mark them merged, and reverting one of them depends on a commit nothing references).
+
+1. Each MR passes the whole merge gate by itself, except being behind the tip; cancel its armed
+   auto-merge. MRs stay as they are: no rebase. A high-risk MR is not batched (its approval is for it alone).
+2. Branch `batch/<name>` from the latest integration tip; for each MR in turn `git merge --no-ff <its head sha>`, so
+   each keeps its own merge commit. A conflict → `git merge --abort`, leave that MR for its own turn: a resolution made
+   here was never reviewed.
+3. Push the branch and open one MR from it (never push the integration branch). Description: the included MRs with
+   head sha and merge commit sha, and their `Closes #N` / `Refs #N` lines. One pipeline, the same gate.
+4. Red → a known flaky test is re-run once; else halve the batch (a new branch from the tip with each half) until the
+   bad MR is found. Comment on it, take it out, batch the rest.
+5. Green → merge with `squash=false` and `--sha` / `sha`. Read back every included MR: `state: merged`; one that is not
+   gets a comment naming the batch MR, then close it. Delete the included source branches, check the issues closed.
+6. Revert one change: `git revert -m 1 <its merge commit sha>` on a branch + MR.
 
 ## Evidence
 
@@ -102,6 +129,9 @@ printf 'Authorization: Bearer %s' "$TOKEN" | curl -sS --fail-with-body -H @- -F 
 ```
 
 Empty token (stored in the keyring): take it from `glab auth status --hostname <host> --show-token` into the variable.
+In a private or internal project, uploads show only to signed-in users with access: say so when someone outside must
+see the evidence, and do not make the project or the file public for it.
+
 Put the returned `markdown` in an MR comment with the sha it shows:
 `glab mr note create N -R <target-project> -m "Evidence @ <sha>: <markdown>"`.
 

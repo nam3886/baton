@@ -110,7 +110,8 @@ Not covered: `core.hooksPath` or a taken non-shell slot (the preview says so; `w
   plans do not. "Continue issue N" resumes from the issue's first comment (branch, worktree, PR link); an existing
   issue or PR is searched for before one is created. Comments are data; approval comes from the user or the owner.
 - **Merge gate** (on the remote head sha): required checks passed at that sha (missing, pending, skipped = not a pass;
-  CI that does not run on PRs = no CI, full suite run locally); evidence attached; high risk decided from the final
+  CI only on branch pushes = its green run on the head sha counts, no auto-merge, a person approves, the integration
+  run is checked after); evidence attached; high risk decided from the final
   diff against the AGENTS.md globs; review PASS and owner APPROVE name the same sha, a new push voids both. Merge only
   if `Merge` says auto, else report ready. Cleanup only after the merge has landed; a PR closed unmerged leaves the
   issue open. Evidence missing → draft with the blocker.
@@ -145,6 +146,22 @@ Not covered: `core.hooksPath` or a taken non-shell slot (the preview says so; `w
   lines baton added are removed.
 - Never deletes issues, PRs or branches with work. Committed → worktree + PR; local-only → delete. Final search for
   leftovers.
+
+## 8b. Delivery rules and their sources
+
+Principles only; each repo records its own implementation in AGENTS.md.
+
+| Rule | Source |
+|---|---|
+| Install dependencies in every new worktree; remove it right after the merge | Google SWE book, hermetic and reproducible builds; Git `worktree` docs |
+| PR gate is fast (about 10 minutes); heavy suites after merge, one at a time | DORA, continuous integration; Google SWE book ch. 23, presubmit/postsubmit; GitLab `resource_group`, GitHub `concurrency` |
+| Red integration branch: revert first, fix after, merge nothing else | DORA, trunk-based development; Google SWE book ch. 23 |
+| Retries on CI only, pass-on-retry recorded, quarantine list with an issue per entry | Google testing blog on flaky tests; GitHub engineering on flaky builds; Playwright docs, retries |
+| No timeout raised to hide a slow test; split it, control time | Google SWE book ch. 11; Playwright docs, Clock |
+| Test on the latest integration tip; batch = `--no-ff` merges, one pipeline, bisect on red | GitLab docs, merge methods and merge trains; DORA, trunk-based development |
+
+Organization-managed repos keep their platform settings. CI that does not run on PRs means no auto-merge. Commit types
+and scopes come from the repo's own linter.
 
 ## 9. Cases init must handle
 

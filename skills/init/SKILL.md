@@ -63,7 +63,8 @@ Read, do not guess. Note each finding for the preview.
   and any commit rule in CONTRIBUTING or the old AGENTS.md/CLAUDE.md. Then history: `git log -n 50 --no-merges
   --format=%s`; if most subjects share one form (`type(scope): subject`, `[TICKET-1] ...`), that is the convention.
   Mixed history → the config or documented rule if there is one; no source gives a rule → `free form`, never invented. Record it as one line, always with a PR title part (also when commits are free form): the format,
-  allowed types if configured, language of the subject, and the PR title format: `same` unless a title check or the
+  allowed types and scopes if configured (a linter's scope list is closed: every commit baton writes uses one of them
+  or none), language of the subject, and the PR title format: `same` unless a title check or the
   merge method gives it its own (then name it, e.g. `PR title: Conventional Commits` over ticket-prefixed commits). A rule found in an old file you will delete is moved here, not lost.
 - **Platform**: `git remote -v`. For an SSH remote the host is what SSH connects to, not the text in the URL:
   `ssh -G <host in the URL>` → its `hostname` line (an alias may name another service; `ssh.github.com` and
@@ -76,9 +77,11 @@ Read, do not guess. Note each finding for the preview.
 - **GitLab project settings**: `glab api projects/<id>` → `only_allow_merge_if_pipeline_succeeds`, `squash_option`,
   `merge_method`, `merge_commit_template`, `squash_commit_template`. Propose on the `Project settings` line, only what
   differs: "Pipelines must succeed" on (only when a pipeline runs on MRs, already or through this init; otherwise
-  nothing could merge); `squash_option` as history and the commit rule show (squashed MRs → `default_on`, kept commits →
-  `default_off`); commit templates that give the `Commits` format (e.g. `%{title}` first, then `%{issues}` only when
-  issues close on merge; `free form` → leave them). Company or shared project, or no Maintainer role: report only.
+  nothing could merge); `merge_method` `rebase_merge` (semi-linear: an MR is tested on the latest integration branch
+  before it merges; `ff` already does this, leave it); `squash_option` as history and the commit rule show (squashed
+  MRs → `default_on`, kept commits → `default_off`), never `always`: batched MRs must keep their own commits
+  (`gitlab.md`, Batch); commit templates that give the `Commits` format (e.g. `%{title}` first, then `%{issues}` only
+  when issues close on merge; `free form` → leave them). Org-managed (below) or no Maintainer role: report only.
 - **Where issues live**: `gh repo view --json hasIssuesEnabled`. Disabled, or the docs / `.github/ISSUE_TEMPLATE/config.yml`
   / old AGENTS.md point to another repo, or a hub repo of the owner has a label naming this repo (e.g.
   `repo:<this repo>`) → issues are kept in that hub (note `owner/hub` and the label as the hub spells it; a hub without
@@ -91,6 +94,10 @@ Read, do not guess. Note each finding for the preview.
   Different → record the new name, show `old → new` in the preview only and suggest `git remote set-url` (the user runs
   it). Lookup fails → keep it, marked `(unverified)`. The old name goes into no file or PR body, not even as "formerly ...". Local or unknown host: as is. A hub label may still carry the
   old name: use the label that exists.
+- **Who manages the platform settings**: the repo belongs to an organization or group, or others administer it → ask
+  once (question 2) whether baton may change them; the user's own personal repo → yes. **Org-managed** = change no
+  project setting (merge method, squash, pipelines-must-succeed, branch rules, templates, including a PR/MR template
+  file); create labels only if the user says they may. Record it on `Platform settings`; it is not asked again.
 - **Write access**: can the user push branches here? (`gh repo view --json viewerPermission`.) A fork without write
   access → PRs go from the fork. Note it.
 - **Ownership**: the user's own repo, or a company/shared repo? Signals: owner is an org the user does not own,
@@ -115,6 +122,15 @@ Read, do not guess. Note each finding for the preview.
   carve-out, no bypass. Company or shared pipeline: report it, do not change it.
 - **App type → evidence**: read the code, then pick one file from `references/evidence/`: web (also browser
   extensions, Electron) · desktop · mobile · game · logs (CLI, API, library) · manual (hardware, non-code repos).
+- **Install**: the command that makes a fresh clone able to run the hooks and checks (from the lockfile and the tool
+  files; the clean, lockfile-respecting form; more than one → all, in order). Record it on the `Install` line: `work`
+  runs it in every new worktree. Nothing to install → `none`.
+- **Heavy suite**: a full end-to-end, soak or load suite, or tests that alone push the PR pipeline past about 10
+  minutes (read recent run durations). It runs after merge on the integration branch, one run at a time (GitHub
+  `concurrency`, GitLab `resource_group`), not in the PR gate (DORA continuous integration; Google SWE book,
+  postsubmit). Cannot tell → ask (question 2). Move nothing in an existing pipeline without its own yes.
+- **Flaky tests**: note how the test tool retries and skips. Propose retries on CI only, a logged and uploaded record
+  of pass-on-retry, and a checked-in quarantine list where each entry links an issue (`../work/SKILL.md`, Tests).
 - **Tests and checks**: the commands that exist (package scripts, Makefile, pyproject, go test, cargo test...),
   linters, type checkers, an architecture-rule tool for the language (import-linter, dependency-cruiser,
   ArchUnit, go-arch-lint...). No tests at all → plan one smoke test and say "tighten later". Split them: **fast**
@@ -126,7 +142,9 @@ Read, do not guess. Note each finding for the preview.
   marker (`pytest -m "not slow"`), related-test selection (`jest --findRelatedTests`, `vitest related`), `go test
   -short`. No such convention → pre-push is lint and type check only; do not invent a test split. Anything slow or
   of unknown duration is full, whether or not CI exists.
-- **CI**: `.github/workflows`, `.gitlab-ci.yml`, other. Note where it runs (hosted, self-hosted labels). A public repo
+- **CI**: `.github/workflows`, `.gitlab-ci.yml`, other. Note where it runs (hosted, self-hosted labels) and whether it
+  runs on PRs/MRs. Only on branch pushes → `Merge` is `owner approves each merge` (no auto-merge; `work` step 9);
+  propose a PR/MR trigger on the user's own repo only. A public repo
   must not use self-hosted runners for pull requests from forks; say so if you see it. **Cost**: do not just "keep
   CI". Read `runs-on` of each job, the `on:` triggers, and whether the repo is private (`gh repo view --json
   isPrivate`; GitLab: project visibility). **Private repo → always call the runners API** (`platform/<name>.md` has
@@ -194,8 +212,10 @@ Ask only what code cannot tell you, in one message. Anything else unsure goes to
    evidence; the `Merge` line says who merges.
 2. Only what is still open, if anything: **where checks run** (only if the repo has no CI): the platform's hosted
    runners (warn that private repos spend a monthly quota), a self-hosted runner, or only this machine (lefthook);
-   and, only when Issues are off and no hub was found, which repo holds the issues and its label. Both are asked even
-   when question 1 is also asked; skip each that does not apply.
+   and, only when Issues are off and no hub was found, which repo holds the issues and its label; for an organization's
+   repo, whether baton may change platform settings and create labels; and, if detection could not tell, whether there
+   is a heavy suite. All in this one question, asked even when question 1 is also asked; skip each that does not
+   apply.
 
 ## 3. One preview: Accept / Edit
 
@@ -208,7 +228,10 @@ Baton for <repo>
   Platform       <host> · github <owner/repo> issues | github, issues in <owner/hub> label repo:<name> | gitlab | local (git-bug)
   Integration    <branch>, push remote <name>; side effects: <labels in repo X, issues in repo Y>
   Owner          <login whose official PR review approves high-risk changes; default the repo owner, an org needs a person>
-  Merge          auto on green (+ approval if high risk) | you merge   ← default: auto on your own repo, you merge on a shared one
+  Merge          auto on green (+ approval if high risk) | you merge | owner approves each merge (CI not on PRs)   ← default: auto on your own repo, you merge on a shared one
+  Install        <command run in every new worktree> | none
+  Test tiers     PR gate: <fast jobs> · after merge: <heavy suite, one at a time> | none · quarantine list: <path | none yet>
+  Settings       yours to change | org-managed: left as they are; labels yes | no
   Account        gh account <owner or the one with access> (token per command, active account untouched) | glab account <username> (+ GLAB_CONFIG_DIR if several)
   Language       <reply language>  ← what you are typing; change it here
   Providers      <each provider found, by its own name, with source: (PATH) or (via Orca)>; add or remove any
@@ -301,10 +324,11 @@ in the user's checkout.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
    `templates/ci-gitlab.yml`, adjusted to the detected commands and runner (keep `permissions:`; `container:`/`services:` only on hosted Ubuntu or a
    self-hosted Linux runner with Docker, `runs-on` still by label); `templates/pull_request_template.md`.
-5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode;
+5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode or when
+   org-managed without a yes for labels;
    GitLab: `glab label create -n <name> -c "#<hex>"`). **GitLab project settings** accepted in the preview:
    `glab api -X PUT projects/<id> -F only_allow_merge_if_pipeline_succeeds=true -f squash_option=<value>
-   -f squash_commit_template="<template>" -f merge_commit_template="<template>"` (only the accepted fields), then read
+   -f merge_method=<value> -f squash_commit_template="<template>" -f merge_commit_template="<template>"` (only the accepted fields), then read
    them back.
 6. **Old files**: delete only what the user accepted in the preview, after their facts are in AGENTS.md. Files in
    another repo: only if the user asked for that cleanup; then `../work/references/baton-prs.md` first, and open a PR
@@ -315,7 +339,7 @@ in the user's checkout.
    block with `git push --dry-run origin HEAD:refs/heads/<integration branch>` (the hook must refuse it); if that is
    not safe here, say it was not tested. Lefthook skips every pre-push command in a repo with no tracked files: say so,
    and prefer a platform branch protection for the integration branch where the plan allows it. `lefthook run pre-push` runs only the checks, not the push block. Report what passed.
-8. **Commit** (committed mode): in that worktree, one commit `set up baton` in the `Commits` format (default `chore: set up baton`; hooks run, no `--no-verify`), push
+8. **Commit** (committed mode): in that worktree, one commit `set up baton` in the `Commits` format (default `chore: set up baton`; only an allowed scope or none; hooks run, no `--no-verify`), push
    `chore/baton-init`, a PR with the preview as its body (`../work/references/baton-prs.md`: reuse an open one). Check the staged diff first: only baton's files and the changes accepted in the preview. Never push the integration branch. Then remove the worktree
    (the branch lives on the PR).
 

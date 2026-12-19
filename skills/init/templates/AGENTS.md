@@ -8,13 +8,16 @@ handoff files.
 - Mode: <committed | local-only>
 - Platform: <github | gitlab> <host> | local
 - Integration branch: <main>
-- Commits: <detected convention, e.g. Conventional Commits `type(scope): subject`, one line, English | free form>; PR title: <same | its own format | free form>
+- Commits: <detected convention, e.g. Conventional Commits `type(scope): subject`, allowed scopes if the linter lists them, one line, English | free form>; PR title: <same | its own format | free form>
 - Issues: <github owner/repo | gitlab group/project | git-bug>; in another repo: `owner/hub`, label `repo:<name>`
 - Issue closing: <on merge | what closes them and when, e.g. `<script or CI job>` at release>
 - Owner: <login whose approval counts on PRs, when not the same as the account below>
 - <GitHub | GitLab> account: <owner login or the account with access; GitHub: token per command, never `gh auth switch`>
 - Language: <reply language for this project>
-- Merge: <auto on green (+ approval if high risk) | the owner merges>
+- Merge: <auto on green (+ approval if high risk) | the owner merges | owner approves each merge (CI does not run on PRs)>
+- Install (every new worktree): <command | none>
+- Test tiers: PR gate <fast jobs>; after merge <heavy suite, one run at a time | none>; retries on CI only; quarantine list <path | none yet>
+- Platform settings: <yours to change | org-managed: change none; labels: yes | no>
 - Providers: <claude, codex: first = writer, next = fallback and reviewer>
 - Evidence: <web | desktop | mobile | game | logs | manual>: <one line on how, for this repo>
 - High risk (cross-provider review + owner approval): <globs>
