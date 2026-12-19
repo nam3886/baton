@@ -16,8 +16,11 @@ agent may not have it: `glab api user` shows the wrong account → prefix the co
 ## Issues and MRs
 
 - Issue: `glab api -X POST projects/<id>/issues -f title="<title>" -F description=@body.md` (add `-f labels=risk:high` if
-  needed): the JSON has `iid` and `web_url` (`glab issue create` does not reliably print the URL). Claim:
-  `glab issue update N --assignee <username> --label in-progress`.
+  needed): the JSON has `iid` and `web_url` (`glab issue create` does not reliably print the URL).
+- Claim through the API (`glab issue update --assignee` can fail silently): `glab api -X PUT projects/<id>/issues/N
+  -F 'assignee_ids=[<your id from glab api user>]' -f add_labels=in-progress`, then read back `assignees[].username`.
+  An import placeholder account as assignee (issues and MRs moved from another platform) is not someone's claim:
+  replace it.
 - Comment: `glab issue note N -m "..."`, `glab mr note create N -m "..."` (plain `glab mr note -m` is deprecated). Add `-R <target-project>` to every call after create.
 - MR: `glab mr create -y --draft --repo <target-project> --head <fork-project> --source-branch <branch> --target-branch <integration-branch> -t "<PR title, work step 7>" -d "$(cat body.md)" --remove-source-branch` (`--head` only for a fork; same project: omit it). There is no `-F body.md`. Ready: `glab mr update N -R <target-project> --ready`.
 - **No pipeline on the new MR** (`glab api projects/<id>/merge_requests/N/pipelines` empty or without the head sha, as
@@ -43,10 +46,14 @@ agent may not have it: `glab api user` shows the wrong account → prefix the co
   (MR pipelines do not run on the branch ref). One command per MR, run in the background; then make the check above:
   `until glab api projects/<pipeline-project-id>/pipelines/<pipeline-id> | grep -qE '"status": ?"(success|failed|canceled|skipped|manual)"'; do sleep 30; done`
 - Red pipeline with **no jobs** = the CI file is invalid: `glab api projects/<id>/pipelines/<pipeline-id>` →
-  `yaml_errors`; check a fix before pushing with `glab api -X POST projects/<id>/ci/lint -F content=@.gitlab-ci.yml`.
+  `yaml_errors` (the pipeline page and CLI may show no message); check a fix before pushing with `glab api -X POST projects/<id>/ci/lint -F content=@.gitlab-ci.yml`.
+- A job trace is cut off when long (`glab ci trace`, `.../jobs/<job-id>/trace`): read the test result from an artifact
+  (junit report or log file), `glab api projects/<id>/jobs/<job-id>/artifacts/<path>`; job ids:
+  `projects/<id>/pipelines/<pipeline-id>/jobs`.
 - Red integration branch: `glab ci list --ref <integration-branch> --source push -R <target-project>` (not scheduled
   ones); the newest finished pipeline that is not canceled or skipped did not succeed → red. Green again = success on the
-  fix commit or later.
+  fix commit or later. Re-run for a known flaky test (`work` step 9):
+  `glab api -X POST projects/<id>/pipelines/<pipeline-id>/retry`.
 
 ## Merge
 
@@ -64,7 +71,8 @@ glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succ
 ```
 
 - 404 or 405 right after creating the MR = the pipeline does not exist yet: wait 10 seconds and retry, up to 5 times.
-  409 = the head moved: stop, run the gate again.
+  `sha` (and `--sha` below) takes the full 40 characters: a short one gives 409 "SHA does not match HEAD". With the full
+  one, 409 = the head moved: stop, run the gate again.
 - Read back `glab api projects/<id>/merge_requests/N`: `merge_when_pipeline_succeeds: true` or `state: merged`. Neither →
   it is not armed, whatever the call printed.
 - Before any further push, or when the integration branch turns red:
@@ -75,6 +83,9 @@ glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succ
 **Otherwise** → never arm it (with no pipeline, or a skipped one, it would merge at once). Wait, pass the gate, then
 `glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false`. If you own the project, propose turning
 "Pipelines must succeed" on (available on Free).
+
+After the merge, `git ls-remote --heads <remote> <branch>` must be empty. An MR imported from another platform may not
+remove its source branch: `git push <remote> --delete <branch>`.
 
 Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.
 
@@ -95,6 +106,10 @@ Put the returned `markdown` in an MR comment with the sha it shows:
 `glab mr note create N -R <target-project> -m "Evidence @ <sha>: <markdown>"`.
 
 ## Runners and report
+
+Image pulls on your own runner are the runner's setting, not the CI file's (no `pull_policy: always` on jobs, with
+pinned tags): in its `config.toml`, `pull_policy = ["always", "if-not-present"]` with `allowed_pull_policies` listing
+both lets a job start from the local image during a registry outage.
 
 Quota: gitlab.com shared runners spend monthly compute minutes; a project or group runner avoids it, and a self-managed
 host may have no shared runner at all. Online runners:
