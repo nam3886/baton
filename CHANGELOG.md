@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.13](https://github.com/nam3886/baton/compare/v0.3.12...v0.3.13) (2026-12-19)
+
+
+### Bug Fixes
+
+* **gitlab:** close more gaps in claiming, merging, job logs and flaky red runs ([#35](https://github.com/nam3886/baton/issues/35)) ([fa4e7b5](https://github.com/nam3886/baton/commit/fa4e7b51b8791fbbfa6498904c01dddc06918949))
+
 ## [0.3.12](https://github.com/nam3886/baton/compare/v0.3.11...v0.3.12) (2026-12-19)
 
 
