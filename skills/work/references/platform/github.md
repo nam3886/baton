@@ -37,11 +37,15 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
   find out why. Do not use
   `--auto` for this: private repos on GitHub Free lack it, and it stays armed when a writer pushes again, so a head
   whose evidence nobody read can merge.
-- Red integration branch: for each build or test workflow that runs on pushes to it (not deploy or housekeeping ones), `gh run list -R <target-repo> --workflow <file> --branch
-  <integration-branch> --event push -L 10 --json databaseId,conclusion,headSha`. Take the newest run with a verdict (skip
-  running, `cancelled`, `skipped`); any not `success` → red. A `cancelled` run newer than that one may hold a failed job
-  (`gh run view <id> -R <target-repo> --json jobs`): that is red too. Green again = a `success` run on the commit that fixed it or
-  later (`gh run watch <id> -R <target-repo>`), not an older one. A known flake: `gh run rerun <id> -R <target-repo> --failed`, then watch it.
+- Red integration branch: for each build or test workflow that runs on it after a push or on a schedule (not deploy or
+  housekeeping ones), and for each of those triggers it has (`on:`), `gh run list -R <target-repo> --workflow <file>
+  --branch <branch> --event <push|schedule> -L 50 --json databaseId,conclusion,headSha` (`<branch>`: the integration
+  branch; scheduled runs are listed under the default branch). Take the newest run with a verdict (skip running,
+  `cancelled`, `skipped`); none in a full list → double `-L` until one shows or the list comes back short. Any verdict
+  not `success` → red. A `cancelled` run newer than that one may hold a failed job
+  (`gh run view <id> -R <target-repo> --json jobs`): that is red too. Green again = a `success` run on the commit that
+  fixed it or later (`gh run watch <id> -R <target-repo>`), not an older one. A known flake:
+  `gh run rerun <id> -R <target-repo> --failed`, then watch it.
 - Revert: `gh pr revert N -R <target-repo>`.
 - Fork without write access: push to your fork remote, `gh pr create --repo <upstream> --base <integration-branch> --head <you>:<branch>`; the base is `<target-remote>/<integration-branch>` (`upstream`).
 - Evidence: test output and a text summary go in the PR body; images and video are CI artifacts (link them; they are
