@@ -56,8 +56,9 @@ agent may not have it: `glab api user` shows the wrong account → prefix the co
 - Red integration branch: `glab ci list --ref <integration-branch> --source push -R <target-project>`. Judge by job,
   not by pipeline status (a superseded heavy job leaves a pipeline `canceled` that may hold a failed gate job): for each
   job, its newest `success` or `failed` run on the branch (`projects/<id>/pipelines/<pipeline-id>/jobs`, newest pipeline
-  first); any `failed` → red. A heavy suite on a schedule: the same over `--source schedule`. Green again = success on
-  the fix commit or later. Re-run for a known flaky test (`work` step 9):
+  first); any `failed` → red. A heavy suite on a schedule: the same over `--source schedule`. The list is one page:
+  while a job has no verdict yet, read the next (`-P 100 -p 2`, then 3, …) until it has one or the list ends. Green
+  again = success on the fix commit or later. Re-run for a known flaky test (`work` step 9):
   `glab api -X POST projects/<id>/pipelines/<pipeline-id>/retry`.
 
 ## Merge
@@ -70,7 +71,7 @@ pipeline says nothing about commits merged since. Before the gate: `glab api
 "projects/<id>/merge_requests/N?include_diverged_commits_count=true"` → `diverged_commits_count` above 0 → rebase this
 MR (Ship step 1, push, new pipeline; for high risk, before asking for review and approval). Only the MR whose turn it
 is: rebasing every open MR after each merge burns CI for results that go stale again. `merge_method` `rebase_merge`
-(semi-linear) or `ff` makes GitLab enforce this.
+(semi-linear) or `ff` makes GitLab enforce this. A batch MR is never rebased: rebuild it (Batch, step 5).
 
 **First true, second not true, AGENTS.md `Merge` says auto, MRs have their own pipeline (CI only on branch pushes never
 auto-merges, `work` step 9), and `merge_method` is `rebase_merge` or `ff` → native auto-merge.** With `merge`, another
@@ -122,7 +123,10 @@ mark them merged, and reverting one of them depends on a commit nothing referenc
 4. Red → a known flaky test is re-run once; else batch only the first half. Green → land it, then batch the rest on
    the new tip (so MRs that fail only together still meet); red → halve again. The MR that is red alone on the tip is
    the bad one: comment on it, take it out, batch the rest.
-5. Green → merge with `squash=false` and `--sha` / `sha`. Read back every included MR: `state: merged`; one that is not
+5. Green, but the integration branch moved since the batch branch was made → never rebase a batch (a rebase flattens
+   the per-MR merge commits or rewrites the included heads). Rebuild it: a new branch from the new tip, the same
+   recorded head shas merged with `--no-ff` (step 2), a new MR and pipeline, the gate again; close the old batch MR and delete its branch.
+   Green and not stale → merge with `squash=false` and `--sha` / `sha`. Read back every included MR: `state: merged`; one that is not
    gets a comment naming the batch MR, then close it, but only if its head is still the included sha (newer commits →
    leave it open, comment, keep its branch). Delete included source branches with the lease above, check the issues
    closed.
