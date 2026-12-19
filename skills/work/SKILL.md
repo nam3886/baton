@@ -97,6 +97,8 @@ AGENTS.md.
    in the foreground once nothing else is left. When it exits, run this gate; its exit code is not the gate.
    **Red integration branch** (platform reference): merge nothing but its fix (a revert or a fix PR, through this gate),
    tell the user, resume once a run on the fixed tip is green. Check this before every merge.
+   Red only from a test already known to be flaky, and the PR itself green: re-run that run once. Green → merging is
+   allowed; red again → only the fix merges. Either way the flaky test gets an issue (search first).
    On the remote head sha: every required check passed at that sha (missing, pending or skipped is
    not a pass; CI that never runs on PRs counts as no CI: run the full suite here); evidence is attached, readable
    by the reviewer and produced at this head sha (CI artifacts are named with it); for high risk, `Review ... PASS` names this sha and the approval above holds for it (a new push voids both). The base
