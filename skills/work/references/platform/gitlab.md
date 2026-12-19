@@ -52,12 +52,13 @@ agent may not have it: `glab api user` shows the wrong account → prefix the co
   `yaml_errors` (the pipeline page and CLI may show no message); check a fix before pushing with `glab api -X POST projects/<id>/ci/lint -F content=@.gitlab-ci.yml`.
 - A job trace is cut off when long (`glab ci trace`, `.../jobs/<job-id>/trace`): read the test result from an artifact
   (junit report or log file), `glab api projects/<id>/jobs/<job-id>/artifacts/<path>`; job ids:
-  `projects/<id>/pipelines/<pipeline-id>/jobs`.
-- Red integration branch: `glab ci list --ref <integration-branch> --source push -R <target-project>`. Judge by job,
-  not by pipeline status (a superseded heavy job leaves a pipeline `canceled` that may hold a failed gate job): for each
-  job, its newest `success` or `failed` run on the branch (`projects/<id>/pipelines/<pipeline-id>/jobs`, newest pipeline
-  first); any `failed` → red. A heavy suite on a schedule: the same over `--source schedule`. The list is one page:
-  while a job has no verdict yet, read the next (`-P 100 -p 2`, then 3, …) until it has one or the list ends. Green
+  `"projects/<id>/pipelines/<pipeline-id>/jobs?per_page=100&page=1"` (then `page=2`, … while a page is full).
+- Red integration branch: `glab api "projects/<id>/pipelines?ref=<integration-branch>&source=push&per_page=100&page=1"`
+  (newest first). Judge by job, not by pipeline status (a superseded heavy job leaves a pipeline `canceled` that may
+  hold a failed gate job): for each job, its newest `success` or `failed` run on the branch
+  (`"projects/<id>/pipelines/<pipeline-id>/jobs?per_page=100&page=1"`, newest pipeline first); any `failed` → red.
+  A heavy suite on a schedule: the same with `source=schedule`. While a job has no verdict yet, read `page=2`, then 3,
+  … (same `per_page`) until it has one or the list comes back short; a full jobs page has a next one too. Green
   again = success on the fix commit or later. Re-run for a known flaky test (`work` step 9):
   `glab api -X POST projects/<id>/pipelines/<pipeline-id>/retry`.
 
