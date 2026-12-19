@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.15](https://github.com/nam3886/baton/compare/v0.3.14...v0.3.15) (2026-12-19)
+
+
+### Bug Fixes
+
+* rebuild a stale batch and read scheduled heavy runs past cancelled ones ([#39](https://github.com/nam3886/baton/issues/39)) ([2fe8f8c](https://github.com/nam3886/baton/commit/2fe8f8cc799386bd84ce163cf91ec8d06cb54593))
+
 ## [0.3.14](https://github.com/nam3886/baton/compare/v0.3.13...v0.3.14) (2026-12-19)
 
 
