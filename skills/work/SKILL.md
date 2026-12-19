@@ -105,6 +105,8 @@ AGENTS.md.
    Then merge exactly it with a method the repo allows (`gh pr merge <n> -R <target-repo> --merge|--squash|--rebase --match-head-commit
    <sha>`, or the platform equivalent) if AGENTS.md `Merge` says auto; otherwise, or without merge rights (a fork),
    say the PR is ready and wait for the maintainer. Never push the integration branch.
+   GitLab with "Pipelines must succeed": `platform/gitlab.md` arms native auto-merge once all of this gate but the
+   pipeline holds, and says when to cancel it.
 10. **Clean up** (the task is done only when all are true; confirm the merge landed, not only queued, and delete
     nothing unpushed): PR merged (a PR closed unmerged leaves the issue open); remote branch deleted; worktree
     removed; worker closed. Once every PR of the issue has landed, remove `in-progress` and, if issues close on merge, close it (yourself, in the hub repo if issues live there; a closing keyword in a sole default-branch PR does it for you); if another recorded mechanism closes it, leave it open and comment what will. With PRs still open, comment which landed and leave it open; left open with a comment if a PR closed unmerged. Token cost
@@ -116,6 +118,7 @@ AGENTS.md.
   PR. A file that keeps conflicting: propose one entry per line or a split.
 - Conflict with the integration branch: rebase the task branch. Never hand-merge a lockfile or generated file: take
   the base's copy and regenerate it with its tool, then redo the task's own dependency change and check its versions.
+  Ordered generated files (migration timestamps or numbers) must come after the base's newest: regenerate and recommit.
   Push with `--force-with-lease --force-if-includes`; the new head needs checks, evidence
   and (high risk) review and approval again.
 

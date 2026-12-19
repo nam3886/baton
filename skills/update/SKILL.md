@@ -9,6 +9,8 @@ Reply in the `Language` of the baton block.
 
 1. Read the baton block in AGENTS.md (between `<!-- baton:start vX -->` and `<!-- baton:end -->`): mode, kit files,
    choices. No block → this repo was never set up; offer `baton:init` instead.
+   The platform the remote points to now (`baton:init` step 1, **Platform**) differs from the block's → stop: that is a
+   move, which `baton:init` handles (Moving platforms).
 2. Compare with the installed kit, not the repo's own files: `../init/templates/` and the kit's `CHANGELOG.md` and
    plugin manifest (two folders up from this skill). List what changed between the repo's version and the kit's.
 3. Update only what baton owns:
@@ -22,7 +24,7 @@ Reply in the `Language` of the baton block.
      `contents: read` gets its own `permissions:` block. A workflow baton did not create gets only `baton:init` step 1's
      **hygiene** proposals.
    Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
-   update is complete. An older block has no `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing` or `Commits` lines: add them (issue closing = on merge unless a mechanism that exists does it; language = what the
+   update is complete. An older block has no `Platform`, `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing` or `Commits` lines: add them (issue closing = on merge unless a mechanism that exists does it; language = what the
    user types; providers as `baton:init` step 0 finds them; commits as `baton:init` detects the commit convention). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Also run `baton:init` step 1's **Canonical names** (fix stale repo names in what baton wrote) and **Direct pushes

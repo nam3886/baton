@@ -1,12 +1,50 @@
 # baton CI template for GitLab. init replaces the <...> parts with the repo's real commands.
-# Shared runners on gitlab.com spend the monthly compute quota; tag a project runner to avoid it.
-test:
-  image: <image with the toolchain>
+# MR pipelines and the integration branch only. A newer push cancels an MR's older pipeline; the integration branch
+# always finishes. Releases that run on tags need their own rule.
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "<integration-branch>"
+      auto_cancel:
+        on_new_commit: none
+
+default:
+  # Tags of the project's own runners. Drop only if shared or untagged runners are known to take these jobs.
+  tags: [<runner tags>]
+  interruptible: true
+
+test:
+  image: <toolchain image at a pinned version, never latest>
+  timeout: <about twice the normal duration, e.g. 15 minutes>
+  cache:
+    key:
+      files: [<lockfile>]
+    paths: [<package cache folder inside the project>]
   script:
+    # Install every tool the suite needs that the image lacks (the dev machine may have ffmpeg, rsync, procps...), or
+    # build a CI image. Jobs often run as root: a test that expects "permission denied" must skip when euid is 0.
     - <install>
     - <lint>
     - <tests>
-  # Evidence type web/desktop/mobile: artifacts: { when: always, expire_in: 1 week, paths: [<evidence folder>] }
+  # Test reports only; evidence is uploaded to the MR, not kept as artifacts.
+  # artifacts: { when: always, expire_in: 1 week, paths: [<reports>] }
+
+# The job's clone may hold only the MR ref. To read the integration branch (add GIT_DEPTH: 0 if history is needed):
+#   git fetch "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" <integration-branch>
+
+# Jobs that start containers through the runner's docker.sock:
+# integration:
+#   image: docker:<pinned CLI version no newer than the oldest daemon in the runner group supports>-cli
+#   timeout: 30 minutes
+#   variables:
+#     # Unique per job. Declared here because after_script runs in a new shell and loses script variables.
+#     COMPOSE_PROJECT_NAME: ci-$CI_JOB_ID
+#   script:
+#     # Test databases on tmpfs (compose `tmpfs:`), no fixed container names or host ports.
+#     # Leave DOCKER_API_VERSION unset: the client negotiates.
+#     - docker compose up -d --wait
+#     - <tests>
+#   after_script:
+#     - docker compose down -v --remove-orphans

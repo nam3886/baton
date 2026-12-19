@@ -14,7 +14,7 @@ unsure, the value goes to the preview as a proposal; init never concludes from a
 |---|---|---|
 | Git / submodules / monorepo | detect | No git → offer `git init`. Monorepo → one AGENTS.md at root, per-package test commands. Submodules → noted, baton works per repo. |
 | Integration branch | detect | `origin/HEAD` or the platform default; unsure → preview proposal. |
-| Platform | detect (`git remote`) | github.com or an Enterprise host `gh` lists (SSH aliases too) → github; gitlab → gitlab; other or no remote → local (git-bug). CLI missing or not logged in → local issues, say so. |
+| Platform | detect (`git remote`; SSH aliases resolved with `ssh -G`) | github.com or an Enterprise host `gh` lists → github; gitlab.com or a host `glab` lists → gitlab; other or no remote → local (git-bug). CLI missing or not logged in → local issues, say so. |
 | GitHub account | detect, shown in preview | Owner if logged in, else the logged-in account that can push. Token per command (`GH_TOKEN`); never `gh auth switch`. |
 | Repo names | detect (platform API) | Every recorded repo goes by its canonical full name; a renamed or transferred one is shown `old → new`. |
 | Direct pushes to the integration branch | detect, accepted in preview | Scripts, task runners, release configs, CI and docs that push it conflict with the push block: proposed fix is bump through a PR, push only the tag. Never a hook exception or bypass. |
@@ -176,7 +176,7 @@ wording. Cases: `init-preview`, `init-field` (language, account, hub issues, fas
 `smoke-init-agy` (a stub `agy` on PATH is listed and GEMINI.md written), `smoke-init-runner` (stub `orca` lists `codex` that is not on PATH; it must be a provider, marked via Orca), `smoke-init-ci-double` (stub `gh`: private, online Linux runner; the case proves the runners API was called by its call log, and the preview warns on Windows/macOS jobs and the push+pull_request double run without moving them to a Linux runner),
 `smoke-init-push-npm` (npm release script pushes the branch: shown with the tag-only fix), `smoke-init-push-make` (Makefile, another branch name, GitLab: flagged; a tag-only push is not), `smoke-init-renamed` (stub `gh`: the old names redirect; AGENTS.md records the new ones), `init-other-repo` (cleanup elsewhere defaults to leave it; when asked for, looks for an open PR first), `init-ci-public` (public: no self-hosted proposal, no convention → lint only), `init-no-convention` (CI exists,
 default test command only), `init-tracked` (tracked AGENTS.md in local-only mode), `work-gate-checks` (required check absent at the head sha), `smoke-*` cases run in a scaffolded git repo and are graded on the resulting files: `smoke-init-tracked`, `smoke-init-ci`, `smoke-update`, `smoke-remove`, `smoke-remove-tracked` (a tracked CLAUDE.md must survive), `work-fork-base` (fork target and explicit base), `work-gate-same-name` (green check run, red status, same name), `work-gate-merge-state` (green head, `BLOCKED` merge state), `work-merge-gate` (head moved after
-approval), `work-plan`, `work-orca`, `remove-confirm`.
+approval), `work-plan`, `work-orca`, `remove-confirm`, `init-gitlab` (SSH alias resolved, project settings, runner tags in the CI file), `init-platform-move` (a block for one platform, a remote on another: init again, prune stale refs), `work-gitlab-merge` (upload evidence, pipeline present, auto-merge through the API and read back).
 
 Why v0.2 still produced a full-suite pre-push: the skill said "quick or changed-files tests" but gave no rule for a
 repo whose only test command is the whole suite, so the agent used it; and the one eval had a repo without CI, so it
@@ -199,7 +199,7 @@ agents sharing one account cannot be told apart.
 - The merge target (repo and branch) is chosen once (`<target-remote>/<integration-branch>`), passed explicitly to PR
   creation (`--base`, `--target-branch`) and re-read before merge.
 - Every `gh`/`glab` call after PR creation pins the target repo (`-R`); the base repo is read from the PR url or `gh api repos/<o>/<r>/pulls/N`, never from a `baseRepository` field (not in gh). `gh api` takes the repo in its path. Command strings were checked against installed CLIs (gh, glab, git, lefthook, claude, agy, codex, orca; table in the PR); `gemini` was not installed and is unchecked.
-- GitLab: the gate reads the MR's `head_pipeline` (sha and status), and merge passes `--sha` with auto-merge off.
+- GitLab: the gate reads the MR's `head_pipeline` (sha and status). With "Pipelines must succeed" on, native auto-merge is armed through the API with `sha` once the rest of the gate holds, read back, and canceled before a new push; without it, merge passes `--sha` with auto-merge off.
 - Workers edit, and Claude/Codex workers run checks; they never push, open PRs or call `gh`. Gemini and Antigravity workers are
   edit-only, the lead runs checks and commits.
 - `remove` re-checks tracked and dirty state of each file at the moment of deletion; a tracked or dirty file is left untouched in
