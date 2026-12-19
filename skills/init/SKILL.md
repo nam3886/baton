@@ -258,7 +258,7 @@ Baton for <repo>
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
 
-Leave out `Project settings`, `CI hygiene`, `No enforcer`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
+Leave out `Test tiers` when the repo has and gets no CI (the block line says `none (no CI)`), and `Project settings`, `CI hygiene`, `No enforcer`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
 another repo. `No enforcer`: one line per rule; accept takes the proposal, "keep <rule>" keeps it, written in AGENTS.md
 as done by hand and by whom. A change to a tracked file follows the same asking rule as `Direct pushes` below.
 `CI hygiene`: a plain accept does not change an existing workflow; it needs its own yes and goes in a PR from a worktree.
