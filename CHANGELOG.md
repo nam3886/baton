@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.14](https://github.com/nam3886/baton/compare/v0.3.13...v0.3.14) (2026-12-19)
+
+
+### Bug Fixes
+
+* apply delivery lessons for worktrees, test tiers, flaky tests and GitLab batch merges ([#37](https://github.com/nam3886/baton/issues/37)) ([471f2e9](https://github.com/nam3886/baton/commit/471f2e9c465d30d2eb4404ad047c3bc18c0957d9))
+
 ## [0.3.13](https://github.com/nam3886/baton/compare/v0.3.12...v0.3.13) (2026-12-19)
 
 
