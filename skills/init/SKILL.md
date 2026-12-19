@@ -8,8 +8,9 @@ description: Set up baton in a repo for the first time. Detects platform, app ty
 Goal: after this, the user can say "do X" in this repo and `baton:work` takes it to a merged PR. Keep it short: detect,
 ask at most two questions, show one preview, write, try, report.
 
-Run on a repo that already has a baton block → offer `baton:update` instead; a half-finished earlier run is fine to
-re-run: check each file before writing.
+Run on a repo that already has a baton block → offer `baton:update` instead, **unless the platform the remote points to
+now (step 1) differs from the block's `Platform` or `Issues`**: then run init again (Moving platforms, below). A
+half-finished earlier run is fine to re-run: check each file before writing.
 
 Until the preview is accepted, reply in the language the user is typing. Settings are per project, in the AGENTS.md
 baton block; baton never writes to the user's own config (`~/.config`, `~/.claude`, `~/.codex`, git config).
@@ -64,10 +65,20 @@ Read, do not guess. Note each finding for the preview.
   Mixed history → the config or documented rule if there is one; no source gives a rule → `free form`, never invented. Record it as one line, always with a PR title part (also when commits are free form): the format,
   allowed types if configured, language of the subject, and the PR title format: `same` unless a title check or the
   merge method gives it its own (then name it, e.g. `PR title: Conventional Commits` over ticket-prefixed commits). A rule found in an old file you will delete is moved here, not lost.
-- **Platform**: `git remote -v`. github.com (or a host `gh auth status` lists, such as Enterprise; SSH aliases count) → `references/platform/github.md` (from the `work` skill folder, see paths
-  below); gitlab → `gitlab.md`; anything else or no remote → `local.md` (git-bug). Check the CLI is installed and
+- **Platform**: `git remote -v`. For an SSH remote the host is what SSH connects to, not the text in the URL:
+  `ssh -G <host in the URL>` → its `hostname` line (an alias may name another service; `ssh.github.com` and
+  `altssh.gitlab.com` mean the main host). github.com (or a host `gh auth status` lists, such as Enterprise) → `references/platform/github.md` (from the `work` skill folder, see paths
+  below); gitlab.com (or a host `glab auth status --all` lists) → `gitlab.md`; anything else or no remote → `local.md` (git-bug). Check the CLI is installed and
   logged in (`gh auth status`, `glab auth status`); missing → local mode for issues, say so. Several `gh` accounts:
   pick the account first (as `github.md` says), then run `gh repo view`; never `gh auth switch`.
+  GitLab: `glab api user` names the account at work. Several accounts on that host → `gitlab.md` (a `GLAB_CONFIG_DIR`
+  per account): the local setting is a preview line, the login is the user's to run.
+- **GitLab project settings**: `glab api projects/<id>` → `only_allow_merge_if_pipeline_succeeds`, `squash_option`,
+  `merge_method`, `merge_commit_template`, `squash_commit_template`. Propose on the `Project settings` line, only what
+  differs: "Pipelines must succeed" on (only when a pipeline runs on MRs, already or through this init; otherwise
+  nothing could merge); `squash_option` as history and the commit rule show (squashed MRs → `default_on`, kept commits →
+  `default_off`); commit templates that give the `Commits` format (e.g. `%{title}` first, then `%{issues}` only when
+  issues close on merge; `free form` → leave them). Company or shared project, or no Maintainer role: report only.
 - **Where issues live**: `gh repo view --json hasIssuesEnabled`. Disabled, or the docs / `.github/ISSUE_TEMPLATE/config.yml`
   / old AGENTS.md point to another repo, or a hub repo of the owner has a label naming this repo (e.g.
   `repo:<this repo>`) → issues are kept in that hub (note `owner/hub` and the label as the hub spells it; a hub without
@@ -130,6 +141,10 @@ Read, do not guess. Note each finding for the preview.
   is proposed for the jobs it could take, marked `(unverified: OS)`. A runner that does not match, none online, or no
   access to the list → say which and propose no runner for that job. Public repo → hosted is free, never propose self-hosted.
   Proposals only; init changes no workflow without the user's accept.
+  **GitLab runners**: never assume shared runners. Read the online runners and their tags (`gitlab.md`): jobs get the
+  tags of a runner that fits (`tags:`); several fit, or none can be read → propose `(unverified)`. An existing
+  `.gitlab-ci.yml` is compared with `templates/ci-gitlab.yml` (MR and integration-branch rules, auto-cancel, tags,
+  pinned images, timeouts, artifact expiry, cache, per-job compose project and clean up) on the `CI hygiene` line.
   **Existing GitHub workflows, hygiene**: compare with `templates/ci-github.yml` and note what is missing: (a) no
   `permissions:` block → `contents: read` at the top, plus a job-level block for each job that needs more (read what its
   steps do; unsure → propose nothing for that workflow and say why); (b) dependencies installed without a cache → the
@@ -190,11 +205,11 @@ changed:
 ```
 Baton for <repo>
   Mode           committed | local-only (files in .git/info/exclude)   ← why
-  Platform       github <owner/repo> issues | github, issues in <owner/hub> label repo:<name> | gitlab | local (git-bug)
+  Platform       <host> · github <owner/repo> issues | github, issues in <owner/hub> label repo:<name> | gitlab | local (git-bug)
   Integration    <branch>, push remote <name>; side effects: <labels in repo X, issues in repo Y>
   Owner          <login whose official PR review approves high-risk changes; default the repo owner, an org needs a person>
   Merge          auto on green (+ approval if high risk) | you merge   ← default: auto on your own repo, you merge on a shared one
-  Account        gh account <owner or the one with access> (token per command, active account untouched)
+  Account        gh account <owner or the one with access> (token per command, active account untouched) | glab account <username> (+ GLAB_CONFIG_DIR if several)
   Language       <reply language>  ← what you are typing; change it here
   Providers      <each provider found, by its own name, with source: (PATH) or (via Orca)>; add or remove any
   Commits        <format, types, subject language; PR title: same | its own format | free form> ← from <config file | git log | CONTRIBUTING | none detected>
@@ -209,6 +224,7 @@ Baton for <repo>
                  (a tracked or dirty file cannot be hidden: committed mode, or leave that file out)
   Hooks          <each existing hook or hook setting>: kept as is | <exact change> ← <why> ; new: <hooks baton adds>
   Worktrees      local-only: .git/hooks/post-checkout copies the kit files into every new worktree | not automatic: <why>
+  Project settings  GitLab only: <setting: old → new>, one per line
   Other changes  <tool installed, labels created, any config or setting written: what ← why> | none
   Direct pushes  <file:line `command`> → refused by the push block; proposed: <before → after> | none found
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
@@ -218,7 +234,7 @@ Baton for <repo>
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
 
-Leave out `CI hygiene`, `No enforcer`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
+Leave out `Project settings`, `CI hygiene`, `No enforcer`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
 another repo. `No enforcer`: one line per rule; accept takes the proposal, "keep <rule>" keeps it, written in AGENTS.md
 as done by hand and by whom. A change to a tracked file follows the same asking rule as `Direct pushes` below.
 `CI hygiene`: a plain accept does not change an existing workflow; it needs its own yes and goes in a PR from a worktree.
@@ -285,7 +301,11 @@ in the user's checkout.
 4. **CI and PR template** only in committed mode and only if the user said yes: `templates/ci-github.yml` or
    `templates/ci-gitlab.yml`, adjusted to the detected commands and runner (keep `permissions:`; `container:`/`services:` only on hosted Ubuntu or a
    self-hosted Linux runner with Docker, `runs-on` still by label); `templates/pull_request_template.md`.
-5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode).
+5. **Labels** on the platform: `risk:high`, `in-progress`, `needs-owner` (create if missing; skip in local mode;
+   GitLab: `glab label create -n <name> -c "#<hex>"`). **GitLab project settings** accepted in the preview:
+   `glab api -X PUT projects/<id> -F only_allow_merge_if_pipeline_succeeds=true -f squash_option=<value>
+   -f squash_commit_template="<template>" -f merge_commit_template="<template>"` (only the accepted fields), then read
+   them back.
 6. **Old files**: delete only what the user accepted in the preview, after their facts are in AGENTS.md. Files in
    another repo: only if the user asked for that cleanup; then `../work/references/baton-prs.md` first, and open a PR
    there only if none exists (cannot → list the files for the user). Apply an accepted direct-push fix and write the
@@ -304,6 +324,21 @@ what you saw before writing: a difference the preview does not list is undone.
 
 Report in at most 8 lines: mode, files written, files removed, checks result, PR link (if any), and what the user
 must still do (install a tool, enable CI, approve the PR).
+
+## Moving platforms
+
+The block names one platform and the remote now points to another: detect again as above, keep the repo's own choices
+(checks, risk, language, providers, merge), and show the preview with `old → new`. Add to it:
+
+- **Stale refs**: `origin/*` left from the old host make branches that were never pushed to the new one look present.
+  Compare `git ls-remote --heads <remote>` with `git branch -r`; keep a local branch for each commit only an old ref
+  holds, then `git fetch --prune <remote>` and `git remote set-head <remote> -a`, before any worktree is made. Until
+  then take the integration branch from `git ls-remote --symref <remote> HEAD`: `origin/HEAD` is still the old host's.
+- **Open work**: a branch cut before the CI file reached the new integration branch gets no pipeline and cannot merge
+  under "Pipelines must succeed": after the CI file has merged, rebase it on the new integration branch. A branch already
+  on the new host: its remote tip must be in the local branch before the rebase (else stop: someone else's commits), and
+  push with `--force-with-lease=<branch>:<that tip>`. List the branches; rebase only the user's own, on accept.
+- **Old platform**: issue and PR numbers do not carry over; old CI files and templates go on `Old to remove`.
 
 ## Paths
 

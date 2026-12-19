@@ -1,27 +1,103 @@
 # Platform: GitLab (`glab`)
 
-Check once: `glab auth status`. Missing → `local.md` for issues.
+Check once: `glab auth status`, then `glab api user`: its `username` must be the AGENTS.md `GitLab account`, and it is the
+name `--assignee` takes (`@me` is not accepted). Missing → `local.md` for issues.
 
-- Issue: `glab issue create -t "<title>" -d "<body>" -y [-l risk:high]`; claim: `glab issue update N --assignee <your-username> --label in-progress` (`@me` is not documented in glab 1.131).
+**Project and host.** `<id>` below = the target project's numeric id or URL-encoded path (`group%2Fproject`), never the
+fork. Remote through an SSH alias: the real host is the `hostname` line of `ssh -G <alias>`; pass `--hostname <host>` to
+`glab api` and `-R https://<host>/<group>/<project>` to the other commands.
+
+**Several accounts on one host** overwrite each other in the keyring. Give each its own config folder outside the repo,
+and log in once per folder (the user runs it): `GLAB_CONFIG_DIR=<folder> glab auth login --hostname <host>
+--insecure-storage` (the token is then plain text in that folder: keep it private). Set `GLAB_CONFIG_DIR` in the agent's
+local, uncommitted settings for the repo (Claude Code: `env` in `.claude/settings.local.json`). A new worktree or another
+agent may not have it: `glab api user` shows the wrong account → prefix the commands with it.
+
+## Issues and MRs
+
+- Issue: `glab api -X POST projects/<id>/issues -f title="<title>" -F description=@body.md` (add `-f labels=risk:high` if
+  needed): the JSON has `iid` and `web_url` (`glab issue create` does not reliably print the URL). Claim:
+  `glab issue update N --assignee <username> --label in-progress`.
 - Comment: `glab issue note N -m "..."`, `glab mr note create N -m "..."` (plain `glab mr note -m` is deprecated). Add `-R <target-project>` to every call after create.
-- MR: `glab mr create -y --draft --repo <target-project> --head <fork-project> --source-branch <branch> --target-branch <integration-branch> -t "<PR title, work step 7>" -d "<body>" --remove-source-branch` (`--head` only for a fork; same project: omit it); ready: `glab mr update N -R <target-project> --ready` (or remove "Draft:" from the title).
-- Checks: read the MR's own pipeline, not the branch's: `glab api projects/<id>/merge_requests/N` (`<id>` = the target project id or its URL-encoded path, never the fork) → `target_project_id` and `target_branch` must be the recorded target; `head_pipeline` must have
-  `sha` equal to the sha you merge and `status: success` (pending, running or a different sha → stop).
-- Wait for the pipeline (`work` step 9): `glab ci status --live --branch <source-branch> -R <target-project>` (a fork: the
-  project the pipeline runs in), one command per MR; then make the check above (the MR's
-  `head_pipeline` still running → wait again: `--live` may have followed another pipeline).
+- MR: `glab mr create -y --draft --repo <target-project> --head <fork-project> --source-branch <branch> --target-branch <integration-branch> -t "<PR title, work step 7>" -d "$(cat body.md)" --remove-source-branch` (`--head` only for a fork; same project: omit it). There is no `-F body.md`. Ready: `glab mr update N -R <target-project> --ready`.
+- **No pipeline on the new MR** (`glab api projects/<id>/merge_requests/N/pipelines` empty or without the head sha, as
+  can happen for a branch pushed before the MR existed): `glab api -X POST projects/<id>/merge_requests/N/pipelines`.
+
+## Ship (work steps 5-9, in this order)
+
+1. Fetch and rebase on `<base-ref>`. Generated files that conflict or are now out of order (a migration stamped older
+   than one already on the integration branch): regenerate with their tool, recommit.
+2. Diff scan of work step 4: size, secrets, deleted or skipped tests, disabled checks, sensitive paths; high-risk paths
+   line by line.
+3. `git push --force-with-lease --force-if-includes -u <remote> <branch>`; an armed auto-merge is canceled first (below).
+4. Create the MR at once (body: `Closes #N` or `Refs #N`, evidence, risk), check it has a pipeline, attach evidence.
+5. Merge gate, then auto-merge.
+6. Comment branch, worktree and MR link on the issue.
+
+## Checks
+
+- Read the MR's own pipeline, not the branch's: `glab api projects/<id>/merge_requests/N` → `target_project_id` and
+  `target_branch` must be the recorded target; `head_pipeline` must have `sha` equal to the sha you merge and
+  `status: success`. MR **list** responses have no `head_pipeline`: use this call, or `.../merge_requests/N/pipelines`.
+- Wait for the pipeline (`work` step 9): wait on the MR's `head_pipeline` by its `project_id` and `id`, not by branch
+  (MR pipelines do not run on the branch ref). One command per MR, run in the background; then make the check above:
+  `until glab api projects/<pipeline-project-id>/pipelines/<pipeline-id> | grep -qE '"status": ?"(success|failed|canceled|skipped|manual)"'; do sleep 30; done`
+- Red pipeline with **no jobs** = the CI file is invalid: `glab api projects/<id>/pipelines/<pipeline-id>` →
+  `yaml_errors`; check a fix before pushing with `glab api -X POST projects/<id>/ci/lint -F content=@.gitlab-ci.yml`.
 - Red integration branch: `glab ci list --ref <integration-branch> --source push -R <target-project>` (not scheduled
   ones); the newest finished pipeline that is not canceled or skipped did not succeed → red. Green again = success on the
   fix commit or later.
-- Merge only after that: `glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false` (glab defaults to merge-when-pipeline-succeeds
-  while a pipeline runs; the explicit flag plus the check above replaces it). Re-read the MR's target branch first.
-  GitLab Free can require "Pipelines must succeed" in project settings: turn it on if you own the project.
-- Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.
-- Evidence: a project upload linked in the MR description or note, or CI job artifacts.
 
-Quota: gitlab.com shared runners spend monthly compute minutes; a project runner avoids it. Online project runners:
-`glab api "projects/<id>/runners?status=online"` (quote the URL: an unquoted `?` is a zsh glob and stops before the API is called) (and the group's); self-managed hosts: pass `--hostname`. Always run it for a private project (visibility via `glab api projects/<id>`), never for a public one; propose a runner only when its tags fit the job. No list or no access → say so, propose nothing.
+## Merge
 
-## Report
+Read the project first: `glab api projects/<id>` → `only_allow_merge_if_pipeline_succeeds`,
+`allow_merge_on_skipped_pipeline`.
 
-`glab mr list --merged`, `glab ci list --ref <integration-branch>`, `glab issue list -l needs-owner`; same numbers as GitHub.
+**First true, second not true, and AGENTS.md `Merge` says auto → native auto-merge.** Arm it only when the MR has a
+pipeline for this sha and everything in the merge gate except that pipeline's result already holds (recorded target
+project and branch; evidence attached; high risk: review and approval of this sha; integration branch not red). Then,
+with the repo's own squash choice:
+
+```
+glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succeeds=true -F auto_merge=true \
+  -f sha=<full sha> -F should_remove_source_branch=true -F squash=<true|false>
+```
+
+- 404 or 405 right after creating the MR = the pipeline does not exist yet: wait 10 seconds and retry, up to 5 times.
+  409 = the head moved: stop, run the gate again.
+- Read back `glab api projects/<id>/merge_requests/N`: `merge_when_pipeline_succeeds: true` or `state: merged`. Neither →
+  it is not armed, whatever the call printed.
+- Before any further push, or when the integration branch turns red:
+  `glab api -X POST projects/<id>/merge_requests/N/cancel_merge_when_pipeline_succeeds`.
+- Still wait for the pipeline and confirm `state: merged` before clean up. GitLab does not watch the integration branch:
+  one that turns red while the MR is armed does not stop the merge, so check it again after.
+
+**Otherwise** → never arm it (with no pipeline, or a skipped one, it would merge at once). Wait, pass the gate, then
+`glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false`. If you own the project, propose turning
+"Pipelines must succeed" on (available on Free).
+
+Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branch + MR.
+
+## Evidence
+
+Images and video go to the project's uploads, not to CI artifacts. `glab api -F file=@x` does not send multipart; use
+curl with glab's token as a Bearer header (`PRIVATE-TOKEN` rejects an OAuth token), passed on stdin so it is not in the
+process list. Run `glab api user` first (refreshes
+the token), and never print the token:
+
+```
+TOKEN=$(glab config get token --host <host>)
+printf 'Authorization: Bearer %s' "$TOKEN" | curl -sS --fail-with-body -H @- -F "file=@shot.png" "https://<host>/api/v4/projects/<id>/uploads"
+```
+
+Empty token (stored in the keyring): take it from `glab auth status --hostname <host> --show-token` into the variable.
+Put the returned `markdown` in an MR comment with the sha it shows:
+`glab mr note create N -R <target-project> -m "Evidence @ <sha>: <markdown>"`.
+
+## Runners and report
+
+Quota: gitlab.com shared runners spend monthly compute minutes; a project or group runner avoids it, and a self-managed
+host may have no shared runner at all. Online runners:
+`glab api "projects/<id>/runners?status=online"` (quote the URL: an unquoted `?` is a zsh glob and stops before the API is called); tags: `glab api runners/<runner-id>` → `tag_list`, `run_untagged`. Self-managed hosts: pass `--hostname`. Always run it for a private project (visibility via `glab api projects/<id>`), never for a public one; propose a runner only when its tags fit the job. No list or no access → say so, propose nothing.
+
+Report: `glab mr list --merged`, `glab ci list --ref <integration-branch>`, `glab issue list -l needs-owner`; same numbers as GitHub.
