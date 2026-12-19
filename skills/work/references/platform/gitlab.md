@@ -39,9 +39,9 @@ agent may not have it: `glab api user` shows the wrong account → prefix the co
 - Read the MR's own pipeline, not the branch's: `glab api projects/<id>/merge_requests/N` → `target_project_id` and
   `target_branch` must be the recorded target; `head_pipeline` must have `sha` equal to the sha you merge and
   `status: success`. MR **list** responses have no `head_pipeline`: use this call, or `.../merge_requests/N/pipelines`.
-- Wait for the pipeline (`work` step 9): `glab ci status --live --branch <source-branch> -R <target-project>` (a fork: the
-  project the pipeline runs in), one command per MR; then make the check above (still running → wait again: `--live` may
-  have followed another pipeline).
+- Wait for the pipeline (`work` step 9): wait on the MR's `head_pipeline` by its `project_id` and `id`, not by branch
+  (MR pipelines do not run on the branch ref). One command per MR, run in the background; then make the check above:
+  `until glab api projects/<pipeline-project-id>/pipelines/<pipeline-id> | grep -qE '"status": ?"(success|failed|canceled|skipped|manual)"'; do sleep 30; done`
 - Red pipeline with **no jobs** = the CI file is invalid: `glab api projects/<id>/pipelines/<pipeline-id>` →
   `yaml_errors`; check a fix before pushing with `glab api -X POST projects/<id>/ci/lint -F content=@.gitlab-ci.yml`.
 - Red integration branch: `glab ci list --ref <integration-branch> --source push -R <target-project>` (not scheduled
@@ -50,15 +50,17 @@ agent may not have it: `glab api user` shows the wrong account → prefix the co
 
 ## Merge
 
-Read the project first: `glab api projects/<id>` → `only_allow_merge_if_pipeline_succeeds`.
+Read the project first: `glab api projects/<id>` → `only_allow_merge_if_pipeline_succeeds`,
+`allow_merge_on_skipped_pipeline`.
 
-**True, and AGENTS.md `Merge` says auto → native auto-merge.** Arm it only when everything in the merge gate except the
-pipeline already holds for this sha (evidence attached; high risk: review and approval of this sha; integration branch
-not red). Then, with the repo's own squash choice:
+**First true, second not true, and AGENTS.md `Merge` says auto → native auto-merge.** Arm it only when the MR has a
+pipeline for this sha and everything in the merge gate except that pipeline's result already holds (recorded target
+project and branch; evidence attached; high risk: review and approval of this sha; integration branch not red). Then,
+with the repo's own squash choice:
 
 ```
-glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succeeds=true -f sha=<full sha> \
-  -F should_remove_source_branch=true -F squash=<true|false>
+glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succeeds=true -F auto_merge=true \
+  -f sha=<full sha> -F should_remove_source_branch=true -F squash=<true|false>
 ```
 
 - 404 or 405 right after creating the MR = the pipeline does not exist yet: wait 10 seconds and retry, up to 5 times.
@@ -67,9 +69,10 @@ glab api -X PUT projects/<id>/merge_requests/N/merge -F merge_when_pipeline_succ
   it is not armed, whatever the call printed.
 - Before any further push, or when the integration branch turns red:
   `glab api -X POST projects/<id>/merge_requests/N/cancel_merge_when_pipeline_succeeds`.
-- Still wait for the pipeline and confirm `state: merged` before clean up.
+- Still wait for the pipeline and confirm `state: merged` before clean up. GitLab does not watch the integration branch:
+  one that turns red while the MR is armed does not stop the merge, so check it again after.
 
-**False** → never arm it (with no pipeline it would merge at once). Wait, pass the gate, then
+**Otherwise** → never arm it (with no pipeline, or a skipped one, it would merge at once). Wait, pass the gate, then
 `glab mr merge N -R <target-project> -y --sha <sha> --auto-merge=false`. If you own the project, propose turning
 "Pipelines must succeed" on (available on Free).
 
@@ -78,12 +81,13 @@ Revert: the MR page's Revert button, or `git revert -m 1 <merge sha>` on a branc
 ## Evidence
 
 Images and video go to the project's uploads, not to CI artifacts. `glab api -F file=@x` does not send multipart; use
-curl with glab's token as a Bearer header (`PRIVATE-TOKEN` rejects an OAuth token). Run `glab api user` first (refreshes
+curl with glab's token as a Bearer header (`PRIVATE-TOKEN` rejects an OAuth token), passed on stdin so it is not in the
+process list. Run `glab api user` first (refreshes
 the token), and never print the token:
 
 ```
 TOKEN=$(glab config get token --host <host>)
-curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" -F "file=@shot.png" "https://<host>/api/v4/projects/<id>/uploads"
+printf 'Authorization: Bearer %s' "$TOKEN" | curl -sS --fail-with-body -H @- -F "file=@shot.png" "https://<host>/api/v4/projects/<id>/uploads"
 ```
 
 Empty token (stored in the keyring): take it from `glab auth status --hostname <host> --show-token` into the variable.

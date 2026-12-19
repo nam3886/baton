@@ -332,10 +332,12 @@ The block names one platform and the remote now points to another: detect again 
 
 - **Stale refs**: `origin/*` left from the old host make branches that were never pushed to the new one look present.
   Compare `git ls-remote --heads <remote>` with `git branch -r`; keep a local branch for each commit only an old ref
-  holds, then `git fetch --prune <remote>` and `git remote set-head <remote> -a`.
+  holds, then `git fetch --prune <remote>` and `git remote set-head <remote> -a`, before any worktree is made. Until
+  then take the integration branch from `git ls-remote --symref <remote> HEAD`: `origin/HEAD` is still the old host's.
 - **Open work**: a branch cut before the CI file reached the new integration branch gets no pipeline and cannot merge
-  under "Pipelines must succeed": after the CI file has merged, rebase it on the new integration branch and push with
-  `--force-with-lease`. List the branches; rebase only the user's own, on accept.
+  under "Pipelines must succeed": after the CI file has merged, rebase it on the new integration branch. A branch already
+  on the new host: its remote tip must be in the local branch before the rebase (else stop: someone else's commits), and
+  push with `--force-with-lease=<branch>:<that tip>`. List the branches; rebase only the user's own, on accept.
 - **Old platform**: issue and PR numbers do not carry over; old CI files and templates go on `Old to remove`.
 
 ## Paths

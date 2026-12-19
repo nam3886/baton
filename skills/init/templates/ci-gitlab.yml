@@ -34,7 +34,8 @@ test:
 # The job's clone may hold only the MR ref. To read the integration branch (add GIT_DEPTH: 0 if history is needed):
 #   git fetch "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" <integration-branch>
 
-# Jobs that start containers through the runner's docker.sock:
+# Jobs that start containers through the runner's docker.sock. The socket gives a job root on the runner host and reach
+# into other jobs: only on runners that run trusted projects' code.
 # integration:
 #   image: docker:<pinned CLI version no newer than the oldest daemon in the runner group supports>-cli
 #   timeout: 30 minutes
