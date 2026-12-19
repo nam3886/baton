@@ -15,6 +15,8 @@ Reply in the `Language` of the baton block.
    plugin manifest (two folders up from this skill). List what changed between the repo's version and the kit's.
 3. Update only what baton owns:
    - the block between the markers (keep the repo's values: mode, branch, issues, evidence, high-risk globs, files);
+   - `baton-checks` must run every command on the AGENTS.md `Fast` line, type check included: a missing one is a preview
+     line;
    - lines in the lefthook file whose command name starts with `baton-`, and the lines between `# baton:start` and `# baton:end` in any existing hook file baton added them to;
    - template-derived files (CI, PR template): compare the repo's file with the new template; baton's own lines
      update, anything else that differs is the user's: show both and ask. Any CI change (permissions, cache, action
@@ -24,7 +26,7 @@ Reply in the `Language` of the baton block.
      `contents: read` gets its own `permissions:` block. A workflow baton did not create gets only `baton:init` step 1's
      **hygiene** proposals.
    Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
-   update is complete. An older block has no `Platform`, `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing` or `Commits` lines: add them (issue closing = on merge unless a mechanism that exists does it; language = what the
+   update is complete. An older block has no `Platform`, `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing`, `Commits`, `Install`, `Test tiers` or `Platform settings` lines: add them (the last three as `baton:init` step 1 detects them, asking once what only the user knows, such as who manages the settings; issue closing = on merge unless a mechanism that exists does it; language = what the
    user types; providers as `baton:init` step 0 finds them; commits as `baton:init` detects the commit convention). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Also run `baton:init` step 1's **Canonical names** (fix stale repo names in what baton wrote) and **Direct pushes
@@ -38,6 +40,7 @@ Reply in the `Language` of the baton block.
    `.git/hooks/post-checkout` → add them as `baton:init` step 4.3 says (each a preview line); after changing the lefthook file run
    `lefthook install pre-push`, which regenerates the hook. Copies of kit files in other worktrees (`git worktree list`)
    are updated too: one equal to the old file is replaced, one that differs is shown, not overwritten.
+   `Platform settings` org-managed → no project setting or PR/MR template change, labels only if it says yes.
 4. Show the plan as one preview (file → change), wait for "accept". `baton:init` step 3 "The accepted preview is the
    whole change list" applies: existing hooks, configs and settings change only through their own line with a reason.
    Then apply, run the checks once, and bump the version in

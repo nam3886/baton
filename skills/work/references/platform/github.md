@@ -30,7 +30,7 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
   (status). One red, pending, skipped or neutral result of either kind fails the name, even beside a green one; a green
   result from an app other than the rule's `integration_id`/`app_id` does not count. Also read `gh pr view N -R <target-repo> --json mergeStateStatus`: anything but `CLEAN` is not ready (`BLOCKED`, `BEHIND`, `DIRTY`, `UNKNOWN`), except `HAS_HOOKS` (ready) and `UNSTABLE` (a non-required result is red: ready only when the required set was read and passes above, else ask); this is GitHub's own verdict, including the test merge commit, which results on the head sha do not show. Required set, source or verdict cannot be determined → stop and ask.
 - Merge: `gh pr merge N -R <target-repo> --merge|--squash|--rebase --match-head-commit <sha>` with a method the repo allows. Merge queue on: `gh pr merge N -R <target-repo> --auto --match-head-commit <sha>` (no method) and confirm it landed. Turn on
-  "Automatically delete head branches" in repo settings if you own it; else `git push <push-remote> --delete <branch>` (a fork's own remote, not upstream).
+  "Automatically delete head branches" in repo settings if you own it (and AGENTS.md `Platform settings` allows it); else `git push <push-remote> --delete <branch>` (a fork's own remote, not upstream).
 - Wait for checks (`work` step 9): `gh pr checks N -R <target-repo> --watch` (no `--fail-fast`: an optional red job would end the
   wait while required ones still run), one command per PR. `no checks reported` right after a push: none has registered
   yet, so run `sleep 30` then the same command once more (that one retry is not polling); still none → CI did not start,
@@ -39,7 +39,8 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
   whose evidence nobody read can merge.
 - Red integration branch: for each build or test workflow that runs on pushes to it (not deploy or housekeeping ones), `gh run list -R <target-repo> --workflow <file> --branch
   <integration-branch> --event push -L 10 --json databaseId,conclusion,headSha`. Take the newest run with a verdict (skip
-  running, `cancelled`, `skipped`); any not `success` → red. Green again = a `success` run on the commit that fixed it or
+  running, `cancelled`, `skipped`); any not `success` → red. A `cancelled` run newer than that one may hold a failed job
+  (`gh run view <id> -R <target-repo> --json jobs`): that is red too. Green again = a `success` run on the commit that fixed it or
   later (`gh run watch <id> -R <target-repo>`), not an older one. A known flake: `gh run rerun <id> -R <target-repo> --failed`, then watch it.
 - Revert: `gh pr revert N -R <target-repo>`.
 - Fork without write access: push to your fork remote, `gh pr create --repo <upstream> --base <integration-branch> --head <you>:<branch>`; the base is `<target-remote>/<integration-branch>` (`upstream`).
