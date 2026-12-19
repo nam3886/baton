@@ -59,13 +59,13 @@ AGENTS.md.
    worker is told not to call `gh`, and its sandbox may have no network or login; do not widen it for this), done-when, risk, evidence to deliver, "edit in the worktree; do not push, open
    or comment on a PR, or call `gh`/`glab`; reply in at most 5 lines". Claude and Codex workers also run the fast checks (step 5; say so in the brief); Gemini and
    Antigravity workers only edit and you run them. Check the diff (below), commit (message per AGENTS.md `Commits`; no such line: `<type>: <one line in English>`, type as in the branch name; a squash merge makes the PR title the commit), push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
-   Workers are not confined and you are the last gate before code leaves, so check every diff before commit or push:
-   - Scan all of it fast, not line by line: the file list and stat (`git status -uall`, `git diff --stat`) against the
-     task, and red flags anywhere: secrets or credentials; deleted or skipped tests; disabled checks or hooks; edits to
+   So you are the last gate before code leaves; check every diff before commit or push:
+   - Scan all of it fast, not line by line: the file list and stat against the task (`git status -uall`,
+     `git diff HEAD --stat`; new untracked files are part of the diff), and red flags anywhere: secrets or credentials; deleted or skipped tests; disabled checks or hooks; edits to
      CI, hooks or agent/process files; vendored or third-party code or assets that must not be committed; files outside
      the task.
    - Read line by line: everything under the AGENTS.md high-risk paths, and whatever the scan flags.
-   - The rest (UI, tests, generated files) may be skimmed when CI covers it.
+   - The rest (UI, tests, generated files) may be skimmed when CI covers it; else read it.
    - Split work so each PR's hand-written part stays reviewable; tests and generated files do not count.
 5. **Checks.** Fetch and rebase on `<base-ref>` (the runner reference) before the first push. Here run only the fast
    checks for the area changed (affected tests and the AGENTS.md "Checks" fast commands, where repo-specific pre-push
