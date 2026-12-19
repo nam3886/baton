@@ -1,6 +1,6 @@
 {
   "name": "baton",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "description": "Workflow kit for AI coding agents: turn \"do X\" into an issue, a branch, a tested PR with evidence, a merge and a clean tree. Four skills: init, work, update, remove.",
   "author": {
     "name": "nam3886",
