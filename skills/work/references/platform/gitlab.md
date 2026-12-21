@@ -142,10 +142,11 @@ the token), and never print the token:
 
 ```
 TOKEN=$(glab config get token --host <host>)
+[ -n "$TOKEN" ] || TOKEN=$(glab auth status --hostname <host> --show-token 2>&1 | sed -n 's/.*Token[^:]*: *//p')   # keyring
 printf 'Authorization: Bearer %s' "$TOKEN" | curl -sS --fail-with-body -H @- -F "file=@shot.png" "https://<host>/api/v4/projects/<id>/uploads"
 ```
 
-Empty token (stored in the keyring): take it from `glab auth status --hostname <host> --show-token` into the variable.
+Keep every token command inside `$(...)` as above: run alone, it prints the token.
 In a private or internal project, uploaded images and video show only to signed-in users with access while the project
 setting "Require authentication to view media files" is on (`glab api projects/<id>` → `enforce_auth_checks_on_uploads`).
 Off → anyone with the URL sees them: upload nothing sensitive, and tell the user. Someone outside who must see the
@@ -163,6 +164,19 @@ cached private image is then usable by a job that could not pull it.
 
 Quota: gitlab.com shared runners spend monthly compute minutes; a project or group runner avoids it, and a self-managed
 host may have no shared runner at all. Online runners:
-`glab api "projects/<id>/runners?status=online"` (quote the URL: an unquoted `?` is a zsh glob and stops before the API is called); tags: `glab api runners/<runner-id>` → `tag_list`, `run_untagged`. Self-managed hosts: pass `--hostname`. Always run it for a private project (visibility via `glab api projects/<id>`), never for a public one; propose a runner only when its tags fit the job. No list or no access → say so, propose nothing.
+`glab api --paginate "projects/<id>/runners?status=online&per_page=100"` (quote the URL: an unquoted `?` is a zsh glob and stops before the API is called); tags: `glab api runners/<runner-id>` → `tag_list`, `run_untagged`. Self-managed hosts: pass `--hostname`. Always run it for a private project (visibility via `glab api projects/<id>`), never for a public one; propose a runner only when its tags fit the job. No list or no access → say so, propose nothing.
 
-Report: `glab mr list --merged`, `glab ci list --ref <integration-branch>`, `glab issue list -l needs-owner`; same numbers as GitHub.
+Report, every list read to its end (one page is 20-100 rows):
+
+```
+glab api --paginate "projects/<id>/merge_requests?state=merged&updated_after=<start>&updated_before=<end>&per_page=100"   # keep merged_at in the period
+glab api --paginate "projects/<id>/merge_requests?state=opened&per_page=100"
+glab api --paginate "projects/<id>/pipelines?updated_after=<start>&updated_before=<end>&per_page=100"
+glab api --paginate "projects/<id>/issues?state=opened&labels=needs-owner&per_page=100"
+```
+Same numbers as GitHub; keep each query to a date window small enough that its list ends well short of the host's
+record limit. Gate time: pipelines with `source` `merge_request_event` (branch-only CI: the branch `push`
+ones) and `status` `success` or `failed`, `updated_at` − `created_at`; say how many pipelines the median and p90 used. A retry runs inside the same
+pipeline and moves `updated_at`, and the pipeline list does not show it: read the pipeline's jobs twice, paginated
+(`projects/<id>/pipelines/<pid>/jobs?per_page=100` and the same with `&include_retried=true`); more jobs with it → the
+pipeline was retried, leave it out.

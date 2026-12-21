@@ -25,13 +25,17 @@ Reply in the `Language` of the baton block.
      worktree (committed: the update PR; local-only: branch `chore/baton-ci`). A job that needs more than
      `contents: read` gets its own `permissions:` block. A workflow baton did not create gets only `baton:init` step 1's
      **hygiene** proposals.
+   A block whose `Test tiers` says `none (no CI)` stays as it is: no target. A block that already has `Test tiers` without a target keeps its tiers and quarantine list as they are: the preview adds
+   only the missing `target` (what the repo's recent gate times show, or the default), never a rewrite of the tiers.
    Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
    update is complete. An older block has no `Platform`, `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing`, `Commits`, `Install`, `Test tiers` or `Platform settings` lines: add them (the last three as `baton:init` step 1 detects them, asking once what only the user knows, such as who manages the settings; issue closing = on merge unless a mechanism that exists does it; language = what the
    user types; providers as `baton:init` step 0 finds them; commits as `baton:init` detects the commit convention). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Also run `baton:init` step 1's **Canonical names** (fix stale repo names in what baton wrote) and **Direct pushes
    to the integration branch** (same proposal and rules; never a hook exception), and **Kept rules need an enforcer** on the rules already
-   in AGENTS.md; put all three in the preview. A changed rule is the user's text: it needs its own yes.
+   in AGENTS.md, and **Contradictions** in the repo's own
+   instructions (AGENTS.md outside the markers, CLAUDE.md and every file either imports); each named in the preview and the
+   report with its file and line; put all four in the preview. A changed rule is the user's text: it needs its own yes.
    An accepted direct-push fix edits the user's file, not baton's: it needs its own yes and, in either mode, goes as
    its own PR (branch `chore/baton-push-fix`) from a worktree. Declined → say in the report that the file
    will be refused.
