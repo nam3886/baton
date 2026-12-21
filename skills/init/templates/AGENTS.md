@@ -38,7 +38,7 @@ handoff files.
 - <what high risk means here and why; one-way changes such as schema migrations need the owner>
 
 ## Machines
-- <only if there is more than one machine: what runs where, what not to touch>
+- <only if there is more than one machine: roles ("CI host", "production host"), what runs where, what not to touch; no hostnames, IPs or user names>
 
 ## Release
 - <only when the owner says release: steps; how to roll back>
