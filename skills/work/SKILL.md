@@ -159,7 +159,7 @@ ask the owner.
   measure where the time goes first (queue, setup, build, tests, the slowest tail), then fix the largest part with the
   cheapest lever that moves it: setup cached or built into the job image; parallelism inside the job, load balanced;
   controlled time instead of real waiting; only what the change affects on the PR, the full set after merge (select
-  inside the job: a required check whose job is skipped never passes; a docs-only change skips the heavy jobs, never every required one: a light required job always runs, or a "pipeline must succeed" rule blocks it: GitLab `rules:changes`); more machines last. Never by raising a timeout or
+  inside the job: a required check whose job is skipped never passes; a docs-only change skips heavy steps inside required jobs or jobs that are not required, and at least one light required job always runs, or a "pipeline must succeed" rule blocks it: GitLab `rules:changes`); more machines last. Never by raising a timeout or
   deleting coverage without the owner (Fowler, Continuous Integration: keep the build fast; Google SWE book ch. 23).
   Self-hosted runners only: send heavy jobs to machines sized for them (runner labels or tags), and count the capacity
   other jobs and repos share before adding parallel jobs.

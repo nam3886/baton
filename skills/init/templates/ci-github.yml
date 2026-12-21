@@ -10,8 +10,8 @@ on:
   pull_request:
   merge_group:
 
-# Do not put `paths-ignore` on a required workflow: a skipped one leaves the required check pending. Skip heavy jobs inside
-# it and keep one light job that always runs.
+# Do not put `paths-ignore` on a required workflow: a skipped one leaves the required check pending. Skip heavy steps inside
+# its required jobs (a skipped required job never passes) and keep one light required job that always runs.
 
 # Least privilege: a job that writes (comments, releases, packages) gets its own `permissions:` block.
 permissions:
