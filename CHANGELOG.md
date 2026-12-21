@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/nam3886/baton/compare/v0.5.0...v0.6.0) (2026-12-21)
+
+
+### Features
+
+* separate deploy from release in the kit ([#50](https://github.com/nam3886/baton/issues/50)) ([6860838](https://github.com/nam3886/baton/commit/68608383fcd207bfd9a03c2e7e907d928469fec2))
+
 ## [0.5.0](https://github.com/nam3886/baton/compare/v0.4.0...v0.5.0) (2026-12-21)
 
 
