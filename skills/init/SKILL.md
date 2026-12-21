@@ -193,7 +193,8 @@ Read, do not guess. Note each finding for the preview.
 - **Contradictions**: read the repo's own agent instructions (AGENTS.md outside the baton markers, and what it or
   CLAUDE.md includes) against the block init will write and `../work/SKILL.md`. Two rules that cannot both be followed
   make an agent pick one at random (Claude Code memory docs), for example a manual full gate before merge or deploy that
-  repeats what CI ran, against `baton:work` Deploy. Each is a preview line quoting the repo's rule and the kit's. The owner
+  repeats what CI ran, or a deploy that needs the owner's approval each time while CI deploys automatically, against
+  `baton:work` Deploy. Each is a preview line quoting the repo's rule and the kit's. The owner
   decides; without their own yes the repo's text stays, and baton never rewrites it on its own.
 - **Open baton PRs**: for this repo and each other repo a PR could go to, follow `../work/references/baton-prs.md`;
   an earlier run may already have opened the one you are about to plan.
