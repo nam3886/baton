@@ -52,8 +52,8 @@ AGENTS.md.
 
 1. **Understand.** Vague? Ask one question, then go. "Continue issue N" or an existing branch: read the issue first;
    its first comment holds branch, worktree and PR link. Search for an existing issue or PR before creating one. Several repos? One main issue, one PR per repo, each PR links it.
-2. **Issue.** Create it (or use the one given): `Task: <one sentence> · Done when: <measurable> · Evidence:
-   <screenshot | video | test output> · Risk: normal | high (why)`. Claim it: assign yourself and add `in-progress`,
+2. **Issue.** Create it (or use the one given): `Task: <one sentence> · Done when: <measurable, edge cases included, agreed on the issue before coding> · Evidence:
+   <screenshot | video | test output> · Risk: normal | high (why)`. Agreeing the criteria first and preferring a standard tool or library over a self-written guard avoid review loops (Google Engineering Practices: code review, small CLs). Claim it: assign yourself and add `in-progress`,
    then re-read the assignees: someone else's claim wins, pick another. AGENTS.md `Platform settings` says no labels → the assignee and a comment carry that state, here and wherever a label is named below. Write branch, worktree and PR link on the
    issue as soon as they exist; use full URLs.
 3. **Branch and worktree.** `<type>/<issue>-<slug>` (type: feat, fix, refactor, docs, test, chore), one worktree per
@@ -71,7 +71,7 @@ AGENTS.md.
    Antigravity workers only edit and you run them. Check the diff (below), commit (message per AGENTS.md `Commits`; types and scopes only as the repo's commit linter allows, no scope rather than an invented one such as a tool's name; no such line: `<type>: <one line in English>`, type as in the branch name; a squash merge makes the PR title the commit), push and open the PR. A worker's shell is not confined to the worktree: give it only a clean one.
    So you are the last gate before code leaves; check every diff before commit or push:
    - Scan all of it fast, not line by line: the file list and stat against the task (`git status -uall`,
-     `git diff HEAD --stat`; new untracked files are part of the diff), and red flags anywhere: secrets or credentials; deleted or skipped tests; raised timeouts or added retries; disabled checks or hooks; edits to
+     `git diff HEAD --stat`; new untracked files are part of the diff), and red flags anywhere: secrets or credentials; hosts, IPs, users or absolute home paths (a repo declares capabilities, not infrastructure: below); deleted or skipped tests; raised timeouts or added retries; disabled checks or hooks; edits to
      CI, hooks or agent/process files; vendored or third-party code or assets that must not be committed; files outside
      the task.
    - Read line by line: everything under the AGENTS.md high-risk paths, and whatever the scan flags.
@@ -159,7 +159,7 @@ ask the owner.
   measure where the time goes first (queue, setup, build, tests, the slowest tail), then fix the largest part with the
   cheapest lever that moves it: setup cached or built into the job image; parallelism inside the job, load balanced;
   controlled time instead of real waiting; only what the change affects on the PR, the full set after merge (select
-  inside the job: a required check whose job is skipped never passes); more machines last. Never by raising a timeout or
+  inside the job: a required check whose job is skipped never passes; a docs-only change skips heavy steps inside required jobs or jobs that are not required, and at least one light required job always runs, or a "pipeline must succeed" rule blocks it: GitLab `rules:changes`); more machines last. Never by raising a timeout or
   deleting coverage without the owner (Fowler, Continuous Integration: keep the build fast; Google SWE book ch. 23).
   Self-hosted runners only: send heavy jobs to machines sized for them (runner labels or tags), and count the capacity
   other jobs and repos share before adding parallel jobs.
@@ -170,6 +170,20 @@ ask the owner.
   that passes only on retry is recorded (log and artifact) and gets an issue (search first). Flaky two or three times →
   quarantine it out of the gate through the checked-in list, each entry linking its issue; it returns when fixed. No
   list yet → add one with the test tool's own skip or tag mechanism, in its own PR.
+
+- **Fixtures and data.** A job that needs fixtures fails on a missing one, and a skipped test fails that job: nothing skips silently. Logic tests build their
+  own minimal data (test data builders), never read real production data; validating real data is its own job. Many fast
+  unit tests, few slow end-to-end (Fowler, test pyramid; Meszaros, xUnit Test Patterns; Fowler, Eradicating Non-Determinism in Tests).
+
+## A repo declares capabilities, not infrastructure
+
+Hosts, IPs, users, machine paths, core counts and personal tool config stay out of the repo (12factor.net/config).
+CI picks runners by capability tags (GitHub/GitLab runner labels or tags); per-environment values come from CI/CD
+variables, deployment Environments or runner config, and a script fails with a clear message when one is missing, never
+falls back to one person's machine. Docs, AGENTS.md included, name roles ("CI host", "production host"), not machines,
+and never describe another repo's infrastructure. Test data uses documentation ranges (RFC 5737, `example.com`) and fake
+accounts. Suggest a rule in the secret or pattern scanner the repo already uses that blocks absolute home paths and
+private IPs.
 
 ## Many PRs at once
 
@@ -215,13 +229,16 @@ Workers and subagents return summaries. No polling loops, sleeps (beyond a platf
 
 Use the platform reference's report commands: merged PRs and per-day rate, reverts, red runs on the integration
 branch, median open→merge time, PR gate time as median and p90 over the period's runs, queue time included (never one
-sample; no CI → leave it out), average `Token:` per PR, open PRs, issues `needs-owner`, leftover branches
+sample; no CI → leave it out), lead time for changes split by stage (coding, MR/PR to green, review rounds, waiting for approval, merge to release) as median and p90, naming the dominant stage (DORA, Accelerate), average `Token:` per PR, open PRs, issues `needs-owner`, leftover branches
 and worktrees. Five to ten lines.
 
 ## Deploy and rollback
 
 A commit on the integration branch whose required checks are green, post-merge suite included, is deployable (DORA,
-continuous delivery): add no manual gate that repeats what CI ran, and run no test load on a production host. A manual
+continuous delivery): add no manual gate that repeats what CI ran, and run no test load on a production host. Build the
+artifact once and promote that exact artifact, never rebuild per environment; deploy automatically from the green branch
+with a health check and rollback; slow checks (such as full mutation testing) run on a schedule, off the deploy path; no
+build output is committed (Humble & Farley, Continuous Delivery). A manual
 gate moving into CI stays until the CI version has proven itself on real changes; then remove it.
 
 A merged change broke something: revert first, fix after. Revert it through the platform (GitHub's Revert button or `gh pr revert`, GitLab's
