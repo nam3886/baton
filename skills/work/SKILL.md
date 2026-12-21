@@ -243,5 +243,9 @@ build output is committed (Humble & Farley, Continuous Delivery). A manual
 gate moving into CI stays until the CI version has proven itself on real changes; then remove it.
 
 A merged change broke something: revert first, fix after. Revert it through the platform (GitHub's Revert button or `gh pr revert`, GitLab's
-revert) and merge through step 9; say so in the next report. Releases: follow AGENTS.md "Release", only when the user
-says.
+revert) and merge through step 9; say so in the next report.
+
+Deploy is not release. Deploy (a service the team runs) is continuous from the green branch, and the owner's approval
+is at the change (PR/MR), not per deploy (Humble & Farley; DORA). A release of a versioned artifact to users (a desktop
+app, a package, a mobile build) is what AGENTS.md "Release" says: its trigger (the owner's word, a tag, a schedule) and
+its steps; follow that.

@@ -42,7 +42,8 @@ handoff files.
 - <only if there is more than one machine: roles ("CI host", "production host"), what runs where, what not to touch; no hostnames, IPs or user names>
 
 ## Release
-- <only when the owner says release: steps; how to roll back>
+- <deploy (a service): how deploy and rollback run, not a manual approval; owner approval is at the PR/MR>
+- <release of a versioned artifact to users, if any: what triggers it (owner's word, tag, schedule); steps; how to roll back>
 
 ## Never
 - <repo rules that no check can enforce>
