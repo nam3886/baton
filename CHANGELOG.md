@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.17](https://github.com/nam3886/baton/compare/v0.3.16...v0.3.17) (2026-12-21)
+
+
+### Bug Fixes
+
+* waiting, slow gates, gate-time report, deploy rule and three debts ([#44](https://github.com/nam3886/baton/issues/44)) ([ecb9abc](https://github.com/nam3886/baton/commit/ecb9abcfb5494953bae37f351ead455d459937fd))
+
 ## [0.3.16](https://github.com/nam3886/baton/compare/v0.3.15...v0.3.16) (2026-12-19)
 
 
