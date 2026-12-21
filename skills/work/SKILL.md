@@ -53,7 +53,7 @@ AGENTS.md.
 1. **Understand.** Vague? Ask one question, then go. "Continue issue N" or an existing branch: read the issue first;
    its first comment holds branch, worktree and PR link. Search for an existing issue or PR before creating one. Several repos? One main issue, one PR per repo, each PR links it.
 2. **Issue.** Create it (or use the one given): `Task: <one sentence> · Done when: <measurable, edge cases included, agreed on the issue before coding> · Evidence:
-   <screenshot | video | test output> · Risk: normal | high (why)`. Prefer a standard tool or library over a self-written guard: fewer review rounds (Google Engineering Practices: small CLs). Claim it: assign yourself and add `in-progress`,
+   <screenshot | video | test output> · Risk: normal | high (why)`. Agreeing the criteria first and preferring a standard tool or library over a self-written guard avoid review loops (Google Engineering Practices: code review, small CLs). Claim it: assign yourself and add `in-progress`,
    then re-read the assignees: someone else's claim wins, pick another. AGENTS.md `Platform settings` says no labels → the assignee and a comment carry that state, here and wherever a label is named below. Write branch, worktree and PR link on the
    issue as soon as they exist; use full URLs.
 3. **Branch and worktree.** `<type>/<issue>-<slug>` (type: feat, fix, refactor, docs, test, chore), one worktree per
@@ -159,7 +159,7 @@ ask the owner.
   measure where the time goes first (queue, setup, build, tests, the slowest tail), then fix the largest part with the
   cheapest lever that moves it: setup cached or built into the job image; parallelism inside the job, load balanced;
   controlled time instead of real waiting; only what the change affects on the PR, the full set after merge (select
-  inside the job: a required check whose job is skipped never passes; a docs-only change skips the heavy jobs but always runs one light job, or a "pipeline must succeed" rule blocks it: GitLab `rules:changes`); more machines last. Never by raising a timeout or
+  inside the job: a required check whose job is skipped never passes; a docs-only change skips the heavy jobs, never every required one: a light required job always runs, or a "pipeline must succeed" rule blocks it: GitLab `rules:changes`); more machines last. Never by raising a timeout or
   deleting coverage without the owner (Fowler, Continuous Integration: keep the build fast; Google SWE book ch. 23).
   Self-hosted runners only: send heavy jobs to machines sized for them (runner labels or tags), and count the capacity
   other jobs and repos share before adding parallel jobs.
