@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/nam3886/baton/compare/v0.3.17...v0.4.0) (2026-12-21)
+
+
+### Features
+
+* six generic delivery principles in the kit ([#46](https://github.com/nam3886/baton/issues/46)) ([21c2056](https://github.com/nam3886/baton/commit/21c20563d12c83be94df2b359ff8ad5f9473b8b9))
+
 ## [0.3.17](https://github.com/nam3886/baton/compare/v0.3.16...v0.3.17) (2026-12-21)
 
 
