@@ -16,7 +16,7 @@ handoff files.
 - Language: <reply language for this project>
 - Merge: <auto on green (+ approval if high risk) | the owner merges | owner approves each merge (CI does not run on PRs)>
 - Install (every new worktree): <command | none>
-- Test tiers: PR gate <fast jobs>, target <minutes, at most about 10>; after merge <heavy suite, newest tip only | none>; retries on CI only; quarantine list <path | none yet>
+- Test tiers: PR gate <fast jobs>, target <minutes; default about 10, the repo's own number replaces it>; after merge <heavy suite, newest tip only | none>; retries on CI only; quarantine list <path | none yet>
 - Platform settings: <yours to change | org-managed: change none; labels: yes | no>
 - Providers: <claude, codex: first = writer, next = fallback and reviewer>
 - Evidence: <web | desktop | mobile | game | logs | manual>: <one line on how, for this repo>

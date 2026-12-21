@@ -125,8 +125,8 @@ Read, do not guess. Note each finding for the preview.
 - **Install**: the command that makes a fresh clone able to run the hooks and checks (from the lockfile and the tool
   files; the clean, lockfile-respecting form; more than one → all, in order). Record it on the `Install` line: `work`
   runs it in every new worktree. Nothing to install → `none`.
-- **Heavy suite**: a full end-to-end, soak or load suite, or tests that alone push the PR pipeline past about 10
-  minutes (read recent run durations). It runs after merge on the integration branch for the newest tip only (GitHub:
+- **Heavy suite**: a full end-to-end, soak or load suite, or tests that alone push the PR pipeline past the repo's target (default about 10
+  minutes; read recent run durations). It runs after merge on the integration branch for the newest tip only (GitHub:
   its own workflow with `concurrency` `cancel-in-progress`; GitLab: only that job `interruptible`, `resource_group`),
   not in the PR gate (DORA continuous integration; Google SWE book,
   postsubmit). Cannot tell → ask (question 2). Move nothing in an existing pipeline without its own yes.

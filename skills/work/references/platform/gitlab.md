@@ -174,5 +174,7 @@ glab api --paginate "projects/<id>/merge_requests?state=opened&per_page=100"
 glab api --paginate "projects/<id>/pipelines?updated_after=<ISO date>&per_page=100"
 glab api --paginate "projects/<id>/issues?state=opened&labels=needs-owner&per_page=100"
 ```
-Same numbers as GitHub. Gate time: pipelines with `source` `merge_request_event` (branch-only CI: the branch `push`
-ones) and `status` `success` or `failed`, `updated_at` − `created_at`.
+Same numbers as GitHub; keep each query to a date window small enough that its list ends well short of the host's
+record limit. Gate time: pipelines with `source` `merge_request_event` (branch-only CI: the branch `push`
+ones) and `status` `success` or `failed`, `updated_at` − `created_at`, skipping a pipeline that was retried (a retry runs inside the same pipeline and moves
+`updated_at`; its first run is in the jobs' `started_at`/`finished_at`).

@@ -150,11 +150,12 @@ ask the owner.
 
 ## Tests: fast gate, controlled time, flaky tests
 
-- **Two tiers.** The PR gate holds only fast checks, kept under about 10 minutes (DORA: continuous integration).
+- **Two tiers.** The PR gate holds only fast checks, kept under the repo's target in AGENTS.md `Test tiers`, about 10 minutes when it has none (DORA: continuous integration).
   Heavy suites (full end-to-end, soak, load) run after merge on the integration branch, for the newest tip only: one
   run at a time, a superseded run is canceled automatically, gate jobs still run for every commit (Google SWE book:
   presubmit and postsubmit testing). Merges arriving faster than the suite finishes → run it on a schedule instead.
-- **Slow gate.** 10 minutes is a ceiling, not the target: the repo writes its own in AGENTS.md (`Test tiers`). Over it,
+- **Slow gate.** About 10 minutes is only the default: the repo's own target in AGENTS.md (`Test tiers`) replaces it, higher or lower, and
+  is what "over" means here. Over it,
   measure where the time goes first (queue, setup, build, tests, the slowest tail), then fix the largest part with the
   cheapest lever that moves it: setup cached or built into the job image; parallelism inside the job, load balanced;
   controlled time instead of real waiting; only what the change affects on the PR, the full set after merge (select
