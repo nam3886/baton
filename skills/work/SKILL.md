@@ -91,6 +91,7 @@ AGENTS.md.
 7. **PR.** Title per the `PR title` part of AGENTS.md `Commits` (`same` = the commit format; `free form` or no `Commits` line: one clear line in English, `<type>: ...` by default); body from the PR template: `Closes #<issue>` when the keyword is what closes it (see Issue closing), this PR is the issue's only one and targets the default branch (closing keywords do nothing
    elsewhere), else `Refs #<issue>`
    (hub issues: `<hub>#<issue>` with either word), `Written by: <provider>`, evidence, risk. Draft until the local checks pass.
+   **Limit work in progress**: keep at most the AGENTS.md `Open PRs awaiting merge` number (default 3) of PRs ready and waiting to merge; open the next when one merges or closes. Where merges rebase or fast-forward and no merge queue batches them, every waiting PR must rebase and rerun CI, so many open PRs multiply pipelines and jam runners (DORA: limit work in progress; Kanban WIP limits).
 8. **Review and approval, only for high risk**: decided from the final diff against the globs in AGENTS.md, not from a
    label set earlier:
    - Review by a different provider from the writer when one is available (`provider/` and `runner/`), else a fresh
