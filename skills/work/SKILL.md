@@ -102,9 +102,9 @@ AGENTS.md.
      PR): the user's words in this session that name the sha; merge in that same session. A session that ends before
      the merge leaves the PR ready and asks again next time.
    - Normal PRs: green checks + evidence are enough. No AI review, no red team.
-9. **Merge gate.** Do not leave a PR for the user's or a worker's next message: after its last push, start one wait
-   per PR that exits when its checks finish (platform reference), in the background if the tool wakes you on exit, else
-   in the foreground once nothing else is left. When it exits, run this gate; its exit code is not the gate.
+9. **Merge gate.** Do not leave a PR for the user's or a worker's next message: after its last push, wait for its
+   checks (Waiting, below). When the wait exits, run this gate; its exit code is not the gate. No check at all on a PR
+   (a bot's or another's) → read the platform reference for why before you act on it.
    **Red integration branch** (platform reference): merge nothing but its fix, and tell the user. First rule out a
    known flaky test (below: re-run once). A canceled heavy run is no verdict (a failed job beside it still counts).
    Newest heavy verdict red → the cause is among the commits since its last green run: find it (unclear → run the
@@ -138,12 +138,30 @@ AGENTS.md.
     Delete nothing unpushed. Once every PR of the issue has landed, remove `in-progress` and, if issues close on merge, close it (yourself, in the hub repo if issues live there; a closing keyword in a sole default-branch PR does it for you); if another recorded mechanism closes it, leave it open and comment what will. With PRs still open, comment which landed and leave it open; left open with a comment if a PR closed unmerged. Token cost
     (optional): `ccusage session --json` filtered to the worktree path, posted as `Token: in/out/cache` on the PR.
 
+## Waiting
+
+A session resumes only when something wakes it. Before you end a turn with work in flight, have exactly one wake armed
+for each thing you wait on: a worker's completion notice, or the platform reference's wait command run in the
+background so that its exit wakes you. "I will check later" wakes nothing. This tool cannot wake you from a background
+command → do the other work first, then run the wait in the foreground as the turn's last step, again if the tool's
+time limit cuts it. No notice
+or command can wait on it → say what is pending and what the user says to resume. Nothing to wait on → report done, or
+ask the owner.
+
 ## Tests: fast gate, controlled time, flaky tests
 
 - **Two tiers.** The PR gate holds only fast checks, kept under about 10 minutes (DORA: continuous integration).
   Heavy suites (full end-to-end, soak, load) run after merge on the integration branch, for the newest tip only: one
   run at a time, a superseded run is canceled automatically, gate jobs still run for every commit (Google SWE book:
-  presubmit and postsubmit testing). Merges arriving faster than the suite finishes → run it on a schedule instead. A gate that grows past the target: split or move tests, per AGENTS.md.
+  presubmit and postsubmit testing). Merges arriving faster than the suite finishes → run it on a schedule instead.
+- **Slow gate.** 10 minutes is a ceiling, not the target: the repo writes its own in AGENTS.md (`Test tiers`). Over it,
+  measure where the time goes first (queue, setup, build, tests, the slowest tail), then fix the largest part with the
+  cheapest lever that moves it: setup cached or built into the job image; parallelism inside the job, load balanced;
+  controlled time instead of real waiting; only what the change affects on the PR, the full set after merge (select
+  inside the job: a required check whose job is skipped never passes); more machines last. Never by raising a timeout or
+  deleting coverage without the owner (Fowler, Continuous Integration: keep the build fast; Google SWE book ch. 23).
+  Self-hosted runners only: send heavy jobs to machines sized for them (runner labels or tags), and count the capacity
+  other jobs and repos share before adding parallel jobs.
 - **Slow tests.** Never raise a timeout to hide a slow or oversized test. Split it, and control time in the test (an
   injectable clock; Playwright `page.clock`) instead of sleeping (Google SWE book: larger tests are slower and
   flakier).
@@ -190,16 +208,20 @@ and say why on the issue. Light tier for counting, reading logs, sorting issues.
 ## Saving tokens
 
 Machines check what machines can (lint, types, architecture rules, tests). Risk is decided from the diff. Read logs with tail/grep.
-Workers and subagents return summaries. No polling loops, sleeps (beyond a platform reference's one retry) or `tail -f` in a session: wait for the completion
-notice (or the process exit). Keep AGENTS.md short and stable.
+Workers and subagents return summaries. No polling loops, sleeps (beyond a platform reference's one retry) or `tail -f` in a session: wait as Waiting says. Keep AGENTS.md short and stable.
 
 ## Report (when asked)
 
 Use the platform reference's report commands: merged PRs and per-day rate, reverts, red runs on the integration
-branch, median open→merge time, average `Token:` per PR, open PRs, issues `needs-owner`, leftover branches
+branch, median open→merge time, PR gate time as median and p90 over the period's runs, queue time included (never one
+sample; no CI → leave it out), average `Token:` per PR, open PRs, issues `needs-owner`, leftover branches
 and worktrees. Five to ten lines.
 
-## Rollback
+## Deploy and rollback
+
+A commit on the integration branch whose required checks are green, post-merge suite included, is deployable (DORA,
+continuous delivery): add no manual gate that repeats what CI ran, and run no test load on a production host. A manual
+gate moving into CI stays until the CI version has proven itself on real changes; then remove it.
 
 A merged change broke something: revert first, fix after. Revert it through the platform (GitHub's Revert button or `gh pr revert`, GitLab's
 revert) and merge through step 9; say so in the next report. Releases: follow AGENTS.md "Release", only when the user

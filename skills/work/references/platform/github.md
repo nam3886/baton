@@ -37,6 +37,10 @@ An SSH remote ignores `GH_TOKEN` and uses the user's own key: say so in the prev
   find out why. Do not use
   `--auto` for this: private repos on GitHub Free lack it, and it stays armed when a writer pushes again, so a head
   whose evidence nobody read can merge.
+- A PR that a workflow opened or updated with the repo's own `GITHUB_TOKEN` (release and dependency bots): its
+  `pull_request` runs wait for approval and no checks show: do not merge over that. Someone with write access selects
+  **Approve workflows to run** on the PR; then wait and gate as usual. To run them without approval the owner gives that
+  workflow a GitHub App or personal access token (GitHub docs, GITHUB_TOKEN).
 - Red integration branch: for each build or test workflow that runs on it after a push or on a schedule (not deploy or
   housekeeping ones), and for each of those triggers it has (`on:`), `gh run list -R <target-repo> --workflow <file>
   --branch <branch> --event <push|schedule> -L 50 --json databaseId,conclusion,headSha` (`<branch>`: the integration
@@ -63,13 +67,16 @@ are free; never run fork PRs on self-hosted runners.
 
 ```
 since=$(date -d '7 days ago' +%F 2>/dev/null || date -v-7d +%F)    # PowerShell: (Get-Date).AddDays(-7).ToString('yyyy-MM-dd')
-gh pr list --state merged --search "merged:>=$since" --json number,title,createdAt,mergedAt,comments
-gh run list --branch <integration-branch> --created ">=$since" --json workflowName,conclusion
-gh pr list --json number,title,isDraft,labels
-gh issue list -l needs-owner
+gh pr list --state merged --search "merged:>=$since" -L 200 --json number,title,createdAt,mergedAt,comments
+gh run list --branch <integration-branch> --created ">=$since" -L 200 --json workflowName,conclusion
+gh run list --event pull_request --created ">=$since" -L 200 --json headSha,workflowName,createdAt,updatedAt,conclusion,attempt
+gh pr list -L 200 --json number,title,isDraft,labels
+gh issue list -l needs-owner -L 200
 git worktree list ; git branch -r --merged origin/<integration-branch>
 ```
-Count reverts by title `Revert "`; median of mergedAt − createdAt; average of `Token:` comment lines.
+A list as long as its `-L` was cut: double it and run again. Count reverts by title `Revert "`; median of mergedAt −
+createdAt; average of `Token:` comment lines. Gate time per head sha: from the earliest `createdAt` to the latest
+`updatedAt` of its required workflows' runs (`success` or `failure`, `attempt` 1).
 
-Online self-hosted runners: `gh api repos/<owner>/<repo>/actions/runners` (and `orgs/<owner>/actions/runners`); keep
+Online self-hosted runners: `gh api --paginate repos/<owner>/<repo>/actions/runners` (and `orgs/<owner>/actions/runners`); keep
 `status: online`. Always run it for a private repo (`gh repo view --json isPrivate`), whatever the workflow's `runs-on` says; never for a public one. No list or no access → say so, propose nothing.

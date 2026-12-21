@@ -31,7 +31,8 @@ Reply in the `Language` of the baton block.
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Also run `baton:init` step 1's **Canonical names** (fix stale repo names in what baton wrote) and **Direct pushes
    to the integration branch** (same proposal and rules; never a hook exception), and **Kept rules need an enforcer** on the rules already
-   in AGENTS.md; put all three in the preview. A changed rule is the user's text: it needs its own yes.
+   in AGENTS.md, and **Contradictions** in the repo's own
+   AGENTS.md text; put all four in the preview. A changed rule is the user's text: it needs its own yes.
    An accepted direct-push fix edits the user's file, not baton's: it needs its own yes and, in either mode, goes as
    its own PR (branch `chore/baton-push-fix`) from a worktree. Declined → say in the report that the file
    will be refused.

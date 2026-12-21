@@ -190,6 +190,11 @@ Read, do not guess. Note each finding for the preview.
   at release, never `Closes`" whose closing script goes → close on merge: `Closes #N`, or
   `baton:work` closes it where no keyword does, as with git-bug), or the
   missing step added to a named script or CI job, which keeps it. The user decides.
+- **Contradictions**: read the repo's own agent instructions (AGENTS.md outside the baton markers, and what it or
+  CLAUDE.md includes) against the block init will write and `../work/SKILL.md`. Two rules that cannot both be followed
+  make an agent pick one at random (Claude Code memory docs), for example a manual full gate before merge or deploy that
+  repeats what CI ran, against `baton:work` Deploy. Each is a preview line quoting the repo's rule and the kit's. The owner
+  decides; without their own yes the repo's text stays, and baton never rewrites it on its own.
 - **Open baton PRs**: for this repo and each other repo a PR could go to, follow `../work/references/baton-prs.md`;
   an earlier run may already have opened the one you are about to plan.
 - **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
@@ -231,7 +236,7 @@ Baton for <repo>
   Owner          <login whose official PR review approves high-risk changes; default the repo owner, an org needs a person>
   Merge          auto on green (+ approval if high risk) | you merge | owner approves each merge (CI not on PRs)   ← default: auto on your own repo, you merge on a shared one
   Install        <command run in every new worktree> | none
-  Test tiers     PR gate: <fast jobs> · after merge: <heavy suite, newest tip only> | none · quarantine list: <path | none yet>
+  Test tiers     PR gate: <fast jobs> · target <minutes> · after merge: <heavy suite, newest tip only> | none · quarantine list: <path | none yet>
   Settings       yours to change | org-managed: left as they are; labels yes | no
   Account        gh account <owner or the one with access> (token per command, active account untouched) | glab account <username> (+ GLAB_CONFIG_DIR if several)
   Language       <reply language>  ← what you are typing; change it here
@@ -253,12 +258,13 @@ Baton for <repo>
   Direct pushes  <file:line `command`> → refused by the push block; proposed: <before → after> | none found
   Old to remove  <file>: facts moved to AGENTS.md <section>; ...
   No enforcer    kept rule has no enforcer: "<rule>" (was <file:line>) → proposed: <standard way | step to add, where>
+  Contradictions <file:line "rule"> vs <kit rule> → yours stays (default) | <exact new text>: a yes of its own
   Other repos    <owner/name>: <files> → leave it (default) | open a cleanup PR: say "clean <owner/name>"
   Open PRs       <URL of an open baton PR for the same purpose> → reused, no new one
   Your checkout  stays on <branch>, untouched; committed files go through a separate worktree
 ```
 
-Leave out `Test tiers` when the repo has and gets no CI (the block line says `none (no CI)`), and `Project settings`, `CI hygiene`, `No enforcer`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
+Leave out `Test tiers` when the repo has and gets no CI (the block line says `none (no CI)`), and `Project settings`, `CI hygiene`, `No enforcer`, `Contradictions`, `Other repos` and `Open PRs` when there is nothing to show. A plain "accept" never touches
 another repo. `No enforcer`: one line per rule; accept takes the proposal, "keep <rule>" keeps it, written in AGENTS.md
 as done by hand and by whom. A change to a tracked file follows the same asking rule as `Direct pushes` below.
 `CI hygiene`: a plain accept does not change an existing workflow; it needs its own yes and goes in a PR from a worktree.
