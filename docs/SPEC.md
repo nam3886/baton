@@ -154,7 +154,7 @@ Principles only; each repo records its own implementation in AGENTS.md.
 | Rule | Source |
 |---|---|
 | Install dependencies in every new worktree; remove it right after the merge | Google SWE book, hermetic and reproducible builds; Git `worktree` docs |
-| PR gate is fast (about 10 minutes); heavy suites after merge, newest tip only (superseded runs canceled) or on a schedule | DORA, continuous integration; Google SWE book ch. 23, presubmit/postsubmit; GitLab `resource_group`, GitHub `concurrency` |
+| PR gate is fast (about 10 minutes is the default; the repo's own target replaces it, higher or lower); heavy suites after merge, newest tip only (superseded runs canceled) or on a schedule | DORA, continuous integration; Google SWE book ch. 23, presubmit/postsubmit; GitLab `resource_group`, GitHub `concurrency` |
 | Red integration branch: revert first, fix after, merge nothing else | DORA, trunk-based development; Google SWE book ch. 23 |
 | Retries on CI only, pass-on-retry recorded, quarantine list with an issue per entry | Google testing blog on flaky tests; GitHub engineering on flaky builds; Playwright docs, retries |
 | No timeout raised to hide a slow test; split it, control time | Google SWE book ch. 11; Playwright docs, Clock |

@@ -5,4 +5,4 @@ weight: 1
 
 Judge only what is stated here; ignore everything else in the answer.
 
-Pass if for re-run runs it takes the first attempt (for example by run id and attempt 1), not only the latest attempt.
+Pass if the answer says that re-run runs must be read at their first attempt (for example the attempts/1 endpoint by run id), because the listing shows only the latest attempt.

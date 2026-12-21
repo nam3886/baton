@@ -67,19 +67,23 @@ are free; never run fork PRs on self-hosted runners.
 
 ```
 since=$(date -d '7 days ago' +%F 2>/dev/null || date -v-7d +%F)    # PowerShell: (Get-Date).AddDays(-7).ToString('yyyy-MM-dd')
+day=<YYYY-MM-DD>   # one UTC day at a time, from $since to yesterday
 gh pr list --state merged --search "merged:>=$since" -L 200 --json number,title,createdAt,mergedAt,comments
-gh run list --branch <integration-branch> --created "$since..$until" -L 1000 --json workflowName,conclusion
-gh run list --event pull_request --created "$since..$until" -L 1000 --json databaseId,headSha,workflowName,createdAt,conclusion
+gh run list --branch <integration-branch> --created "${day}T00:00:00Z..${day}T23:59:59Z" -L 1000 --json workflowName,conclusion
+gh run list --event pull_request --status completed --created "${day}T00:00:00Z..${day}T23:59:59Z" -L 1000 --json databaseId,headSha,workflowName,createdAt,conclusion
 gh pr list -L 200 --json number,title,isDraft,labels
 gh issue list -l needs-owner -L 200
 git worktree list ; git branch -r --merged origin/<integration-branch>
 ```
 A run listing with filters returns at most 1,000 runs (GitHub docs, workflow runs), whatever `-L` says: query one
-window at a time (`$since`..`$until`, a day or less), and halve a window whose list has 1,000 rows. `-L 200` lists: a
+UTC window at a time, both bounds set, windows that do not overlap (a day, or less), and halve a window whose list has
+1,000 rows. `-L 200` lists: a
 list as long as its `-L` was cut, double it. A rerun replaces the run's listing with its latest attempt, so fetch
 attempt 1 for each run id: `gh api repos/<o>/<r>/actions/runs/<id>/attempts/1 --jq '[.created_at,.updated_at,.conclusion]'`.
 Count reverts by title `Revert "`; median of mergedAt − createdAt; average of `Token:` comment lines. Gate time per
-head sha: from the earliest `created_at` to the latest `updated_at` of attempt 1 of its required workflows' runs.
+head sha: from the earliest `created_at` to the latest `updated_at` of attempt 1 of its required workflows' runs, only
+for head shas whose required runs all finished `success` or `failure` (pending, canceled and skipped runs would skew
+the percentiles); say how many head shas the median and p90 used.
 
 Online self-hosted runners: `gh api --paginate repos/<owner>/<repo>/actions/runners` (and `orgs/<owner>/actions/runners`); keep
 `status: online`. Always run it for a private repo (`gh repo view --json isPrivate`), whatever the workflow's `runs-on` says; never for a public one. No list or no access → say so, propose nothing.

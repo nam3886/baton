@@ -169,12 +169,14 @@ host may have no shared runner at all. Online runners:
 Report, every list read to its end (one page is 20-100 rows):
 
 ```
-glab api --paginate "projects/<id>/merge_requests?state=merged&updated_after=<ISO date>&per_page=100"   # keep merged_at in the period
+glab api --paginate "projects/<id>/merge_requests?state=merged&updated_after=<start>&updated_before=<end>&per_page=100"   # keep merged_at in the period
 glab api --paginate "projects/<id>/merge_requests?state=opened&per_page=100"
-glab api --paginate "projects/<id>/pipelines?updated_after=<ISO date>&per_page=100"
+glab api --paginate "projects/<id>/pipelines?updated_after=<start>&updated_before=<end>&per_page=100"
 glab api --paginate "projects/<id>/issues?state=opened&labels=needs-owner&per_page=100"
 ```
 Same numbers as GitHub; keep each query to a date window small enough that its list ends well short of the host's
 record limit. Gate time: pipelines with `source` `merge_request_event` (branch-only CI: the branch `push`
-ones) and `status` `success` or `failed`, `updated_at` − `created_at`, skipping a pipeline that was retried (a retry runs inside the same pipeline and moves
-`updated_at`; its first run is in the jobs' `started_at`/`finished_at`).
+ones) and `status` `success` or `failed`, `updated_at` − `created_at`; say how many pipelines the median and p90 used. A retry runs inside the same
+pipeline and moves `updated_at`, and the pipeline list does not show it: read the pipeline's jobs twice, paginated
+(`projects/<id>/pipelines/<pid>/jobs?per_page=100` and the same with `&include_retried=true`); more jobs with it → the
+pipeline was retried, leave it out.
