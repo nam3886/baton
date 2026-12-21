@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/nam3886/baton/compare/v0.4.0...v0.5.0) (2026-12-21)
+
+
+### Features
+
+* limit work in progress for merges ([#48](https://github.com/nam3886/baton/issues/48)) ([632632d](https://github.com/nam3886/baton/commit/632632d2074261c6cb71f69b9378d93eb88d5d0e))
+
 ## [0.4.0](https://github.com/nam3886/baton/compare/v0.3.17...v0.4.0) (2026-12-21)
 
 
