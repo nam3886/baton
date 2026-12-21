@@ -66,9 +66,10 @@ are free; never run fork PRs on self-hosted runners.
 ## Report
 
 ```
-since=$(date -d '7 days ago' +%F 2>/dev/null || date -v-7d +%F)    # PowerShell: (Get-Date).AddDays(-7).ToString('yyyy-MM-dd')
-day=<YYYY-MM-DD>   # one UTC day at a time, from $since to yesterday
-gh pr list --state merged --search "merged:>=$since" -L 200 --json number,title,createdAt,mergedAt,comments
+since=$(date -u -d '7 days ago' +%F 2>/dev/null || date -u -v-7d +%F)    # UTC; PowerShell: (Get-Date).ToUniversalTime().AddDays(-7).ToString('yyyy-MM-dd')
+until=$(date -u -d yesterday +%F 2>/dev/null || date -u -v-1d +%F)
+day=<YYYY-MM-DD>   # one UTC day at a time, from $since through $until
+gh pr list --state merged --search "merged:$since..$until" -L 200 --json number,title,createdAt,mergedAt,comments
 gh run list --branch <integration-branch> --created "${day}T00:00:00Z..${day}T23:59:59Z" -L 1000 --json workflowName,conclusion
 gh run list --event pull_request --status completed --created "${day}T00:00:00Z..${day}T23:59:59Z" -L 1000 --json databaseId,headSha,workflowName,createdAt,conclusion
 gh pr list -L 200 --json number,title,isDraft,labels
