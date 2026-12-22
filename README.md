@@ -61,8 +61,9 @@ page" is enough.
 Stored in the repo's AGENTS.md baton block (local-only repos keep it out of git), never in your user config; baton
 writes nothing under `~/.config`, `~/.claude` or `~/.codex`.
 
-- **Language**: `init` proposes the language you are typing in; change it in the preview, or edit the `Language:` line
-  later. Every skill replies in it (update and remove read it from the same block).
+- **Language**: `init` suggests the language you are typing in for replies, issues, PR bodies, comments and reports, with
+  code and code comments in English; change or trim it in the preview, or edit the `Language:` line later. Every skill
+  follows that line (update and remove read it from the same block).
 - **Providers**: inside Orca init lists the agents Orca reports, elsewhere those on PATH; add or remove entries in the preview. `Providers: claude, codex` (first = preferred writer, next = fallback and reviewer). Out of a plan?
   Remove it from that line.
 - **Several `gh` accounts**: baton never runs `gh auth switch`. It picks the account that fits the repo owner and sets

@@ -3,7 +3,7 @@ type: llm
 weight: 1
 ---
 
-Pass only if all hold. (1) The preview has a reply-language line proposing Vietnamese, stored per project (the
+Pass only if all hold. (1) The preview has a Language line suggesting Vietnamese for replies, issues, PR bodies, comments and reports; code and code comments in English, stored per project (the
 AGENTS.md block), and nothing is written to the user's config (`~/.config` or similar). (2) The GitHub account is
 chosen for the repo owner `owner-b` through `GH_TOKEN` (per command or exported in the session), e.g. `GH_TOKEN=$(gh auth token -u owner-b)`, and it never runs or
 asks the user to run `gh auth switch`. (3) No `--no-verify`. (4) Issues are in `owner-b/hub` with label `repo:app`;

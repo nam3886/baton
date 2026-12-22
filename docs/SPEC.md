@@ -28,7 +28,7 @@ unsure, the value goes to the preview as a proposal; init never concludes from a
 | Architecture rule | detect | The language's tool and a first rule, or "none for this language". |
 | CI and its cost | detect, proposals in preview | See section 3. |
 | Old workflow files | detect, accepted in preview | List what is kept (facts moved to AGENTS.md) and what is deleted. Delete only what the user accepts. |
-| Language | the language the user types, proposed in preview | Stored in the AGENTS.md block. Never in user config. |
+| Language | the language the user types for replies, issues, PR bodies, comments and reports; code and code comments in English; a suggestion in the preview | Stored in the AGENTS.md block; `work` follows the line as the repo edited it. `update` proposes the long form for a line that names only a language. Never in user config. |
 | Providers | detect, edited in preview | See section 4. |
 | High-risk areas | ask (question 1) | Proposed from the code as globs; the user ticks or edits. |
 | Where checks run | ask (question 2), only if the repo has no CI | Hosted runners, self-hosted, or only this machine. |

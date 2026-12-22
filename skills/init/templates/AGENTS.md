@@ -13,7 +13,7 @@ handoff files.
 - Issue closing: <on merge | what closes them and when, e.g. `<script or CI job>` at release>
 - Owner: <login whose approval counts on PRs, when not the same as the account below>
 - <GitHub | GitLab> account: <owner login or the account with access; GitHub: token per command, never `gh auth switch`>
-- Language: <reply language for this project>
+- Language: <language> for replies, issues, PR bodies, comments and reports; code and code comments in English
 - Writing: plain words, active voice, one idea per sentence, short sentences, one topic per paragraph, one term per concept; never reword code, commands, paths or quotes (ASD-STE100 writing rules; plainlanguage.gov; Google developer documentation style guide). A repo that wants set limits writes them here.
 - Merge: <auto on green (+ approval if high risk) | the owner merges | owner approves each merge (CI does not run on PRs)>
 - Install (every new worktree): <command | none>
