@@ -21,7 +21,8 @@ Reply in the `Language` of the baton block.
 2. Compare with the installed kit, not the repo's own files: `../init/templates/` and the kit's `CHANGELOG.md` and
    plugin manifest (two folders up from this skill). List what changed between the repo's version and the kit's.
 3. Update only what baton owns:
-   - the block between the markers (keep the repo's values: mode, branch, issues, evidence, high-risk globs, files, and a `Writing` line the user edited);
+   - the block between the markers (keep the repo's values: mode, branch, issues, evidence, high-risk globs, files, and a `Writing` line the user edited; a `Language` line that names only a language gets its own preview line, old → the
+     template's line with that language, never written without accept);
    - `baton-checks` must run every command on the AGENTS.md `Fast` line, type check included: a missing one is a preview
      line;
    - lines in the lefthook file whose command name starts with `baton-`, and the lines between `# baton:start` and `# baton:end` in any existing hook file baton added them to;

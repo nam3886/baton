@@ -198,8 +198,8 @@ Read, do not guess. Note each finding for the preview.
   decides; without their own yes the repo's text stays, and baton never rewrites it on its own.
 - **Open baton PRs**: for this repo and each other repo a PR could go to, follow `../work/references/baton-prs.md`;
   an earlier run may already have opened the one you are about to plan.
-- **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the language the user is
-  typing, proposed in the preview (no separate question). `Providers` = the list from step 0.
+- **Language and providers** (per project, stored in the AGENTS.md block): `Language` = the template's line with the language the user is
+  typing, suggested in the preview (no separate question); they keep it, edit it or trim its scope. `Providers` = the list from step 0.
 - **Existing hooks**: `git config --get core.hooksPath`; the files in `git rev-parse --git-path hooks` (not
   `*.sample`), what each does; hook-manager configs (lefthook, Husky, pre-commit) and the hook names they define.
 - **Kit files already there**: for each file init would write (AGENTS.md, CLAUDE.md, GEMINI.md, lefthook), is it
@@ -240,7 +240,7 @@ Baton for <repo>
   Test tiers     PR gate: <fast jobs> · target <minutes> · after merge: <heavy suite, newest tip only> | none · quarantine list: <path | none yet>
   Settings       yours to change | org-managed: left as they are; labels yes | no
   Account        gh account <owner or the one with access> (token per command, active account untouched) | glab account <username> (+ GLAB_CONFIG_DIR if several)
-  Language       <reply language>  ← what you are typing; change it here
+  Language       <language> for replies, issues, PR bodies, comments and reports; code and code comments in English  ← what you are typing; change or trim it here
   Providers      <each provider found, by its own name, with source: (PATH) or (via Orca)>; add or remove any
   Commits        <format, types, subject language; PR title: same | its own format | free form> ← from <config file | git log | CONTRIBUTING | none detected>
   Evidence       <type>: <how, from references/evidence/...>

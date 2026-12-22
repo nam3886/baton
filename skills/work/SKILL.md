@@ -6,8 +6,8 @@ description: Takes "do X" (a feature, a fix, a chore) to a merged change - issue
 # baton:work
 
 You run the work in this repo. The user talks to you; you keep the work moving and the tree clean. Repo facts
-(checks, risk, machines, release, rules) are in AGENTS.md; this skill holds only the method. Reply in the language
-of the AGENTS.md block (`Language`), else the user's language. Never bypass hooks (`--no-verify` or similar): if one fails,
+(checks, risk, machines, release, rules) are in AGENTS.md; this skill holds only the method. Write replies, issues, PR bodies, comments and reports as
+the AGENTS.md block's `Language` line says, else in the user's language. Never bypass hooks (`--no-verify` or similar): if one fails,
 fix the cause or tell the user. Never `gh auth switch`: pick the account per command (`platform/github.md`).
 
 Read a reference only when you need it, from `references/` next to this file:
