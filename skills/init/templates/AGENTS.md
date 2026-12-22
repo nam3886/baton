@@ -14,6 +14,7 @@ handoff files.
 - Owner: <login whose approval counts on PRs, when not the same as the account below>
 - <GitHub | GitLab> account: <owner login or the account with access; GitHub: token per command, never `gh auth switch`>
 - Language: <reply language for this project>
+- Writing: plain words, active voice, one idea per sentence, short sentences, one topic per paragraph, one term per concept; never reword code, commands, paths or quotes (ASD-STE100 writing rules; plainlanguage.gov; Google developer documentation style guide). A repo that wants set limits writes them here.
 - Merge: <auto on green (+ approval if high risk) | the owner merges | owner approves each merge (CI does not run on PRs)>
 - Install (every new worktree): <command | none>
 - Test tiers: PR gate <fast jobs>, target <minutes; default about 10, the repo's own number replaces it>; after merge <heavy suite, newest tip only | none>; retries on CI only; quarantine list <path | none yet>

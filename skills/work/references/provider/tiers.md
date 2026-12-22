@@ -2,7 +2,7 @@
 
 Pick the tier, not the biggest model. Default **medium** + effort medium. Raise only after one failure, with the
 reason on the issue. Check names with the provider's own list before using (`claude --help` / `/model`,
-`codex debug models`, `gemini` `/model`, `agy` uses the Gemini names); names change, this table may lag. Keep the session's model for routine work; choose a tier only when opening a new session.
+`codex debug models`, `gemini` `/model`, `agy` uses the Gemini names); names change, this table may lag. Keep the session's model for routine work; choose a tier only when opening a new session or delegating, and name the model and effort in the hand-off instead of relying on the harness default.
 
 | Tier | Use for | Claude | Codex (OpenAI) | Gemini |
 |---|---|---|---|---|

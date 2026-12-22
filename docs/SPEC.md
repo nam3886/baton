@@ -131,6 +131,8 @@ Not covered: `core.hooksPath` or a taken non-shell slot (the preview says so; `w
 
 ## 7. `update`
 
+- Blocks and hook-file sections are found by their markers, so formatter changes to whitespace or line breaks do not
+  hide them. On request, rebuild instead of upgrade: remove then init as one change.
 - No block → offer init. Compare the block's version with the kit; show one preview (file → change); apply on accept.
 - Owns only: the block between markers, `baton-*` lefthook commands, unedited parts of template files. Never touches
   AGENTS.md outside the markers. Where the user edited a template part, show both and ask.
@@ -163,7 +165,17 @@ Principles only; each repo records its own implementation in AGENTS.md.
 | Gate time reported as median and p90, queue included | Google SRE book ch. 4 (percentiles); DORA, lead time for changes |
 | A green integration commit is deployable; no repeated manual gate; no test load on production | DORA, continuous delivery; Humble and Farley, deployment pipeline |
 | init/update list contradictions with the repo's own instructions; the user's text is never rewritten unasked | Claude Code docs, memory (conflicting instructions) |
-| Runs of a PR opened with `GITHUB_TOKEN` are approved before merge | GitHub docs, `GITHUB_TOKEN` |
+| Runs of a PR opened with `GITHUB_TOKEN` are approved before merge, unless the workflow uses its own token | GitHub docs, `GITHUB_TOKEN` |
+| Rebuild = remove then init in one change; kept and removed listed | Google Engineering Practices, small CLs (one self-contained change that keeps the system working) |
+| Managed blocks are found by their markers, not exact text | CommonMark spec, HTML blocks and blank lines; Prettier docs, rationale (formatters rewrite layout) |
+| Approval only through a channel that authenticates the approver | GitHub docs, required reviews; GitLab docs, merge request approvals; OWASP Authorization Cheat Sheet |
+| Deploy with no manual step when possible; a required one blocks the merge until shown done | Fowler, Parallel Change; Humble and Farley, automate the deployment |
+| An operation with no file change is recorded on an issue | Google SRE book ch. 8 and 14 (change records, live incident document) |
+| Before a session or owner changes, state is on the issue or PR | Google SRE book ch. 14, explicit handoff |
+| One issue, branch and PR per independent task; its opener owns it to ready, the assigner merges | Google Engineering Practices, author's guide; Kanban, WIP limits |
+| Parallel only for independent work, with a stated edit scope; model and effort named when delegating | Anthropic, Building effective agents; Cognition, Don't build multi-agents |
+| A cap on fix-and-check rounds; delegated agents start none of their own | Anthropic, Building effective agents (stopping conditions) |
+| Plain writing by default, repo may change it | ASD-STE100 writing rules; plainlanguage.gov; Google developer documentation style guide |
 | Test on the latest integration tip; batch = `--no-ff` merges, one pipeline, bisect on red | GitLab docs, merge methods and merge trains; DORA, trunk-based development |
 
 Organization-managed repos keep their platform settings. CI that does not run on PRs means no auto-merge. Commit types
@@ -207,12 +219,13 @@ never exercised "CI exists, only a default test command". Section 2 and `init-no
 
 ## 11. High-risk approval: why two paths
 
-The approval that counts is a person's. GitHub does not let an account approve its own PR, and agents usually push with
+The approval that counts is a person's, through a channel that authenticates them. GitHub does not let an account approve its own PR, and agents usually push with
 the user's account, so an official review is only possible when the PR author differs from the Owner (for example a
 bot or second account pushed). Therefore: author is not the Owner → an `APPROVED`, non-dismissed review by `Owner` on
-the head sha; author is the Owner → the user's words in the live session naming the sha, with the merge in that
-session (a session that ends first leaves the PR ready). Comments, including `Owner: APPROVE` text, are never
-permission; a post-merge log line records what was approved. Reviewer-agent verdicts are evidence only, because
+the head sha, or an `Owner` comment approving that sha; author is the Owner → the user's words in the live session naming the sha, with the merge in that
+session (a session that ends first leaves the PR ready). Comments from any other account, including an account the
+agent can post from, are never permission, and neither is a relayed approval; a post-merge log line records what was
+approved. Reviewer-agent verdicts are evidence only, because
 agents sharing one account cannot be told apart.
 
 ## 12. Git configuration and publishing limits

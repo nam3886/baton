@@ -7,7 +7,9 @@ description: Remove baton from a repo cleanly - its AGENTS.md block, its lefthoo
 
 Reply in the `Language` of the baton block.
 
-1. Read the baton block in AGENTS.md: mode and kit files. No block → say baton is not set up here and stop.
+1. Read the baton block in AGENTS.md: mode and kit files. No block → say baton is not set up here and stop. Find the block, and the
+   `# baton:start` / `# baton:end` lines in hook files, by those markers, not by exact lines: a formatter may re-space or
+   wrap them or add blank lines.
 2. Right before each deletion or edit, run `git ls-files` and `git status --porcelain --ignored` on that path (a file hidden by `.git/info/exclude` shows as `!!`, so plain `--porcelain` would not see it): a file that is
    tracked or dirty now (the team may have committed it since init) is left completely untouched in local-only mode, baton's
    lines in it included (the team can drop them with a PR); say so, and note any dangling `@AGENTS.md` reference. List exactly what will go, as one preview, and wait for "yes":
