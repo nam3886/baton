@@ -78,7 +78,8 @@ is: rebasing every open MR after each merge burns CI for results that go stale a
 auto-merges, `work` step 9), and `merge_method` is `rebase_merge` or `ff` → native auto-merge.** With `merge`, another
 MR can land while this one waits, so the merged result was never tested: take the other path. Arm it only when the MR has a
 pipeline for this sha and everything in the merge gate except that pipeline's result already holds (recorded target
-project and branch; evidence attached; high risk: review and approval of this sha; integration branch not red). Then,
+project and branch; evidence attached; high risk: review and approval of this sha; integration branch not red). Approval given only as words in this session
+(`work` step 8) → do not arm: wait for the pipeline and merge in this session. Then,
 with the repo's own squash choice (`squash_option` `always` → `true`, `never` → `false`):
 
 ```

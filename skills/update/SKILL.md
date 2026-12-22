@@ -1,6 +1,6 @@
 ---
 name: update
-description: Upgrade baton's files in a repo to the installed kit version while keeping the user's hand edits. Use when the user says "update baton", after upgrading the plugin, or when the baton block in AGENTS.md shows an older version than the installed kit.
+description: Upgrade baton's files in a repo to the installed kit version while keeping the user's hand edits, or rebuild them from scratch. Use when the user says "update baton" or "rebuild baton", after upgrading the plugin, or when the baton block in AGENTS.md shows an older version than the installed kit.
 ---
 
 # baton:update
@@ -8,13 +8,20 @@ description: Upgrade baton's files in a repo to the installed kit version while 
 Reply in the `Language` of the baton block.
 
 1. Read the baton block in AGENTS.md (between `<!-- baton:start vX -->` and `<!-- baton:end -->`): mode, kit files,
-   choices. No block → this repo was never set up; offer `baton:init` instead.
+   choices. No block → this repo was never set up; offer `baton:init` instead. Find the block, and the `# baton:start` /
+   `# baton:end` lines in hook files, by those markers, not by exact lines: a formatter may re-space or wrap them or add
+   blank lines. In the Markdown block, a difference only in such spacing or wrapping is not a hand edit (in YAML and
+   shell files, whitespace and line breaks count).
+   **Rebuild** (the user asks for it instead of an upgrade): `../remove/SKILL.md` then `../init/SKILL.md` as one change:
+   one preview, one branch, one PR, nothing merged in between. Keep the repo's own facts (the block's values, text
+   outside the markers, hand edits in kit files); the preview and the PR description list what is removed and what is
+   kept. This replaces steps 2-4.
    The platform the remote points to now (`baton:init` step 1, **Platform**) differs from the block's → stop: that is a
    move, which `baton:init` handles (Moving platforms).
 2. Compare with the installed kit, not the repo's own files: `../init/templates/` and the kit's `CHANGELOG.md` and
    plugin manifest (two folders up from this skill). List what changed between the repo's version and the kit's.
 3. Update only what baton owns:
-   - the block between the markers (keep the repo's values: mode, branch, issues, evidence, high-risk globs, files);
+   - the block between the markers (keep the repo's values: mode, branch, issues, evidence, high-risk globs, files, and a `Writing` line the user edited);
    - `baton-checks` must run every command on the AGENTS.md `Fast` line, type check included: a missing one is a preview
      line;
    - lines in the lefthook file whose command name starts with `baton-`, and the lines between `# baton:start` and `# baton:end` in any existing hook file baton added them to;
@@ -28,7 +35,7 @@ Reply in the `Language` of the baton block.
    A block whose `Test tiers` says `none (no CI)` stays as it is: no target. A block that already has `Test tiers` without a target keeps its tiers and quarantine list as they are: the preview adds
    only the missing `target` (what the repo's recent gate times show, or the default), never a rewrite of the tiers.
    Re-check each file's tracked and dirty state now, not as recorded at init; keep the block's metadata until the
-   update is complete. An older block has no `Platform`, `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing`, `Commits`, `Install`, `Test tiers` or `Platform settings` lines: add them (the last three as `baton:init` step 1 detects them, asking once what only the user knows, such as who manages the settings; issue closing = on merge unless a mechanism that exists does it; language = what the
+   update is complete. An older block has no `Platform`, `Owner`, `Language`, `Providers`, `GitHub account`, `Issue closing`, `Commits`, `Install`, `Test tiers`, `Platform settings` or `Writing` lines: add them (`Writing` as the template has it; `Install`, `Test tiers` and `Platform settings` as `baton:init` step 1 detects them, asking once what only the user knows, such as who manages the settings; issue closing = on merge unless a mechanism that exists does it; language = what the
    user types; providers as `baton:init` step 0 finds them; commits as `baton:init` detects the commit convention). Settings used to live in `~/.config/baton/config.toml`; baton no
    longer reads it: offer to move its values into the block in the preview; the user can then delete it.
    Also run `baton:init` step 1's **Canonical names** (fix stale repo names in what baton wrote) and **Direct pushes

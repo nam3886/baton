@@ -13,3 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v4
+        with:
+          # A release PR opened with GITHUB_TOKEN gets no CI run until someone approves it.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}

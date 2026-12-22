@@ -7,8 +7,8 @@
   the repo's own AGENTS.md, which `baton:init` writes.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`). release-please turns them into the
   changelog, the version bump in both plugin manifests, and the GitHub release.
-- The release PR is opened with `GITHUB_TOKEN`, so its CI waits for approval: select **Approve workflows to run** on the
-  PR and merge only when `ci` is green (merging first records the run as failed, "workflow file issue").
+- The release PR is opened with the `RELEASE_PLEASE_TOKEN` secret, so `ci` runs on it like on any PR; merge only when
+  it is green.
 - Before a PR: `claude plugin validate .`, the evals, and a Codex install of the candidate:
 
   ```bash
