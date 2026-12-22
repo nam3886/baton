@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/nam3886/baton/compare/v0.6.0...v0.7.0) (2026-12-22)
+
+
+### Features
+
+* rebuild mode, authenticated approval, delivery and coordination rules, release token ([#52](https://github.com/nam3886/baton/issues/52)) ([4c7453e](https://github.com/nam3886/baton/commit/4c7453ed2beb46e7b7d99a6574b285d85a425774))
+
 ## [0.6.0](https://github.com/nam3886/baton/compare/v0.5.0...v0.6.0) (2026-12-21)
 
 
