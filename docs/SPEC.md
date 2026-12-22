@@ -222,7 +222,7 @@ never exercised "CI exists, only a default test command". Section 2 and `init-no
 The approval that counts is a person's, through a channel that authenticates them. GitHub does not let an account approve its own PR, and agents usually push with
 the user's account, so an official review is only possible when the PR author differs from the Owner (for example a
 bot or second account pushed). Therefore: author is not the Owner → an `APPROVED`, non-dismissed review by `Owner` on
-the head sha, or an `Owner` comment approving that sha; author is the Owner → the user's words in the live session naming the sha, with the merge in that
+the head sha, or an `Owner` comment approving that sha from an account the agent cannot post from; author is the Owner → the user's words in the live session naming the sha, with the merge in that
 session (a session that ends first leaves the PR ready). Comments from any other account, including an account the
 agent can post from, are never permission, and neither is a relayed approval; a post-merge log line records what was
 approved. Reviewer-agent verdicts are evidence only, because

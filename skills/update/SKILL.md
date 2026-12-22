@@ -10,7 +10,8 @@ Reply in the `Language` of the baton block.
 1. Read the baton block in AGENTS.md (between `<!-- baton:start vX -->` and `<!-- baton:end -->`): mode, kit files,
    choices. No block → this repo was never set up; offer `baton:init` instead. Find the block, and the `# baton:start` /
    `# baton:end` lines in hook files, by those markers, not by exact lines: a formatter may re-space or wrap them or add
-   blank lines, and a difference only in whitespace or line breaks is not a hand edit.
+   blank lines. In the Markdown block, a difference only in such spacing or wrapping is not a hand edit (in YAML and
+   shell files, whitespace and line breaks count).
    **Rebuild** (the user asks for it instead of an upgrade): `../remove/SKILL.md` then `../init/SKILL.md` as one change:
    one preview, one branch, one PR, nothing merged in between. Keep the repo's own facts (the block's values, text
    outside the markers, hand edits in kit files); the preview and the PR description list what is removed and what is
