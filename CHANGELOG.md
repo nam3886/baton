@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/nam3886/baton/compare/v0.7.0...v0.8.0) (2026-12-22)
+
+
+### Features
+
+* state what the Language line covers ([#55](https://github.com/nam3886/baton/issues/55)) ([95fab5b](https://github.com/nam3886/baton/commit/95fab5bd64d0182a2c54127d3320990b555675aa))
+
 ## [0.7.0](https://github.com/nam3886/baton/compare/v0.6.0...v0.7.0) (2026-12-22)
 
 
